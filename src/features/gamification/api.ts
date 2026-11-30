@@ -85,6 +85,54 @@ export function useUpdateLearningPrefs() {
   });
 }
 
+const leaderboardVisibilityKey = (userId: string | undefined) => ['leaderboard-visibility', userId] as const;
+
+/** « Apparaître dans les classements » : lu sur la ligne de l'apprenant (RLS : sa propre ligne). */
+export function useLeaderboardVisibility() {
+  const userId = useAuth((s) => s.session?.user.id);
+  return useQuery({
+    queryKey: leaderboardVisibilityKey(userId),
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('karatou_learner_stats')
+        .select('show_in_leaderboards')
+        .eq('user_id', userId!)
+        .maybeSingle();
+      if (error) throw error;
+      // Pas encore de ligne (aucune activité) : visible par défaut.
+      return data?.show_in_leaderboards ?? true;
+    },
+  });
+}
+
+/**
+ * Change la visibilité dans les classements (RPC `karatou_update_learning_prefs`),
+ * de façon optimiste ; les classements sont rechargés ensuite.
+ */
+export function useSetLeaderboardVisibility() {
+  const userId = useAuth((s) => s.session?.user.id);
+  const queryClient = useQueryClient();
+  const key = leaderboardVisibilityKey(userId);
+  return useMutation({
+    mutationFn: (visible: boolean) => updateLearningPrefs({ show_in_leaderboards: visible }),
+    onMutate: async (visible) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<boolean>(key);
+      queryClient.setQueryData(key, visible);
+      return { previous };
+    },
+    onError: (_error, _visible, context) => {
+      if (context?.previous !== undefined) queryClient.setQueryData(key, context.previous);
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: key });
+      void queryClient.invalidateQueries({ queryKey: ['league', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['org-leaderboard', userId] });
+    },
+  });
+}
+
 const readTimezone = () => deviceTimezone(() => getCalendars()[0]?.timeZone);
 
 /**

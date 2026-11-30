@@ -463,9 +463,10 @@
     "deleteBody": "Ses leçons ne seront plus disponibles hors ligne. Ta progression est conservée.",
     "wifiOnly": "Vidéos en Wi-Fi uniquement",
     "wifiOnlyHint": "Les vidéos ne se lancent pas avec les données mobiles.",
-    "videoBlocked": "Vidéos en Wi-Fi uniquement : connecte-toi au Wi-Fi ou change le réglage dans Téléchargements.",
+    "videoBlocked": "Vidéos en Wi-Fi uniquement : tu es sur les données mobiles.",
     "settings": "Réglages",
-    "modules": "Modules téléchargés"
+    "modules": "Modules téléchargés",
+    "playAnyway": "Lire quand même"
   },
   "streak": {
     "title_one": "jour de série",
@@ -506,7 +507,20 @@
       "hint": "Combien d'XP veux-tu gagner chaque jour ? Tu peux changer quand tu veux.",
       "offline": "Connecte-toi à Internet pour changer ton objectif.",
       "save": "Enregistrer"
-    }
+    },
+    "title": "Paramètres",
+    "sections": {
+      "learning": "Apprentissage",
+      "privacy": "Confidentialité",
+      "data": "Données mobiles",
+      "legal": "Informations légales"
+    },
+    "hideFromLeaderboards": "Me masquer des classements",
+    "hideFromLeaderboardsHint": "Ton nom et ton XP n'apparaissent plus dans les ligues ni les classements.",
+    "offlineHint": "Connecte-toi à Internet pour changer ce réglage.",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Politique de confidentialité",
+    "opensBrowser": "S'ouvre dans le navigateur"
   },
   "scholarship": {
     "title": "Code de bourse",
@@ -602,5 +616,29 @@
     "syncing": "Synchronisation en cours…",
     "waitingNetwork": "Envoi automatique au retour du réseau.",
     "retry": "Réessayer maintenant"
+  },
+  "reminders": {
+    "title": "Rappels",
+    "hint": "Un rappel par jour, à l'heure de ton choix. Il ne sonne pas si ton objectif du jour est déjà atteint.",
+    "enabled": "Rappel quotidien",
+    "streakHint": "Et un rappel à 20 h quand ta série est en danger.",
+    "time": "Heure du rappel",
+    "off": "Désactivés",
+    "allow": "Autoriser les notifications",
+    "channel": "Rappels",
+    "denied": {
+      "title": "Notifications bloquées",
+      "body": "Ton téléphone bloque les notifications de Karatou Academy : les rappels ne peuvent pas sonner.",
+      "open": "Ouvrir les réglages du téléphone"
+    },
+    "daily": {
+      "title": "C'est l'heure d'apprendre",
+      "body": "Quelques minutes suffisent pour avancer aujourd'hui."
+    },
+    "streak": {
+      "title": "Ta série est en danger",
+      "body_one": "Fais une leçon avant minuit pour garder ta série de {{count}} jour.",
+      "body_other": "Fais une leçon avant minuit pour garder ta série de {{count}} jours."
+    }
   }
 }

@@ -86,6 +86,18 @@ export default function ProfileScreen() {
             onPress={() => router.push('/settings/profile')}
           />
           <Button
+            testID="profile-settings"
+            variant="secondary"
+            label={t('settings.title')}
+            onPress={() => router.push('/settings')}
+          />
+          <Button
+            testID="profile-reminders"
+            variant="secondary"
+            label={t('reminders.title')}
+            onPress={() => router.push('/settings/notifications')}
+          />
+          <Button
             variant="secondary"
             label={t('settings.goal.title')}
             onPress={() => router.push('/settings/goal')}

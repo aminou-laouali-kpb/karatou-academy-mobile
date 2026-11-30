@@ -1,0 +1,105 @@
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AppState } from 'react-native';
+
+import { useAuth } from '@/features/auth/store';
+import { useLearnerHome } from '@/features/gamification/api';
+import { useOnboarding } from '@/features/onboarding/store';
+import { Sentry } from '@/lib/sentry';
+
+import { planReminders, planSignature } from './plan';
+import { applyReminderPlan, clearReminders, getReminderPermission, requestReminderPermission } from './service';
+import { resolveReminderPrefs, useReminderSettings } from './store';
+
+/** Réglage effectif des rappels (paramètres, sinon onboarding). */
+export function useReminderPrefs() {
+  const enabled = useReminderSettings((s) => s.enabled);
+  const time = useReminderSettings((s) => s.time);
+  const onboardingTime = useOnboarding((s) => s.answers.reminderTime);
+  return resolveReminderPrefs({ enabled, time }, onboardingTime);
+}
+
+/**
+ * Demande la permission de notifier, puis l'enregistre. À appeler sur un geste de
+ * l'apprenant ou à un moment qui a du sens (fin de la 1ʳᵉ leçon), jamais au démarrage.
+ */
+export async function askReminderPermission() {
+  try {
+    const status = await requestReminderPermission();
+    useReminderSettings.getState().setPermission(status, true);
+    return status;
+  } catch (error) {
+    Sentry.captureException(error, { extra: { kind: 'reminder_permission' } });
+    return 'denied' as const;
+  }
+}
+
+/**
+ * Fin d'une leçon réussie : si les rappels sont voulus et que la permission n'a
+ * jamais été demandée, on la demande maintenant (l'apprenant voit l'intérêt).
+ */
+export function useAskReminderPermissionOnce(when: boolean) {
+  const { enabled } = useReminderPrefs();
+  const asked = useReminderSettings((s) => s.permissionAsked);
+  useEffect(() => {
+    if (!when || !enabled || asked) return;
+    const timer = setTimeout(() => void askReminderPermission(), 800);
+    return () => clearTimeout(timer);
+  }, [when, enabled, asked]);
+}
+
+/**
+ * Applique le plan de rappels (logique pure dans `plan.ts`) : au démarrage, au
+ * retour dans l'app, après chaque leçon (l'accueil est rechargé), au changement
+ * de réglage ou de langue. Sans permission, rien n'est programmé ; déconnecté, tout est retiré.
+ */
+export function useReminders() {
+  const signedIn = useAuth((s) => s.status === 'signedIn');
+  const { enabled, time } = useReminderPrefs();
+  const permission = useReminderSettings((s) => s.permission);
+  const { data: home } = useLearnerHome();
+  const { i18n } = useTranslation();
+  const lang = i18n.language;
+  const [tick, setTick] = useState(0);
+  const applied = useRef<string | null>(null);
+
+  // Retour dans l'app : l'heure a changé, la permission a pu changer dans les réglages.
+  useEffect(() => {
+    const readPermission = () =>
+      getReminderPermission()
+        .then((status) => useReminderSettings.getState().setPermission(status))
+        .catch(() => undefined);
+    void readPermission();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      void readPermission();
+      setTick((n) => n + 1);
+    });
+    return () => sub.remove();
+  }, []);
+
+  const streakStatus = home?.streak.status;
+  const streakCurrent = home?.streak.current ?? 0;
+  const goalReached = home?.dailyGoal.reached ?? false;
+
+  useEffect(() => {
+    const granted = permission === 'granted';
+    const plan =
+      signedIn && granted
+        ? planReminders({
+            enabled,
+            time,
+            home: streakStatus ? { streakStatus, streakCurrent, goalReached } : null,
+            now: new Date(),
+          })
+        : [];
+    const signature = planSignature(plan, lang);
+    if (signature === applied.current) return;
+    applied.current = signature;
+    const run = plan.length > 0 ? applyReminderPlan(plan) : clearReminders();
+    run.catch((error: unknown) => {
+      applied.current = null;
+      Sentry.captureException(error, { extra: { kind: 'reminders' } });
+    });
+  }, [signedIn, permission, enabled, time, streakStatus, streakCurrent, goalReached, lang, tick]);
+}
