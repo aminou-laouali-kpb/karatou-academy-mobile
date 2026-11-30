@@ -1,26 +1,29 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { Avatar, Button, Card, Text } from '@/components/ui';
+import { Avatar, Button, Card, ProgressBar, Text } from '@/components/ui';
 import { countryLabel } from '@/features/auth/countries';
 import { webAdminPath } from '@/features/auth/roles';
 import { signOut } from '@/features/auth/service';
 import { useAuth } from '@/features/auth/store';
+import { useLearnerHome } from '@/features/gamification/api';
+import { levelProgress, type LearnerHome } from '@/features/gamification/model';
 import { useProfile } from '@/features/profile/api';
 import { isLanguage } from '@/i18n';
 import { env } from '@/lib/env';
 import { colors } from '@/theme/tokens';
 
-/** E12 Profil, version S2 : identité, langue, rôle, compte. Stats et badges au sprint S6. */
+/** E12 Profil : identité, niveau et statistiques, badges, langue, rôle, compte. */
 export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
   const role = useAuth((s) => s.role);
   const email = useAuth((s) => s.session?.user.email);
   const { data: profile, isLoading, isError, refetch } = useProfile();
+  const home = useLearnerHome();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const adminPath = webAdminPath(role);
   const name = profile?.full_name || t('profile.noName');
@@ -52,6 +55,8 @@ export default function ProfileScreen() {
           </View>
         )}
 
+        {home.data ? <ProgressStats home={home.data} /> : null}
+
         {adminPath && (
           <Card className="gap-3 border-blue-500 bg-blue-50">
             <Text variant="h3">{t(`profile.role.${role as 'platform_admin' | 'enterprise_admin'}`)}</Text>
@@ -79,6 +84,11 @@ export default function ProfileScreen() {
           />
           <Button
             variant="secondary"
+            label={t('settings.goal.title')}
+            onPress={() => router.push('/settings/goal')}
+          />
+          <Button
+            variant="secondary"
             label={t('downloads.title')}
             onPress={() => router.push('/downloads')}
           />
@@ -92,5 +102,75 @@ export default function ProfileScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** Niveau, XP, série et badges (RPC `karatou_get_learner_home`). */
+function ProgressStats({ home }: { home: LearnerHome }) {
+  const { t } = useTranslation();
+  const toNext = Math.max(0, home.nextLevelXp - home.totalXp);
+  return (
+    <View className="gap-3">
+      <Card className="gap-2">
+        <View className="flex-row items-baseline justify-between">
+          <Text variant="h3" testID="profile-level">
+            {t('profile.level', { level: home.level })}
+          </Text>
+          <Text variant="label">{t('gamification.xp', { count: home.totalXp })}</Text>
+        </View>
+        <ProgressBar
+          value={levelProgress(home)}
+          tone="gold"
+          accessibilityLabel={t('profile.toNextLevel', { xp: toNext, level: home.level + 1 })}
+        />
+        <Text variant="meta">{t('profile.toNextLevel', { xp: toNext, level: home.level + 1 })}</Text>
+      </Card>
+      <View className="flex-row gap-3">
+        <StatTile
+          label={t('profile.stats.streak')}
+          value={t('gamification.streakDays', { count: home.streak.current })}
+          onPress={() => router.push('/streak')}
+        />
+        <StatTile label={t('profile.stats.lessons')} value={String(home.lessonsCompleted)} />
+      </View>
+      <View className="flex-row gap-3">
+        <StatTile
+          label={t('profile.stats.longest')}
+          value={t('gamification.streakDays', { count: home.streak.longest })}
+        />
+        <StatTile
+          label={t('profile.stats.badges')}
+          value={`${home.badges.earned}/${home.badges.total}`}
+          onPress={() => router.push('/badges')}
+          testID="profile-badges"
+        />
+      </View>
+    </View>
+  );
+}
+
+function StatTile({
+  label,
+  value,
+  onPress,
+  testID,
+}: {
+  label: string;
+  value: string;
+  onPress?: () => void;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={`${label} : ${value}`}
+      disabled={!onPress}
+      onPress={onPress}
+      className="min-h-[72px] flex-1 justify-center gap-1 rounded-lg border-2 border-gray-200 bg-white p-3"
+    >
+      <Text variant="eyebrow">{label}</Text>
+      <Text variant="h3">{value}</Text>
+    </Pressable>
   );
 }

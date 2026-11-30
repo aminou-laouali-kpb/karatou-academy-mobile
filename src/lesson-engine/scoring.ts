@@ -32,16 +32,26 @@ export const XP = {
   firstTry: 2,
   afterRetry: 1,
   perfect: 10,
+  video: 5,
   replayRatio: 0.25,
 } as const;
 
-export type XpBreakdown = { completion: number; steps: number; perfect: number; total: number };
+/** Part de la vidéo à regarder pour qu'elle compte comme vue (§7.1 : 80 %). */
+export const VIDEO_WATCHED_RATIO = 0.8;
+
+/** Vrai si la lecture a atteint 80 % de la vidéo (ou sa fin). */
+export function isVideoWatched(position: number, duration: number): boolean {
+  if (!Number.isFinite(position) || !Number.isFinite(duration) || duration <= 0) return false;
+  return position / duration >= VIDEO_WATCHED_RATIO;
+}
+
+export type XpBreakdown = { completion: number; steps: number; perfect: number; video: number; total: number };
 
 /**
  * Estimation de l'XP d'une leçon. `firstCompletion` : la leçon n'était pas
  * encore cochée. Une leçon rejouée ne donne que 25 % du bonus, sans les 20 XP.
  */
-export function estimateXp(results: StepResult[], firstCompletion: boolean): XpBreakdown {
+export function estimateXp(results: StepResult[], firstCompletion: boolean, videoWatched = false): XpBreakdown {
   const stepsXp = results.reduce(
     (sum, result) =>
       sum + (result === 'firstTry' ? XP.firstTry : result === 'afterRetry' ? XP.afterRetry : 0),
@@ -51,8 +61,9 @@ export function estimateXp(results: StepResult[], firstCompletion: boolean): XpB
   const ratio = firstCompletion ? 1 : XP.replayRatio;
   const steps = Math.round(stepsXp * ratio);
   const perfect = Math.round(perfectXp * ratio);
+  const video = videoWatched ? Math.round(XP.video * ratio) : 0;
   const completion = firstCompletion ? XP.lessonCompleted : 0;
-  return { completion, steps, perfect, total: completion + steps + perfect };
+  return { completion, steps, perfect, video, total: completion + steps + perfect + video };
 }
 
 /** Part des étapes notées réussies (du 1er ou du 2e coup), de 0 à 1 ; 1 sans étape notée. */

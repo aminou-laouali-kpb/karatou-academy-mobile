@@ -29,7 +29,14 @@ export type Session = {
   answers?: Record<string, Answer>;
   startedAt: number;
   finishedAt: number | null;
+  /** La vidéo de la leçon a été regardée à 80 % au moins (bonus de 5 XP). */
+  videoWatched?: boolean;
 };
+
+/** Note que la vidéo de la leçon a été regardée (idempotent). */
+export function markVideoWatched(session: Session): Session {
+  return session.videoWatched ? session : { ...session, videoWatched: true };
+}
 
 /** Suffixe d'une question reposée en fin de leçon. */
 export const REQUEUE_SUFFIX = '~again';

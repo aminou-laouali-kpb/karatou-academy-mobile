@@ -35,8 +35,8 @@ async function send(item: QueueItem) {
       graded_steps: counts.length,
       correct_first_try: counts.filter((r) => r === 'firstTry').length,
       correct_after_retry: counts.filter((r) => r === 'afterRetry').length,
-      // Pas d'autoplay ni de suivi de lecture : la vidéo n'est jamais comptée vue.
-      video_watched: false,
+      // Lecture suivie dans le lecteur (80 % au moins) ; le serveur ajoute 5 XP et avance la quête.
+      video_watched: payload.videoWatched === true,
       step_results: Object.entries(payload.results).map(([id, result]) => ({ id, result })),
       ...(payload.quizAnswers ? { quiz_answers: payload.quizAnswers } : {}),
     },

@@ -34,7 +34,10 @@
   "gamification": {
     "xp": "XP {{count}}",
     "streakDays_one": "Kwana {{count}}",
-    "streakDays_other": "Kwanaki {{count}}"
+    "streakDays_other": "Kwanaki {{count}}",
+    "dailyGoal": "Burin yau: {{earned}}/{{target}} XP",
+    "dailyGoalReached": "An cimma burin yau",
+    "questDone": "an gama"
   },
   "dev": {
     "title": "Kayan UI",
@@ -235,7 +238,15 @@
     "continueTitle": "Ci gaba daga inda ka tsaya",
     "lessonOf": "Darasi na {{current}} cikin {{total}}",
     "allDone": "Ka kammala dukkan darussa. Madalla!",
-    "explore": "Duba jerin darussa"
+    "explore": "Duba jerin darussa",
+    "streakAtRisk_one": "Jerin kwana {{count}} naka yana cikin haɗari: yi darasi yau don ka riƙe shi.",
+    "streakAtRisk_other": "Jerin kwanaki {{count}} naka yana cikin haɗari: yi darasi yau don ka riƙe shi.",
+    "streakLabel_one": "Jeri: kwana {{count}}. Duba jerina",
+    "streakLabel_other": "Jeri: kwanaki {{count}}. Duba jerina",
+    "xpLabel": "{{xp}} XP, mataki {{level}}. Duba bayanina",
+    "badgesLabel": "Lambobin yabo {{earned}} cikin {{total}}. Duba lambobina",
+    "today": "Yau",
+    "questsReward": "XP 10 kowane aiki, +20 XP idan ka yi duka uku."
   },
   "placeholder": {
     "soon": "Yana nan tafe"
@@ -254,6 +265,14 @@
     "role": {
       "platform_admin": "Mai gudanar da dandali",
       "enterprise_admin": "Mai gudanar da ƙungiya"
+    },
+    "level": "Mataki {{level}}",
+    "toNextLevel": "Saura XP {{xp}} zuwa mataki {{level}}",
+    "stats": {
+      "streak": "Jeri",
+      "lessons": "Darussa",
+      "longest": "Mafi tsawo",
+      "badges": "Lambobi"
     }
   },
   "editProfile": {
@@ -416,7 +435,8 @@
       "review_session": "Yi bita",
       "daily_goal": "Cimma burin yau",
       "other": "Aiki"
-    }
+    },
+    "xpVideo": "An kalli bidiyo"
   },
   "downloads": {
     "title": "Abubuwan da aka sauke",
@@ -446,5 +466,46 @@
     "videoBlocked": "Bidiyo ta Wi-Fi kawai: haɗa da Wi-Fi ko canza saitin a cikin Abubuwan da aka sauke.",
     "settings": "Saituna",
     "modules": "Darussan da aka sauke"
+  },
+  "streak": {
+    "title_one": "kwanan jeri",
+    "title_other": "kwanakin jeri",
+    "status": {
+      "active": "Ka koya yau. Ka dawo gobe don ci gaba!",
+      "at_risk": "Yi darasi ko bita yau don ka riƙe jerinka.",
+      "broken": "Jerinka ya tsaya. Darasi yau zai fara sabon jeri.",
+      "none": "Kammala darasi don fara jerinka na farko."
+    },
+    "longest": "Mafi tsawo",
+    "freezesTitle": "Kariyar jeri",
+    "freezes_one": "Kariya {{count}} a ajiye",
+    "freezes_other": "Kariya {{count}} a ajiye",
+    "freezeHelp": "Kana samun kariya ɗaya duk kwana 7 na jeri (biyu a mafi yawa). Kariya tana rufe ranar da ka rasa kai tsaye.",
+    "previousMonth": "Watan da ya gabata",
+    "nextMonth": "Wata mai zuwa",
+    "weekdays": "L,T,L,A,J,A,L",
+    "months": "Janairu,Fabrairu,Maris,Afrilu,Mayu,Yuni,Yuli,Agusta,Satumba,Oktoba,Nuwamba,Disamba",
+    "day": {
+      "active": "ranar aiki",
+      "frozen": "ranar da kariya ta rufe",
+      "none": "babu aiki"
+    }
+  },
+  "badges": {
+    "title": "Lambobin yabo",
+    "count": "{{earned}} cikin {{total}} an buɗe",
+    "empty": "Babu lambar yabo tukuna. Kammala darasinka na farko don samun “Matakin farko”.",
+    "earnedTitle": "An buɗe",
+    "lockedTitle": "Ba a buɗe ba",
+    "earned": "An buɗe.",
+    "locked": "Ba a buɗe ba tukuna."
+  },
+  "settings": {
+    "goal": {
+      "title": "Burin yau da kullum",
+      "hint": "XP nawa kake so ka samu kowace rana? Kana iya canzawa a kowane lokaci.",
+      "offline": "Haɗa da intanet don canza burinka.",
+      "save": "Ajiye"
+    }
   }
 }

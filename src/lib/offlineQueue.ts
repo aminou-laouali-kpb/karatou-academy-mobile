@@ -18,6 +18,8 @@ export type LessonCompletedPayload = {
   quizAnswers?: string[];
   /** Estimation locale : le quiz atteint 70 %. Le serveur fait foi. */
   quizPassed?: boolean;
+  /** La vidéo de la leçon a été regardée à 80 % au moins. */
+  videoWatched?: boolean;
   startedAt: string;
   completedAt: string;
 };

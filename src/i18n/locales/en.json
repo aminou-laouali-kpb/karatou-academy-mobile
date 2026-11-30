@@ -34,7 +34,10 @@
   "gamification": {
     "xp": "{{count}} XP",
     "streakDays_one": "{{count}} day",
-    "streakDays_other": "{{count}} days"
+    "streakDays_other": "{{count}} days",
+    "dailyGoal": "Daily goal: {{earned}}/{{target}} XP",
+    "dailyGoalReached": "Daily goal reached",
+    "questDone": "done"
   },
   "dev": {
     "title": "UI kit",
@@ -235,7 +238,15 @@
     "continueTitle": "Pick up where you left off",
     "lessonOf": "Lesson {{current}} of {{total}}",
     "allDone": "You've finished every module. Well done!",
-    "explore": "Explore the catalogue"
+    "explore": "Explore the catalogue",
+    "streakAtRisk_one": "Your {{count}}-day streak is at risk: do a lesson today to keep it.",
+    "streakAtRisk_other": "Your {{count}}-day streak is at risk: do a lesson today to keep it.",
+    "streakLabel_one": "Streak: {{count}} day. See my streak",
+    "streakLabel_other": "Streak: {{count}} days. See my streak",
+    "xpLabel": "{{xp}} XP, level {{level}}. See my profile",
+    "badgesLabel": "{{earned}} of {{total}} badges. See my badges",
+    "today": "Today",
+    "questsReward": "10 XP per quest, +20 XP if you do all three."
   },
   "placeholder": {
     "soon": "Coming soon"
@@ -254,6 +265,14 @@
     "role": {
       "platform_admin": "Platform admin",
       "enterprise_admin": "Organisation admin"
+    },
+    "level": "Level {{level}}",
+    "toNextLevel": "{{xp}} XP to level {{level}}",
+    "stats": {
+      "streak": "Streak",
+      "lessons": "Lessons",
+      "longest": "Best",
+      "badges": "Badges"
     }
   },
   "editProfile": {
@@ -416,7 +435,8 @@
       "review_session": "Do a review",
       "daily_goal": "Reach your daily goal",
       "other": "Quest"
-    }
+    },
+    "xpVideo": "Video watched"
   },
   "downloads": {
     "title": "Downloads",
@@ -446,5 +466,46 @@
     "videoBlocked": "Videos on Wi-Fi only: connect to Wi-Fi or change the setting in Downloads.",
     "settings": "Settings",
     "modules": "Downloaded modules"
+  },
+  "streak": {
+    "title_one": "day streak",
+    "title_other": "day streak",
+    "status": {
+      "active": "You learned today. Come back tomorrow to keep going!",
+      "at_risk": "Do a lesson or a review today to keep your streak.",
+      "broken": "Your streak ended. A lesson today starts a new one.",
+      "none": "Finish a lesson to start your first streak."
+    },
+    "longest": "Best",
+    "freezesTitle": "Streak freezes",
+    "freezes_one": "{{count}} freeze saved",
+    "freezes_other": "{{count}} freezes saved",
+    "freezeHelp": "You earn a freeze every 7 days of streak (2 at most). A freeze automatically covers a missed day.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "weekdays": "M,T,W,T,F,S,S",
+    "months": "January,February,March,April,May,June,July,August,September,October,November,December",
+    "day": {
+      "active": "active day",
+      "frozen": "day covered by a freeze",
+      "none": "no activity"
+    }
+  },
+  "badges": {
+    "title": "Badges",
+    "count": "{{earned}} of {{total}} unlocked",
+    "empty": "No badge yet. Finish your first lesson to earn “First step”.",
+    "earnedTitle": "Unlocked",
+    "lockedTitle": "To unlock",
+    "earned": "Unlocked.",
+    "locked": "Not unlocked yet."
+  },
+  "settings": {
+    "goal": {
+      "title": "Daily goal",
+      "hint": "How much XP do you want to earn each day? You can change it anytime.",
+      "offline": "Connect to the internet to change your goal.",
+      "save": "Save"
+    }
   }
 }

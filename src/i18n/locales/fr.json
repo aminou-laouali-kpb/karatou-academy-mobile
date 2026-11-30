@@ -34,7 +34,10 @@
   "gamification": {
     "xp": "{{count}} XP",
     "streakDays_one": "{{count}} jour",
-    "streakDays_other": "{{count}} jours"
+    "streakDays_other": "{{count}} jours",
+    "dailyGoal": "Objectif du jour : {{earned}}/{{target}} XP",
+    "dailyGoalReached": "Objectif du jour atteint",
+    "questDone": "terminée"
   },
   "dev": {
     "title": "Kit UI",
@@ -235,7 +238,15 @@
     "continueTitle": "Reprends où tu t'es arrêté·e",
     "lessonOf": "Leçon {{current}} sur {{total}}",
     "allDone": "Tu as terminé tous les modules. Bravo !",
-    "explore": "Explorer le catalogue"
+    "explore": "Explorer le catalogue",
+    "streakAtRisk_one": "Ta série de {{count}} jour est en danger : fais une leçon aujourd'hui pour la garder.",
+    "streakAtRisk_other": "Ta série de {{count}} jours est en danger : fais une leçon aujourd'hui pour la garder.",
+    "streakLabel_one": "Série : {{count}} jour. Voir ma série",
+    "streakLabel_other": "Série : {{count}} jours. Voir ma série",
+    "xpLabel": "{{xp}} XP, niveau {{level}}. Voir mon profil",
+    "badgesLabel": "Badges : {{earned}} sur {{total}}. Voir mes badges",
+    "today": "Aujourd'hui",
+    "questsReward": "10 XP par quête, +20 XP si tu fais les trois."
   },
   "placeholder": {
     "soon": "Bientôt disponible"
@@ -254,6 +265,14 @@
     "role": {
       "platform_admin": "Administrateur·rice de la plateforme",
       "enterprise_admin": "Administrateur·rice d'organisation"
+    },
+    "level": "Niveau {{level}}",
+    "toNextLevel": "Encore {{xp}} XP pour le niveau {{level}}",
+    "stats": {
+      "streak": "Série",
+      "lessons": "Leçons",
+      "longest": "Record",
+      "badges": "Badges"
     }
   },
   "editProfile": {
@@ -416,7 +435,8 @@
       "review_session": "Faire une révision",
       "daily_goal": "Atteindre l'objectif du jour",
       "other": "Quête"
-    }
+    },
+    "xpVideo": "Vidéo regardée"
   },
   "downloads": {
     "title": "Téléchargements",
@@ -446,5 +466,46 @@
     "videoBlocked": "Vidéos en Wi-Fi uniquement : connecte-toi au Wi-Fi ou change le réglage dans Téléchargements.",
     "settings": "Réglages",
     "modules": "Modules téléchargés"
+  },
+  "streak": {
+    "title_one": "jour de série",
+    "title_other": "jours de série",
+    "status": {
+      "active": "Tu as appris aujourd'hui. Reviens demain pour continuer !",
+      "at_risk": "Fais une leçon ou une révision aujourd'hui pour garder ta série.",
+      "broken": "Ta série s'est arrêtée. Une leçon aujourd'hui en lance une nouvelle.",
+      "none": "Termine une leçon pour lancer ta première série."
+    },
+    "longest": "Record",
+    "freezesTitle": "Gels de série",
+    "freezes_one": "{{count}} gel en réserve",
+    "freezes_other": "{{count}} gels en réserve",
+    "freezeHelp": "Tu gagnes un gel tous les 7 jours de série (2 au maximum). Un gel couvre automatiquement un jour manqué.",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "weekdays": "L,M,M,J,V,S,D",
+    "months": "Janvier,Février,Mars,Avril,Mai,Juin,Juillet,Août,Septembre,Octobre,Novembre,Décembre",
+    "day": {
+      "active": "jour actif",
+      "frozen": "jour couvert par un gel",
+      "none": "pas d'activité"
+    }
+  },
+  "badges": {
+    "title": "Badges",
+    "count": "{{earned}} sur {{total}} débloqués",
+    "empty": "Pas encore de badge. Termine ta première leçon pour gagner « Premier pas ».",
+    "earnedTitle": "Débloqués",
+    "lockedTitle": "À débloquer",
+    "earned": "Débloqué.",
+    "locked": "Pas encore débloqué."
+  },
+  "settings": {
+    "goal": {
+      "title": "Objectif quotidien",
+      "hint": "Combien d'XP veux-tu gagner chaque jour ? Tu peux changer quand tu veux.",
+      "offline": "Connecte-toi à Internet pour changer ton objectif.",
+      "save": "Enregistrer"
+    }
   }
 }

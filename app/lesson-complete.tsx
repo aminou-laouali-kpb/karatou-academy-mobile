@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button, ProgressBar, Screen, Text } from '@/components/ui';
-import { type AttemptResult, badgeName, questType, xpRows } from '@/features/lesson/attemptResult';
+import { QuestList } from '@/components/gamification';
+import { type AttemptResult, badgeName, xpRows } from '@/features/lesson/attemptResult';
 import { usePendingItems } from '@/features/lesson/queue';
 import { useLessonStore } from '@/features/lesson/store';
 
@@ -46,6 +47,8 @@ export default function LessonCompleteScreen() {
     { label: t('lessonComplete.xpLesson'), value: xp.completion },
     { label: t('lessonComplete.xpSteps'), value: xp.steps },
     { label: t('lessonComplete.xpPerfect'), value: xp.perfect },
+    // `?? 0` : un bilan enregistré avant S6 n'a pas ce champ.
+    { label: t('lessonComplete.xpVideo'), value: xp.video ?? 0 },
   ].filter((row) => row.value > 0);
 
   return (
@@ -180,17 +183,7 @@ function Progress({ result, lang }: { result: AttemptResult; lang: string }) {
       {result.quests.length > 0 ? (
         <View className="gap-2">
           <Text variant="eyebrow">{t('lessonComplete.questsTitle')}</Text>
-          {result.quests.map((quest) => (
-            <View key={quest.key} className="flex-row items-center justify-between gap-3">
-              <Text variant="body" className={quest.completed ? 'flex-1 text-emerald-700' : 'flex-1'}>
-                {quest.completed ? '✓ ' : ''}
-                {t(`lessonComplete.quests.${questType(quest.key)}`, { count: quest.target })}
-              </Text>
-              <Text variant="meta">
-                {Math.min(quest.progress, quest.target)}/{quest.target}
-              </Text>
-            </View>
-          ))}
+          <QuestList quests={result.quests} />
         </View>
       ) : null}
 

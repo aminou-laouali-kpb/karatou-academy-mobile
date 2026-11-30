@@ -30,6 +30,7 @@ import {
   currentStep,
   initialDraft,
   isFinished,
+  markVideoWatched,
   isGraded,
   isRequeued,
   keepsDraftOnRetry,
@@ -312,6 +313,7 @@ function StepView({
           videoLabel={t('lesson.video')}
           reflection={reflection}
           onReflection={(text) => setReflection(reflectionKey, text)}
+          onVideoWatched={() => onUpdate(markVideoWatched(session))}
         />
       </ScrollView>
       {footer}

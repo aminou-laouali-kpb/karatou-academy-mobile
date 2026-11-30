@@ -5,17 +5,20 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { DailyGoal, QuestList, StatPill, streakColor } from '@/components/gamification';
 import { Button, Card, ProgressBar, Text } from '@/components/ui';
 import { useCatalog, useProgress } from '@/features/catalog/api';
 import { continueTarget, type ContinueTarget } from '@/features/catalog/path';
+import { useLearnerHome } from '@/features/gamification/api';
+import type { LearnerHome } from '@/features/gamification/model';
 import { useProfile } from '@/features/profile/api';
 import { useIsOffline } from '@/lib/network';
 import { moduleGradient } from '@/theme/moduleGradients';
 import { colors } from '@/theme/tokens';
 
 /**
- * E04 Accueil, version v0 (S3) : une seule action principale, « Continuer ».
- * Série, XP, objectif du jour et quêtes arrivent au sprint S6.
+ * E04 Accueil : série et XP en haut, une action principale « Continuer »,
+ * puis l'objectif du jour et les quêtes (RPC `karatou_get_learner_home`).
  */
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -23,16 +26,28 @@ export default function HomeScreen() {
   const catalog = useCatalog();
   const progress = useProgress();
   const offline = useIsOffline();
+  const home = useLearnerHome();
   const firstName = profile?.full_name?.split(' ')[0];
   const target = catalog.data ? continueTarget(catalog.data.modules, progress.data ?? []) : null;
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
       <ScrollView contentContainerClassName="gap-6 px-5 pb-10 pt-4">
+        {home.data ? <StatsRow home={home.data} /> : null}
         <Text variant="h1">
           {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingNoName')}
         </Text>
         <OfflineBanner />
+        {home.data?.streak.status === 'at_risk' && home.data.streak.current > 0 ? (
+          <Card className="flex-row items-center gap-3 border-orange-500 bg-orange-50">
+            <Text style={{ fontSize: 28, lineHeight: 34 }} importantForAccessibility="no">
+              🔥
+            </Text>
+            <Text variant="label" className="flex-1">
+              {t('home.streakAtRisk', { count: home.data.streak.current })}
+            </Text>
+          </Card>
+        ) : null}
 
         {catalog.isPending ? (
           offline ? (
@@ -54,6 +69,8 @@ export default function HomeScreen() {
             <Text variant="body">{t('home.allDone')}</Text>
           </Card>
         )}
+
+        {home.data ? <TodayCard home={home.data} /> : null}
 
         <Button variant="secondary" label={t('home.explore')} onPress={() => router.push('/learn')} />
       </ScrollView>
@@ -107,6 +124,67 @@ function ContinueCard({ target }: { target: ContinueTarget }) {
           <Button label={t('home.continue')} onPress={open} />
         </View>
       </Pressable>
+    </View>
+  );
+}
+
+function StatsRow({ home }: { home: LearnerHome }) {
+  const { t } = useTranslation();
+  const { streak } = home;
+  return (
+    <View className="flex-row flex-wrap gap-2">
+      <StatPill
+        testID="home-streak"
+        icon="flame"
+        color={streakColor(streak)}
+        value={String(streak.current)}
+        accessibilityLabel={t('home.streakLabel', { count: streak.current })}
+        onPress={() => router.push('/streak')}
+      />
+      {streak.freezes > 0 ? (
+        <StatPill
+          icon="snow"
+          color={colors.cyan[500]}
+          value={String(streak.freezes)}
+          accessibilityLabel={t('streak.freezes', { count: streak.freezes })}
+          onPress={() => router.push('/streak')}
+        />
+      ) : null}
+      <StatPill
+        testID="home-xp"
+        icon="star"
+        color={colors.gold[400]}
+        value={t('gamification.xp', { count: home.totalXp })}
+        accessibilityLabel={t('home.xpLabel', { xp: home.totalXp, level: home.level })}
+        onPress={() => router.push('/profile')}
+      />
+      <StatPill
+        icon="ribbon"
+        color={colors.blue[500]}
+        value={`${home.badges.earned}/${home.badges.total}`}
+        accessibilityLabel={t('home.badgesLabel', { earned: home.badges.earned, total: home.badges.total })}
+        onPress={() => router.push('/badges')}
+      />
+    </View>
+  );
+}
+
+/** Objectif du jour et quêtes du jour. */
+function TodayCard({ home }: { home: LearnerHome }) {
+  const { t } = useTranslation();
+  return (
+    <View className="gap-2">
+      <Text variant="eyebrow">{t('home.today')}</Text>
+      <Card className="gap-5">
+        <DailyGoal {...home.dailyGoal} />
+        {home.quests.length > 0 ? (
+          <View className="gap-3">
+            <Text variant="label">{t('lessonComplete.questsTitle')}</Text>
+            <QuestList quests={home.quests} />
+            <Text variant="meta">{t('home.questsReward')}</Text>
+          </View>
+        ) : null}
+      </Card>
     </View>
   );
 }
