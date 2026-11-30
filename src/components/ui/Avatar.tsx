@@ -37,7 +37,16 @@ export function Avatar({ name, uri, size = 44, ring = 'none', className }: Avata
       style={{ width: size, height: size }}
     >
       {uri ? (
-        <Image source={{ uri }} style={{ width: size, height: size }} contentFit="cover" transition={150} />
+        // Cache disque + mémoire : une photo de profil n'est téléchargée qu'une fois (data chère).
+        // Taille explicite ; le fond bg-blue-100 sert d'espace réservé pendant le chargement.
+        <Image
+          source={{ uri, width: size, height: size }}
+          style={{ width: size, height: size }}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          recyclingKey={uri}
+          transition={150}
+        />
       ) : (
         <Text
           variant="label"
