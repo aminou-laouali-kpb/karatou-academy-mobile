@@ -20,19 +20,47 @@ export type LessonCompletedPayload = {
   quizPassed?: boolean;
   /** La vidéo de la leçon a été regardée à 80 % au moins. */
   videoWatched?: boolean;
+  /**
+   * Cartes à ajouter au paquet de révision (glossaire, questions ratées),
+   * inscrites après l'envoi de la tentative (E16).
+   */
+  reviewItems?: ReviewItemRef[];
   startedAt: string;
   completedAt: string;
 };
 
-export type QueueItem = {
-  /** Clé d'idempotence de la tentative. */
+/** Carte du paquet de révision (`karatou_review_items`). */
+export type ReviewItemRef = {
+  itemKey: string;
+  moduleSlug: string;
+  courseId: string;
+  kind: 'glossary' | 'quiz';
+};
+
+/** Session de révision terminée (`karatou_record_review`). */
+export type ReviewSessionPayload = {
+  results: (ReviewItemRef & { correct: boolean })[];
+  finishedAt: string;
+};
+
+type QueueBase = {
+  /** Clé d'idempotence (tentative ou session de révision). */
   id: string;
-  kind: 'lesson_completed';
   userId: string;
-  payload: LessonCompletedPayload;
   createdAt: string;
   attempts: number;
 };
+
+export type QueueItem =
+  | (QueueBase & { kind: 'lesson_completed'; payload: LessonCompletedPayload })
+  | (QueueBase & { kind: 'review_session'; payload: ReviewSessionPayload });
+
+/** Élément à mettre en file (sans les champs gérés par la file). */
+export type NewQueueItem = QueueItem extends infer T
+  ? T extends QueueItem
+    ? Omit<T, 'attempts' | 'createdAt'>
+    : never
+  : never;
 
 /** Erreur définitive (données refusées par le serveur) : l'élément est retiré. */
 export class PermanentError extends Error {}
@@ -79,9 +107,9 @@ export function createOfflineQueue(deps: QueueDeps) {
   }
 
   return {
-    enqueue(item: Omit<QueueItem, 'attempts' | 'createdAt'>, now = new Date()) {
+    enqueue(item: NewQueueItem, now = new Date()) {
       if (items.some((i) => i.id === item.id)) return;
-      commit([...items, { ...item, attempts: 0, createdAt: now.toISOString() }]);
+      commit([...items, { ...item, attempts: 0, createdAt: now.toISOString() } as QueueItem]);
     },
     /** Envoie ce qui peut l'être ; un seul envoi à la fois. */
     flush(): Promise<void> {

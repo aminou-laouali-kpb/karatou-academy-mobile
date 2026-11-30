@@ -1,6 +1,15 @@
 import * as Crypto from 'expo-crypto';
 
-import { accuracy, estimateXp, quizAnswers, quizPassed, resultsOf, type Session } from '@/lesson-engine';
+import {
+  accuracy,
+  enrollmentItems,
+  estimateXp,
+  quizAnswers,
+  quizPassed,
+  resultsOf,
+  type LessonContent,
+  type Session,
+} from '@/lesson-engine';
 
 import { offlineQueue } from './queue';
 import type { LessonSummary } from './store';
@@ -12,6 +21,8 @@ type FinishInput = {
   title: string;
   lang: string;
   session: Session;
+  /** Corps de la leçon jouée : ses termes et questions ratées vont au paquet de révision. */
+  body?: LessonContent;
   /** La leçon n'était pas encore cochée (web ou mobile). */
   firstCompletion: boolean;
   /** `false` pour un aperçu : rien n'est mis dans la file. */
@@ -60,6 +71,9 @@ function enqueueAttempt(attemptId: string, input: FinishInput, now: Date, passed
       quizAnswers: quizAnswers(input.session),
       quizPassed: passed,
       videoWatched: input.session.videoWatched === true,
+      reviewItems: input.body
+        ? enrollmentItems(input.moduleSlug, input.courseId, input.body, input.session.results)
+        : undefined,
       startedAt: new Date(input.session.startedAt).toISOString(),
       completedAt: now.toISOString(),
     },

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/features/auth/store';
 import { usePendingItems } from '@/features/lesson/queue';
+import type { QueueItem } from '@/lib/offlineQueue';
 import { isLanguage } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
@@ -79,13 +80,13 @@ export function useProgress() {
  */
 export function mergePending(
   rows: ProgressRow[] | undefined,
-  pending: {
-    userId: string;
-    payload: { moduleSlug: string; courseId: string; completedAt: string; quizPassed?: boolean };
-  }[],
+  pending: QueueItem[],
   userId: string | undefined,
 ): ProgressRow[] | undefined {
-  const mine = pending.filter((item) => item.userId === userId && item.payload.quizPassed !== false);
+  const mine = pending.filter(
+    (item): item is Extract<QueueItem, { kind: 'lesson_completed' }> =>
+      item.kind === 'lesson_completed' && item.userId === userId && item.payload.quizPassed !== false,
+  );
   if (mine.length === 0) return rows;
   const merged = [...(rows ?? [])];
   for (const { payload } of mine) {
