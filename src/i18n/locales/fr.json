@@ -543,7 +543,13 @@
     "openVerify": "Ouvrir la page de vérification",
     "eyebrow": "Certificat de réussite",
     "completed": "a terminé avec succès le module",
-    "uid": "Numéro du certificat"
+    "uid": "Numéro du certificat",
+    "pdf": {
+      "download": "Télécharger le PDF",
+      "error": "Impossible de créer le PDF. Réessaie dans un instant.",
+      "scanToVerify": "Scanne pour vérifier",
+      "tagline": "Apprendre, pratiquer, réussir"
+    }
   },
   "league": {
     "weekTab": "Ligue de la semaine",

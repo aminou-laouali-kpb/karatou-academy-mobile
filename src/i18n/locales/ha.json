@@ -543,7 +543,13 @@
     "openVerify": "Buɗe shafin tabbatarwa",
     "eyebrow": "Takardar shaidar kammalawa",
     "completed": "ya kammala kwas ɗin cikin nasara",
-    "uid": "Lambar takardar shaida"
+    "uid": "Lambar takardar shaida",
+    "pdf": {
+      "download": "Sauke PDF",
+      "error": "Ba a iya ƙirƙirar PDF ba. Sake gwadawa nan ba da jimawa ba.",
+      "scanToVerify": "Duba don tabbatarwa",
+      "tagline": "Koyo, aiki, nasara"
+    }
   },
   "league": {
     "weekTab": "Gasar wannan mako",
