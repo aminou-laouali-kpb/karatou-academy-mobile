@@ -13,6 +13,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startAuthListener, useAuth } from '@/features/auth/store';
+import { useSyncLearningPrefs } from '@/features/gamification/api';
 import { startOfflineQueue } from '@/features/lesson/queue';
 import { useSyncPreferredLanguage } from '@/features/profile/api';
 import { posthog } from '@/lib/analytics';
@@ -44,6 +45,7 @@ function RootStack() {
   const signedIn = useAuth((s) => s.status === 'signedIn');
   const recovering = useAuth((s) => s.recovering);
   useSyncPreferredLanguage();
+  useSyncLearningPrefs();
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!signedIn}>
@@ -55,6 +57,8 @@ function RootStack() {
         <Stack.Screen name="settings" />
         <Stack.Screen name="module/[slug]" />
         <Stack.Screen name="downloads" />
+        <Stack.Screen name="streak" />
+        <Stack.Screen name="badges" />
         <Stack.Screen
           name="lesson/[moduleSlug]/[courseId]"
           options={{ presentation: 'fullScreenModal', gestureEnabled: false }}

@@ -60,6 +60,7 @@ export function StepRenderer({
   videoLabel,
   reflection,
   onReflection,
+  onVideoWatched,
 }: {
   step: Step;
   phase: Phase;
@@ -70,6 +71,8 @@ export function StepRenderer({
   videoLabel: string;
   reflection: string;
   onReflection: (text: string) => void;
+  /** La vidéo de l'étape a été regardée à 80 % (bonus de 5 XP). */
+  onVideoWatched?: () => void;
 }) {
   switch (step.type) {
     case 'intro':
@@ -82,6 +85,7 @@ export function StepRenderer({
             videoLang={step.videoLang}
             userLang={lang}
             label={videoLabel}
+            onWatched={onVideoWatched}
           />
         </View>
       );

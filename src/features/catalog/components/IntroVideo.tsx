@@ -1,14 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNetInfo } from '@react-native-community/netinfo';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, useWindowDimensions, View } from 'react-native';
-import YoutubePlayer from 'react-native-youtube-iframe';
+import YoutubePlayer, { type YoutubeIframeRef } from 'react-native-youtube-iframe';
 
 import { Text } from '@/components/ui';
 import { videoAccess } from '@/features/downloads/logic';
 import { useDownloads } from '@/features/downloads/store';
 import type { Language } from '@/i18n';
+import { isVideoWatched } from '@/lesson-engine';
 import { useIsOffline } from '@/lib/network';
 import { colors } from '@/theme/tokens';
 
@@ -24,16 +25,43 @@ export function IntroVideo({
   videoLang,
   userLang,
   label,
+  onWatched,
 }: {
   url: string;
   videoLang: Language;
   userLang: Language;
   /** Titre au-dessus du lecteur ; « Vidéo d'introduction » par défaut. */
   label?: string;
+  /** Appelé une fois, quand la lecture atteint 80 % de la vidéo (bonus de leçon). */
+  onWatched?: () => void;
 }) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const [open, setOpen] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const player = useRef<YoutubeIframeRef>(null);
+  const reported = useRef(false);
+  const report = useRef(onWatched);
+  useEffect(() => {
+    report.current = onWatched;
+  }, [onWatched]);
+
+  // Pendant la lecture, on relève la position toutes les 3 s (aucune donnée réseau en plus).
+  useEffect(() => {
+    if (!playing || !report.current || reported.current) return;
+    const timer = setInterval(() => {
+      const ref = player.current;
+      if (!ref) return;
+      void Promise.all([ref.getCurrentTime(), ref.getDuration()])
+        .then(([position, duration]) => {
+          if (reported.current || !isVideoWatched(position, duration)) return;
+          reported.current = true;
+          report.current?.();
+        })
+        .catch(() => undefined);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [playing]);
   const offline = useIsOffline();
   const wifiOnly = useDownloads((s) => s.videosWifiOnly);
   const { type: connectionType } = useNetInfo();
@@ -55,9 +83,17 @@ export function IntroVideo({
       {open ? (
         <View className="overflow-hidden rounded-lg bg-black" style={{ height }}>
           <YoutubePlayer
+            ref={player}
             height={height}
             videoId={id}
             play
+            onChangeState={(state: string) => {
+              setPlaying(state === 'playing');
+              if (state === 'ended' && !reported.current) {
+                reported.current = true;
+                report.current?.();
+              }
+            }}
             initialPlayerParams={{ rel: false, modestbranding: true }}
           />
         </View>

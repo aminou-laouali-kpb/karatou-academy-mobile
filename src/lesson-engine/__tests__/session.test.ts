@@ -5,6 +5,8 @@ import {
   check,
   currentStep,
   estimateXp,
+  isVideoWatched,
+  markVideoWatched,
   isCorrect,
   isFinished,
   isGraded,
@@ -177,22 +179,44 @@ describe('XP et précision', () => {
       completion: 20,
       steps: 4,
       perfect: 10,
+      video: 0,
       total: 34,
     });
     expect(estimateXp(['firstTry', 'afterRetry', 'failed'], true)).toEqual({
       completion: 20,
       steps: 3,
       perfect: 0,
+      video: 0,
       total: 23,
     });
-    expect(estimateXp([], true)).toEqual({ completion: 20, steps: 0, perfect: 0, total: 20 });
+    expect(estimateXp([], true)).toEqual({ completion: 20, steps: 0, perfect: 0, video: 0, total: 20 });
     // Rejouée : 25 % du bonus, pas les 20 XP.
     expect(estimateXp(['firstTry', 'firstTry', 'firstTry', 'firstTry'], false)).toEqual({
       completion: 0,
       steps: 2,
       perfect: 3,
+      video: 0,
       total: 5,
     });
+  });
+
+  it('estimateXp : vidéo regardée = 5 XP, 25 % en rejeu', () => {
+    expect(estimateXp([], true, true)).toEqual({ completion: 20, steps: 0, perfect: 0, video: 5, total: 25 });
+    expect(estimateXp([], false, true).video).toBe(1);
+  });
+
+  it('isVideoWatched : 80 % de la vidéo', () => {
+    expect(isVideoWatched(80, 100)).toBe(true);
+    expect(isVideoWatched(79, 100)).toBe(false);
+    expect(isVideoWatched(10, 0)).toBe(false);
+    expect(isVideoWatched(Number.NaN, 100)).toBe(false);
+  });
+
+  it('markVideoWatched : idempotent', () => {
+    const session = startSession([], 0);
+    const watched = markVideoWatched(session);
+    expect(watched.videoWatched).toBe(true);
+    expect(markVideoWatched(watched)).toBe(watched);
   });
 
   it('accuracy', () => {

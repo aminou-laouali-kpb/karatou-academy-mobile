@@ -31,13 +31,13 @@ export function finishLesson(input: FinishInput): LessonSummary {
   const attemptId = Crypto.randomUUID();
   const passed = !input.firstCompletion || quizPassed(input.session);
   if (input.send !== false) enqueueAttempt(attemptId, input, now, passed);
-  const xp = estimateXp(results, input.firstCompletion);
+  const xp = estimateXp(results, input.firstCompletion, input.session.videoWatched === true);
   return {
     quizPassed: passed,
     moduleSlug: input.moduleSlug,
     courseId: input.courseId,
     title: input.title,
-    xp: passed ? xp : { completion: 0, steps: 0, perfect: 0, total: 0 },
+    xp: passed ? xp : { completion: 0, steps: 0, perfect: 0, video: 0, total: 0 },
     accuracy: accuracy(results),
     gradedCount: results.length,
     durationMs: now.getTime() - input.session.startedAt,
@@ -59,6 +59,7 @@ function enqueueAttempt(attemptId: string, input: FinishInput, now: Date, passed
       results: input.session.results,
       quizAnswers: quizAnswers(input.session),
       quizPassed: passed,
+      videoWatched: input.session.videoWatched === true,
       startedAt: new Date(input.session.startedAt).toISOString(),
       completedAt: now.toISOString(),
     },
