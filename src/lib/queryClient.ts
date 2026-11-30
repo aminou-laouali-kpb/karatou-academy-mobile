@@ -17,8 +17,22 @@ export const queryClient = new QueryClient({
   },
 });
 
+// La durée de garde n'est pas persistée : sans ce réglage, un corps de leçon
+// restauré au démarrage (téléchargé ou déjà ouvert) retomberait à 7 jours.
+queryClient.setQueryDefaults(['lesson'], { gcTime: 30 * DAY });
+
 /** Durée de vie du cache persisté (le catalogue reste lisible un mois en mode avion). */
 export const PERSIST_MAX_AGE = 30 * DAY;
+
+/**
+ * Requêtes enregistrées dans MMKV : toutes celles qui ont des données, même si
+ * leur dernier rafraîchissement a échoué (réseau instable). Par défaut,
+ * TanStack Query n'enregistre que les succès : une leçon téléchargée dont la
+ * mise à jour échoue aurait disparu du téléphone au redémarrage.
+ */
+export function shouldPersistQuery(query: { state: { status: string; data: unknown } }): boolean {
+  return query.state.status === 'success' || query.state.data !== undefined;
+}
 
 /** Persiste le cache TanStack Query dans MMKV (catalogue lisible en mode avion). */
 export const queryPersister = createSyncStoragePersister({

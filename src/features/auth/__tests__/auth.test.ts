@@ -1,9 +1,24 @@
 import { mapAuthError } from '../authErrors';
 import { countryLabel, normalizeCountryCode, OTHER_COUNTRY_CODE, WEST_AFRICA_COUNTRIES } from '../countries';
 import { parseAuthCallback, parseAuthParams } from '../deepLink';
+import { parseStoredSession } from '../offlineSession';
 import { parseEnabledProviders } from '../providers';
 import { normalizeUserRole, webAdminPath } from '../roles';
 import { cleanFullName, validateEmail, validateNewPassword, validateSignUp } from '../validation';
+
+describe('session hors ligne', () => {
+  it('relit la session enregistrée par supabase-js', () => {
+    const stored = { access_token: 'a', refresh_token: 'r', expires_at: 1, user: { id: 'u1' } };
+    expect(parseStoredSession(JSON.stringify(stored))?.user.id).toBe('u1');
+  });
+
+  it('ignore un contenu vide, illisible ou incomplet', () => {
+    expect(parseStoredSession(null)).toBeNull();
+    expect(parseStoredSession('{oops')).toBeNull();
+    expect(parseStoredSession('null')).toBeNull();
+    expect(parseStoredSession(JSON.stringify({ access_token: 'a', refresh_token: 'r' }))).toBeNull();
+  });
+});
 
 describe('roles', () => {
   it('normalise comme la web app', () => {

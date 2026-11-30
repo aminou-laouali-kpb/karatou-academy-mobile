@@ -585,6 +585,16 @@
     "homeTitle_one": "Kati {{count}} don bita",
     "homeTitle_other": "Katuna {{count}} don bita",
     "homeHint": "Mintuna kaɗan don kada ka manta.",
-    "start": "Yi bita"
+    "start": "Yi bita",
+    "offlineTitle": "Ba a iya bita ba tare da intanet ba",
+    "offlineBody": "Katunan yau suna lodawa da intanet. Darussan da ka sauke suna nan."
+  },
+  "sync": {
+    "pending_one": "Abu {{count}} na jiran daidaitawa",
+    "pending_other": "Abubuwa {{count}} na jiran daidaitawa",
+    "synced": "An daidaita komai",
+    "syncing": "Ana daidaitawa…",
+    "waitingNetwork": "Za a aika kai tsaye idan intanet ta dawo.",
+    "retry": "Sake gwadawa yanzu"
   }
 }

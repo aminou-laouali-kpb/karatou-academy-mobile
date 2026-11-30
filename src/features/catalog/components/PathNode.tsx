@@ -71,6 +71,7 @@ export function PathNode({ node, onPress }: { node: PathNodeModel; onPress: () =
         </View>
       )}
       <Pressable
+        testID={`path-node-${node.index + 1}`}
         accessibilityRole="button"
         accessibilityLabel={`${t('module.lessonNumber', { number: node.index + 1 })}, ${node.lesson.title}, ${t(`module.state.${node.state}`)}`}
         onPress={() => {

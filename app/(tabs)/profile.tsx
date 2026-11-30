@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { SyncStatus } from '@/components/SyncStatus';
 import { Avatar, Button, Card, ProgressBar, Text } from '@/components/ui';
 import { countryLabel } from '@/features/auth/countries';
 import { webAdminPath } from '@/features/auth/roles';
@@ -54,6 +55,8 @@ export default function ProfileScreen() {
             </View>
           </View>
         )}
+
+        <SyncStatus showSynced />
 
         {home.data ? <ProgressStats home={home.data} /> : null}
 

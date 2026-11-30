@@ -585,6 +585,16 @@
     "homeTitle_one": "{{count}} carte à réviser",
     "homeTitle_other": "{{count}} cartes à réviser",
     "homeHint": "Quelques minutes pour ne pas oublier.",
-    "start": "Réviser"
+    "start": "Réviser",
+    "offlineTitle": "Révision indisponible hors ligne",
+    "offlineBody": "Les cartes du jour se chargent avec une connexion. Tes leçons téléchargées restent disponibles."
+  },
+  "sync": {
+    "pending_one": "{{count}} élément en attente de synchronisation",
+    "pending_other": "{{count}} éléments en attente de synchronisation",
+    "synced": "Tout est synchronisé",
+    "syncing": "Synchronisation en cours…",
+    "waitingNetwork": "Envoi automatique au retour du réseau.",
+    "retry": "Réessayer maintenant"
   }
 }

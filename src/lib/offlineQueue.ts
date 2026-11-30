@@ -49,6 +49,11 @@ type QueueBase = {
   userId: string;
   createdAt: string;
   attempts: number;
+  /**
+   * Après une erreur passagère : pas de nouvel essai automatique avant cette
+   * date (ms). Absent pour un élément jamais tenté (ou enregistré avant S8).
+   */
+  retryAt?: number;
 };
 
 export type QueueItem =
@@ -58,7 +63,7 @@ export type QueueItem =
 /** Élément à mettre en file (sans les champs gérés par la file). */
 export type NewQueueItem = QueueItem extends infer T
   ? T extends QueueItem
-    ? Omit<T, 'attempts' | 'createdAt'>
+    ? Omit<T, 'attempts' | 'createdAt' | 'retryAt'>
     : never
   : never;
 
@@ -72,55 +77,110 @@ export type QueueDeps = {
   currentUserId: () => string | null;
   send: (item: QueueItem) => Promise<void>;
   report: (error: unknown, item: QueueItem) => void;
+  /** Horloge (ms), remplaçable en test. */
+  now?: () => number;
+  /** Au-delà, un envoi sans réponse (réseau qui ne répond plus) compte comme une erreur passagère. */
+  sendTimeoutMs?: number;
 };
 
+/** Premier délai avant un nouvel essai, puis doublé à chaque échec. */
+export const RETRY_BASE_MS = 15_000;
+/** Délai maximal entre deux essais automatiques. */
+export const RETRY_MAX_MS = 15 * 60_000;
+/** Un élément qui échoue autant de fois de suite est signalé (il reste dans la file). */
+export const REPORT_AFTER_ATTEMPTS = 5;
+const SEND_TIMEOUT_MS = 30_000;
+
+/** Délai avant le prochain essai automatique après `attempts` échecs passagers. */
+export function retryDelay(attempts: number): number {
+  return Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** Math.max(0, attempts - 1));
+}
+
+/** Erreur passagère : l'envoi n'a pas répondu à temps. */
+export class SendTimeoutError extends Error {}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new SendTimeoutError(`no answer after ${ms} ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 export function createOfflineQueue(deps: QueueDeps) {
+  const now = deps.now ?? Date.now;
+  const sendTimeoutMs = deps.sendTimeoutMs ?? SEND_TIMEOUT_MS;
   let items = deps.load();
   let flushing: Promise<void> | null = null;
   const listeners = new Set<() => void>();
+  const notify = () => listeners.forEach((listener) => listener());
 
   const commit = (next: QueueItem[]) => {
     items = next;
     deps.save(items);
-    listeners.forEach((listener) => listener());
+    notify();
   };
 
-  async function runFlush() {
+  /**
+   * Un élément en échec passager ne bloque pas les suivants : il attend son
+   * prochain essai (délai croissant) et la file passe à l'élément suivant.
+   * Sa clé d'idempotence ne change jamais : un renvoi ne crée pas de doublon.
+   */
+  async function runFlush(force: boolean) {
     const userId = deps.currentUserId();
     // Seuls les éléments du compte connecté partent ; les autres attendent leur compte.
-    for (const item of items.filter((i) => i.userId === userId)) {
+    for (const { id } of items.filter((i) => i.userId === userId)) {
       if (!deps.isOnline()) return;
+      const item = items.find((i) => i.id === id);
+      if (!item) continue;
+      if (!force && item.retryAt !== undefined && item.retryAt > now()) continue;
       try {
-        await deps.send(item);
-        commit(items.filter((i) => i.id !== item.id));
+        await withTimeout(deps.send(item), sendTimeoutMs);
+        commit(items.filter((i) => i.id !== id));
       } catch (error) {
         if (error instanceof PermanentError) {
           deps.report(error, item);
-          commit(items.filter((i) => i.id !== item.id));
+          commit(items.filter((i) => i.id !== id));
         } else {
-          // Erreur passagère (réseau, serveur) : on réessaiera au prochain retour en ligne.
-          commit(items.map((i) => (i.id === item.id ? { ...i, attempts: i.attempts + 1 } : i)));
-          return;
+          // Erreur passagère (réseau, serveur, délai dépassé) : nouvel essai plus tard.
+          const attempts = item.attempts + 1;
+          if (attempts === REPORT_AFTER_ATTEMPTS) deps.report(error, item);
+          commit(
+            items.map((i) => (i.id === id ? { ...i, attempts, retryAt: now() + retryDelay(attempts) } : i)),
+          );
         }
       }
     }
   }
 
   return {
-    enqueue(item: NewQueueItem, now = new Date()) {
+    enqueue(item: NewQueueItem, date = new Date()) {
       if (items.some((i) => i.id === item.id)) return;
-      commit([...items, { ...item, attempts: 0, createdAt: now.toISOString() } as QueueItem]);
+      commit([...items, { ...item, attempts: 0, createdAt: date.toISOString() } as QueueItem]);
     },
-    /** Envoie ce qui peut l'être ; un seul envoi à la fois. */
-    flush(): Promise<void> {
+    /**
+     * Envoie ce qui peut l'être ; un seul envoi à la fois. `force` (bouton
+     * « Réessayer ») ignore le délai d'attente entre deux essais.
+     */
+    flush(options: { force?: boolean } = {}): Promise<void> {
       if (!flushing) {
-        flushing = runFlush().finally(() => {
+        flushing = runFlush(options.force === true).finally(() => {
           flushing = null;
+          notify();
         });
+        notify();
       }
       return flushing;
     },
     items: () => items,
+    /** Vrai pendant un envoi. */
+    isSyncing: () => flushing !== null,
+    /** Date (ms) du prochain essai automatique prévu pour le compte connecté, sinon `null`. */
+    nextRetryAt(): number | null {
+      const userId = deps.currentUserId();
+      const dates = items.flatMap((i) => (i.userId === userId && i.retryAt !== undefined ? [i.retryAt] : []));
+      return dates.length > 0 ? Math.min(...dates) : null;
+    },
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => {
@@ -132,9 +192,15 @@ export function createOfflineQueue(deps: QueueDeps) {
 
 export type OfflineQueue = ReturnType<typeof createOfflineQueue>;
 
-/** Statut HTTP d'une réponse Supabase → erreur passagère ou définitive. */
+/**
+ * Statut HTTP d'une réponse Supabase → erreur passagère ou définitive.
+ * 401 est passagère : un jeton expiré au retour du réseau sera rafraîchi,
+ * la tentative ne doit pas être perdue pour autant.
+ */
 export function classifyStatus(status: number | undefined, error: { message?: string }): Error {
   const message = error.message ?? 'offline queue error';
-  if (!status || status >= 500 || status === 408 || status === 429) return new Error(message);
+  if (!status || status >= 500 || status === 401 || status === 408 || status === 429) {
+    return new Error(message);
+  }
   return new PermanentError(message);
 }

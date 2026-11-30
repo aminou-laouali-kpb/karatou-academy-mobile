@@ -21,7 +21,7 @@ export function DownloadButton({ module }: { module: Pick<Module, 'slug' | 'titl
 
   if (state.status === 'done') {
     return (
-      <View className="gap-2">
+      <View className="gap-2" testID="download-done">
         <View className="flex-row items-center gap-2">
           <Ionicons name="cloud-done" size={20} color={colors.emerald[700]} />
           <Text variant="label" className="flex-1 text-emerald-700">
@@ -47,6 +47,7 @@ export function DownloadButton({ module }: { module: Pick<Module, 'slug' | 'titl
   return (
     <View className="gap-2">
       <Button
+        testID="download-module"
         label={t('downloads.download')}
         variant="secondary"
         disabled={offline}

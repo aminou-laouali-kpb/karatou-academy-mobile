@@ -11,7 +11,7 @@ import {
   type Session,
 } from '@/lesson-engine';
 
-import { offlineQueue } from './queue';
+import { offlineQueue, syncQueue } from './queue';
 import type { LessonSummary } from './store';
 
 type FinishInput = {
@@ -78,5 +78,5 @@ function enqueueAttempt(attemptId: string, input: FinishInput, now: Date, passed
       completedAt: now.toISOString(),
     },
   });
-  void offlineQueue.flush();
+  void syncQueue();
 }

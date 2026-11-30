@@ -585,6 +585,16 @@
     "homeTitle_one": "{{count}} card to review",
     "homeTitle_other": "{{count}} cards to review",
     "homeHint": "A few minutes so you don't forget.",
-    "start": "Review"
+    "start": "Review",
+    "offlineTitle": "Review unavailable offline",
+    "offlineBody": "Today's cards load with a connection. Your downloaded lessons are still available."
+  },
+  "sync": {
+    "pending_one": "{{count}} item waiting to sync",
+    "pending_other": "{{count}} items waiting to sync",
+    "synced": "Everything is synced",
+    "syncing": "Syncing…",
+    "waitingNetwork": "Sent automatically when you're back online.",
+    "retry": "Retry now"
   }
 }

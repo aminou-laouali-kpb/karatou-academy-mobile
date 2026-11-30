@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { SyncStatus } from '@/components/SyncStatus';
 import { DailyGoal, QuestList, StatPill, streakColor } from '@/components/gamification';
 import { Button, Card, ProgressBar, Text } from '@/components/ui';
 import { useCatalog, useProgress } from '@/features/catalog/api';
@@ -39,6 +40,7 @@ export default function HomeScreen() {
           {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingNoName')}
         </Text>
         <OfflineBanner />
+        <SyncStatus />
         {home.data && home.data.reviewsDue > 0 ? (
           <Card className="flex-row items-center gap-3 border-blue-200 bg-blue-50">
             <Ionicons name="albums" size={28} color={colors.blue[500]} />
