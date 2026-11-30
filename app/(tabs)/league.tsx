@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar, Button, Card, Chip, ProgressBar, Text, cn } from '@/components/ui';
@@ -13,57 +13,107 @@ import { track } from '@/lib/analytics';
 import { colors } from '@/theme/tokens';
 
 const TIER_COLORS = ['#B7793E', '#9CA3AF', colors.gold[500], '#2563EB', '#06B6D4'] as const;
+const NO_MEMBERS: LeagueMember[] = [];
 
-/** E11 Ligue : classement de la semaine, zones de promotion et de relégation, onglet Organisation. */
+type TFn = ReturnType<typeof useTranslation>['t'];
+/** Ce qu'affiche l'onglet choisi : un bloc d'en-tête, puis le classement (virtualisé). */
+type Board = { body: ReactNode; members: LeagueMember[]; zones: boolean };
+
+/**
+ * E11 Ligue : classement de la semaine, zones de promotion et de relégation, onglet Organisation.
+ * Le classement est une FlatList (un classement d'organisation peut compter des centaines de
+ * membres) : seules les lignes visibles sont montées, ce qui ménage les Android d'entrée de gamme.
+ */
 export default function LeagueScreen() {
   const { t } = useTranslation();
   const league = useLeague();
   const orgs = useMyOrganizations();
+  const home = useLearnerHome();
   const [tab, setTab] = useState<string>('league');
   const orgId = tab === 'league' ? null : tab;
+  const org = useOrgLeaderboard(orgId);
 
   useEffect(() => track('league_viewed'), []);
 
+  const board = orgId ? orgBoard(org, t) : weeklyBoard(league, home.data?.lessonsCompleted ?? 0, t);
+  const { members, zones } = board;
+  const lastPromoted = zones ? members.filter((m) => m.zone === 'promotion').at(-1)?.rank : undefined;
+  const firstDemoted = zones ? members.find((m) => m.zone === 'demotion')?.rank : undefined;
+
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
-      <ScrollView
-        contentContainerClassName="gap-5 px-5 pb-10 pt-4"
-        refreshControl={
-          <RefreshControl refreshing={league.isRefetching} onRefresh={() => void league.refetch()} />
+      <FlatList
+        data={members}
+        keyExtractor={(m) => String(m.rank)}
+        contentContainerClassName="px-5 pb-10 pt-4"
+        initialNumToRender={12}
+        maxToRenderPerBatch={10}
+        windowSize={7}
+        refreshing={orgId ? org.isRefetching : league.isRefetching}
+        onRefresh={() => void (orgId ? org.refetch() : league.refetch())}
+        ListHeaderComponent={
+          <View className={cn('gap-5', members.length > 0 && 'pb-3')}>
+            <Text variant="h1">{t('tabs.league')}</Text>
+            {orgs.data?.length ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+                <Chip
+                  label={t('league.weekTab')}
+                  selected={tab === 'league'}
+                  onPress={() => setTab('league')}
+                />
+                {orgs.data.map((o) => (
+                  <Chip key={o.id} label={o.name} selected={tab === o.id} onPress={() => setTab(o.id)} />
+                ))}
+              </ScrollView>
+            ) : null}
+            {board.body}
+          </View>
         }
-      >
-        <Text variant="h1">{t('tabs.league')}</Text>
-        {orgs.data?.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
-            <Chip label={t('league.weekTab')} selected={tab === 'league'} onPress={() => setTab('league')} />
-            {orgs.data.map((o) => (
-              <Chip key={o.id} label={o.name} selected={tab === o.id} onPress={() => setTab(o.id)} />
-            ))}
-          </ScrollView>
-        ) : null}
-        {orgId ? <OrgBoard orgId={orgId} /> : <WeeklyLeague league={league} />}
-      </ScrollView>
+        renderItem={({ item: m, index }) => (
+          <View
+            className={cn(
+              'border-x border-gray-200 bg-white',
+              index === 0 && 'rounded-t-lg border-t pt-1',
+              index === members.length - 1 && 'rounded-b-lg border-b pb-1',
+            )}
+          >
+            {m.rank === firstDemoted ? (
+              <ZoneLine label={t('league.demotionZone')} color={colors.red[500]} />
+            ) : null}
+            <Row member={m} zones={zones} />
+            {m.rank === lastPromoted ? (
+              <ZoneLine label={t('league.promotionZone')} color={colors.emerald[500]} />
+            ) : null}
+          </View>
+        )}
+      />
     </SafeAreaView>
   );
 }
 
-function WeeklyLeague({ league }: { league: ReturnType<typeof useLeague> }) {
-  const { t } = useTranslation();
-  const home = useLearnerHome();
+function Loading({ t }: { t: TFn }) {
+  return <ActivityIndicator color={colors.blue[500]} accessibilityLabel={t('common.loading')} />;
+}
+
+function ErrorCard({ t, onRetry }: { t: TFn; onRetry: () => void }) {
+  return (
+    <Card className="gap-3">
+      <Text variant="body">{t('common.error')}</Text>
+      <Button variant="secondary" label={t('common.retry')} onPress={onRetry} />
+    </Card>
+  );
+}
+
+function weeklyBoard(league: ReturnType<typeof useLeague>, lessonsCompleted: number, t: TFn): Board {
+  const only = (body: ReactNode): Board => ({ body, members: NO_MEMBERS, zones: false });
   const { data, isPending, isError, refetch } = league;
 
-  if (isPending) return <ActivityIndicator color={colors.blue[500]} accessibilityLabel={t('common.loading')} />;
-  if (isError || !data)
-    return (
-      <Card className="gap-3">
-        <Text variant="body">{t('common.error')}</Text>
-        <Button variant="secondary" label={t('common.retry')} onPress={() => void refetch()} />
-      </Card>
-    );
+  if (isPending) return only(<Loading t={t} />);
+  if (isError || !data) return only(<ErrorCard t={t} onRetry={() => void refetch()} />);
 
   if (!data.unlocked) {
-    const done = Math.min(LEAGUE_UNLOCK_LESSONS, home.data?.lessonsCompleted ?? 0);
-    return (
+    const done = Math.min(LEAGUE_UNLOCK_LESSONS, lessonsCompleted);
+    return only(
       <Card className="items-center gap-3 py-8" testID="league-locked">
         <Ionicons name="lock-closed" size={48} color={colors.gray[400]} />
         <Text variant="h2" className="text-center">
@@ -79,76 +129,50 @@ function WeeklyLeague({ league }: { league: ReturnType<typeof useLeague> }) {
           </Text>
         </View>
         <Button label={t('league.startLesson')} onPress={() => router.push('/learn')} />
-      </Card>
+      </Card>,
     );
   }
 
   const left = timeLeft(data.endsAt, new Date());
   const tierColor = TIER_COLORS[Math.min(5, data.tier) - 1];
 
-  return (
-    <View className="gap-4">
-      <Card className="flex-row items-center gap-3">
-        <Ionicons name="shield" size={44} color={tierColor} />
-        <View className="flex-1 gap-1">
-          <Text variant="h2">{t(`league.tiers.${tierKey(data.tier)}`)}</Text>
-          {left ? (
-            <Text variant="meta">{t('league.endsIn', { days: left.days, hours: left.hours })}</Text>
-          ) : null}
-        </View>
-      </Card>
-
-      {!data.joined ? (
-        <Card className="gap-3">
-          <Text variant="body">{t('league.notJoined')}</Text>
-          <Button label={t('league.startLesson')} onPress={() => router.push('/learn')} />
+  return {
+    members: data.joined ? data.members : NO_MEMBERS,
+    zones: data.joined && data.zonesActive,
+    body: (
+      <View className="gap-4">
+        <Card className="flex-row items-center gap-3">
+          <Ionicons name="shield" size={44} color={tierColor} />
+          <View className="flex-1 gap-1">
+            <Text variant="h2">{t(`league.tiers.${tierKey(data.tier)}`)}</Text>
+            {left ? (
+              <Text variant="meta">{t('league.endsIn', { days: left.days, hours: left.hours })}</Text>
+            ) : null}
+          </View>
         </Card>
-      ) : (
-        <>
-          <Text variant="meta">
-            {data.zonesActive ? t('league.zonesHelp') : t('league.smallGroup')}
-          </Text>
-          <Ranking members={data.members} zones={data.zonesActive} />
-        </>
-      )}
-    </View>
-  );
+
+        {!data.joined ? (
+          <Card className="gap-3">
+            <Text variant="body">{t('league.notJoined')}</Text>
+            <Button label={t('league.startLesson')} onPress={() => router.push('/learn')} />
+          </Card>
+        ) : (
+          <Text variant="meta">{data.zonesActive ? t('league.zonesHelp') : t('league.smallGroup')}</Text>
+        )}
+      </View>
+    ),
+  };
 }
 
-function OrgBoard({ orgId }: { orgId: string }) {
-  const { t } = useTranslation();
-  const board = useOrgLeaderboard(orgId);
-  if (board.isPending) return <ActivityIndicator color={colors.blue[500]} accessibilityLabel={t('common.loading')} />;
+function orgBoard(board: ReturnType<typeof useOrgLeaderboard>, t: TFn): Board {
+  if (board.isPending) return { body: <Loading t={t} />, members: NO_MEMBERS, zones: false };
   if (board.isError || !board.data)
-    return (
-      <Card className="gap-3">
-        <Text variant="body">{t('common.error')}</Text>
-        <Button variant="secondary" label={t('common.retry')} onPress={() => void board.refetch()} />
-      </Card>
-    );
-  return (
-    <View className="gap-3">
-      <Text variant="meta">{t('league.orgHelp')}</Text>
-      <Ranking members={board.data} zones={false} />
-    </View>
-  );
-}
-
-function Ranking({ members, zones }: { members: LeagueMember[]; zones: boolean }) {
-  const { t } = useTranslation();
-  const lastPromoted = zones ? members.filter((m) => m.zone === 'promotion').at(-1)?.rank : undefined;
-  const firstDemoted = zones ? members.find((m) => m.zone === 'demotion')?.rank : undefined;
-  return (
-    <Card className="gap-0 px-0 py-1">
-      {members.map((m) => (
-        <View key={m.rank}>
-          {m.rank === firstDemoted ? <ZoneLine label={t('league.demotionZone')} color={colors.red[500]} /> : null}
-          <Row member={m} zones={zones} />
-          {m.rank === lastPromoted ? <ZoneLine label={t('league.promotionZone')} color={colors.emerald[500]} /> : null}
-        </View>
-      ))}
-    </Card>
-  );
+    return {
+      body: <ErrorCard t={t} onRetry={() => void board.refetch()} />,
+      members: NO_MEMBERS,
+      zones: false,
+    };
+  return { body: <Text variant="meta">{t('league.orgHelp')}</Text>, members: board.data, zones: false };
 }
 
 function ZoneLine({ label, color }: { label: string; color: string }) {
@@ -168,7 +192,11 @@ function Row({ member: m, zones }: { member: LeagueMember; zones: boolean }) {
   const name = m.isMe ? t('league.you') : (m.displayName ?? t('league.hidden'));
   const zoneText = zones && m.zone !== 'stay' ? t(`league.zone.${m.zone}`) : '';
   const rankColor =
-    zones && m.zone === 'promotion' ? 'text-emerald-700' : zones && m.zone === 'demotion' ? 'text-red-700' : 'text-gray-700';
+    zones && m.zone === 'promotion'
+      ? 'text-emerald-700'
+      : zones && m.zone === 'demotion'
+        ? 'text-red-700'
+        : 'text-gray-700';
   return (
     <View
       testID={m.isMe ? 'league-me' : undefined}

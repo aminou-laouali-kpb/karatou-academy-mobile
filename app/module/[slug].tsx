@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -58,65 +58,81 @@ export default function ModuleScreen() {
   return (
     <View className="flex-1 bg-gray-50">
       <StatusBar style="light" />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
-        <LinearGradient
-          colors={moduleGradient(module.color)}
-          style={{ paddingTop: insets.top + 4, paddingBottom: 24 }}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/learn'))}
-            className="ml-2 h-11 w-11 items-center justify-center"
-          >
-            <Ionicons name="chevron-back" size={26} color={colors.white} />
-          </Pressable>
-          <View className="gap-2 px-5">
-            <Text
-              style={{ fontSize: 44, lineHeight: 52 }}
-              accessibilityElementsHidden
-              importantForAccessibility="no"
+      {/* Liste virtualisée : un module long ne monte que les nœuds visibles (Android d'entrée de gamme). */}
+      <FlatList
+        data={path.nodes}
+        keyExtractor={(node) => node.lesson.id}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={7}
+        ItemSeparatorComponent={NodeGap}
+        ListHeaderComponent={
+          <>
+            <LinearGradient
+              colors={moduleGradient(module.color)}
+              style={{ paddingTop: insets.top + 4, paddingBottom: 24 }}
             >
-              {module.emoji}
-            </Text>
-            <Text variant="h1" className="text-white">
-              {module.title}
-            </Text>
-            {module.subtitle ? (
-              <Text variant="body" className="text-white/90">
-                {module.subtitle}
-              </Text>
-            ) : null}
-            <View className="gap-1 pt-2">
-              <ProgressBar value={path.progress} tone="gold" className="bg-white/25" />
-              <Text variant="meta" className="text-white">
-                {path.completed
-                  ? t('catalog.completed')
-                  : `${t('catalog.progress', { percent })} · ${t('catalog.lessons', { count: module.lessons.length })}`}
-              </Text>
-            </View>
-          </View>
-        </LinearGradient>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('common.back')}
+                onPress={() => (router.canGoBack() ? router.back() : router.replace('/learn'))}
+                className="ml-2 h-11 w-11 items-center justify-center"
+              >
+                <Ionicons name="chevron-back" size={26} color={colors.white} />
+              </Pressable>
+              <View className="gap-2 px-5">
+                <Text
+                  style={{ fontSize: 44, lineHeight: 52 }}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                >
+                  {module.emoji}
+                </Text>
+                <Text variant="h1" className="text-white">
+                  {module.title}
+                </Text>
+                {module.subtitle ? (
+                  <Text variant="body" className="text-white/90">
+                    {module.subtitle}
+                  </Text>
+                ) : null}
+                <View className="gap-1 pt-2">
+                  <ProgressBar value={path.progress} tone="gold" className="bg-white/25" />
+                  <Text variant="meta" className="text-white">
+                    {path.completed
+                      ? t('catalog.completed')
+                      : `${t('catalog.progress', { percent })} · ${t('catalog.lessons', { count: module.lessons.length })}`}
+                  </Text>
+                </View>
+              </View>
+            </LinearGradient>
 
-        <View className="gap-6 px-5 pt-5">
-          <OfflineBanner />
-          {video && <IntroVideo url={video.url} videoLang={video.lang} userLang={lang} />}
-          <Text variant="eyebrow">{t('module.path')}</Text>
-          <View className="items-center gap-5">
-            {path.nodes.map((node) => (
-              <PathNode
-                key={node.lesson.id}
-                node={node}
-                onPress={() => {
-                  setSelected(node);
-                  sheet.current?.present();
-                }}
-              />
-            ))}
+            <View className="gap-6 px-5 pt-5">
+              <OfflineBanner />
+              {video && <IntroVideo url={video.url} videoLang={video.lang} userLang={lang} />}
+              <Text variant="eyebrow">{t('module.path')}</Text>
+            </View>
+          </>
+        }
+        ListHeaderComponentStyle={{ paddingBottom: 24 }}
+        renderItem={({ item: node }) => (
+          <View className="items-center px-5">
+            <PathNode
+              node={node}
+              onPress={() => {
+                setSelected(node);
+                sheet.current?.present();
+              }}
+            />
+          </View>
+        )}
+        ListFooterComponent={
+          <View className="items-center px-5 pt-5">
             <CertificateNode ready={path.completed} />
           </View>
-        </View>
-      </ScrollView>
+        }
+      />
 
       <LessonSheet
         ref={sheet}
@@ -132,4 +148,9 @@ export default function ModuleScreen() {
       />
     </View>
   );
+}
+
+/** Espace vertical entre deux nœuds du parcours (équivalent de l'ancien gap-5). */
+function NodeGap() {
+  return <View className="h-5" />;
 }
