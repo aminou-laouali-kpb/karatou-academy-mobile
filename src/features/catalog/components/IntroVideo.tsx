@@ -65,7 +65,9 @@ export function IntroVideo({
   const offline = useIsOffline();
   const wifiOnly = useDownloads((s) => s.videosWifiOnly);
   const { type: connectionType } = useNetInfo();
-  const access = videoAccess({ offline, wifiOnly, connectionType });
+  // « Lire quand même » : l'apprenant accepte, pour cette vidéo, d'utiliser ses données mobiles.
+  const [allowCellular, setAllowCellular] = useState(false);
+  const access = videoAccess({ offline, wifiOnly: wifiOnly && !allowCellular, connectionType });
   const id = youtubeId(url);
   if (!id) return null;
   const height = Math.round(((width - 40) * 9) / 16);
@@ -99,12 +101,17 @@ export function IntroVideo({
         </View>
       ) : (
         <Pressable
+          testID="intro-video-play"
           accessibilityRole="button"
-          accessibilityLabel={t('module.playVideo')}
+          accessibilityLabel={access === 'wifiOnly' ? t('downloads.playAnyway') : t('module.playVideo')}
           accessibilityHint={access === 'wifiOnly' ? t('downloads.videoBlocked') : undefined}
-          accessibilityState={{ disabled: access !== 'ok' }}
-          disabled={access !== 'ok'}
-          onPress={() => setOpen(true)}
+          accessibilityState={{ disabled: access === 'offline' }}
+          disabled={access === 'offline'}
+          onPress={() => {
+            // Sur données mobiles avec « Wi-Fi uniquement », le 1er appui confirme, puis le lecteur se charge.
+            if (access === 'wifiOnly') setAllowCellular(true);
+            setOpen(true);
+          }}
           className="items-center justify-center gap-2 rounded-lg bg-blue-900 px-6"
           style={{ height }}
         >
@@ -122,6 +129,11 @@ export function IntroVideo({
                 ? t('downloads.videoBlocked')
                 : t('module.videoData')}
           </Text>
+          {access === 'wifiOnly' ? (
+            <Text variant="label" className="text-center text-white underline">
+              {t('downloads.playAnyway')}
+            </Text>
+          ) : null}
         </Pressable>
       )}
     </View>

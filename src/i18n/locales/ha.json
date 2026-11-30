@@ -463,9 +463,10 @@
     "deleteBody": "Ba za a iya buɗe darussansa ba tare da intanet ba. Ci gabanka yana nan.",
     "wifiOnly": "Bidiyo ta Wi-Fi kawai",
     "wifiOnlyHint": "Bidiyo ba za su kunna da data ta waya ba.",
-    "videoBlocked": "Bidiyo ta Wi-Fi kawai: haɗa da Wi-Fi ko canza saitin a cikin Abubuwan da aka sauke.",
+    "videoBlocked": "Bidiyo ta Wi-Fi kawai: kana amfani da bayanan waya.",
     "settings": "Saituna",
-    "modules": "Darussan da aka sauke"
+    "modules": "Darussan da aka sauke",
+    "playAnyway": "Kunna duk da haka"
   },
   "streak": {
     "title_one": "kwanan jeri",
@@ -506,7 +507,20 @@
       "hint": "XP nawa kake so ka samu kowace rana? Kana iya canzawa a kowane lokaci.",
       "offline": "Haɗa da intanet don canza burinka.",
       "save": "Ajiye"
-    }
+    },
+    "title": "Saituna",
+    "sections": {
+      "learning": "Koyo",
+      "privacy": "Sirri",
+      "data": "Bayanan waya",
+      "legal": "Bayanan doka"
+    },
+    "hideFromLeaderboards": "Ɓoye ni daga jerin gwanaye",
+    "hideFromLeaderboardsHint": "Sunanka da XP ɗinka ba za su ƙara bayyana a gasa ko jerin gwanaye ba.",
+    "offlineHint": "Haɗa da intanet don canza wannan saitin.",
+    "terms": "Sharuɗɗan amfani",
+    "privacy": "Manufar sirri",
+    "opensBrowser": "Yana buɗewa a burauza"
   },
   "scholarship": {
     "title": "Lambar tallafin karatu",
@@ -586,5 +600,29 @@
     "homeTitle_other": "Katuna {{count}} don bita",
     "homeHint": "Mintuna kaɗan don kada ka manta.",
     "start": "Yi bita"
+  },
+  "reminders": {
+    "title": "Tunatarwa",
+    "hint": "Tunatarwa ɗaya kowace rana, a lokacin da ka zaɓa. Ba za ta yi ƙara ba idan ka riga ka cimma burin yau.",
+    "enabled": "Tunatarwa ta kullum",
+    "streakHint": "Da tunatarwa da ƙarfe 8 na dare idan jerinka yana cikin haɗari.",
+    "time": "Lokacin tunatarwa",
+    "off": "An kashe",
+    "allow": "Ba da izinin sanarwa",
+    "channel": "Tunatarwa",
+    "denied": {
+      "title": "An toshe sanarwa",
+      "body": "Wayarka ta toshe sanarwar Karatou Academy, don haka tunatarwa ba za ta iya yin ƙara ba.",
+      "open": "Buɗe saitunan waya"
+    },
+    "daily": {
+      "title": "Lokacin koyo ya yi",
+      "body": "Mintuna kaɗan sun isa don ci gaba yau."
+    },
+    "streak": {
+      "title": "Jerinka yana cikin haɗari",
+      "body_one": "Yi darasi kafin tsakar dare don ka riƙe jerinka na kwana {{count}}.",
+      "body_other": "Yi darasi kafin tsakar dare don ka riƙe jerinka na kwanaki {{count}}."
+    }
   }
 }

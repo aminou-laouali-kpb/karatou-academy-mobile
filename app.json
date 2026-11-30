@@ -59,7 +59,13 @@
       ],
       "@sentry/react-native",
       "expo-web-browser",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-notifications",
+        {
+          "color": "#0A1628"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
