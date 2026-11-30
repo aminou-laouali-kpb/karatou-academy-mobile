@@ -37,6 +37,17 @@ export default function ModuleScreen() {
     [module, progress],
   );
 
+  // Hors ligne sans catalogue en cache, la requête est en pause : on le dit au lieu d'attendre.
+  if (catalog.isPending && catalog.fetchStatus === 'paused') {
+    return (
+      <Screen back>
+        <OfflineBanner />
+        <Text variant="body" className="text-gray-500">
+          {t('common.offlineEmpty')}
+        </Text>
+      </Screen>
+    );
+  }
   if (catalog.isPending) {
     return (
       <Screen back>

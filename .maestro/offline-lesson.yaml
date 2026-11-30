@@ -1,0 +1,87 @@
+# S8 — Definition of done : « une leçon téléchargée se fait entièrement en
+# mode avion, puis se synchronise ».
+#
+# Déroulé : téléchargement du module en ligne → mode avion → leçon jouée de
+# bout en bout → écran de fin avec l'estimation et « En attente de
+# synchronisation » → Accueil : pastille « N élément(s) en attente » → retour
+# du réseau → « Tout est synchronisé » et chiffres officiels.
+#
+# À PRÉPARER À LA MAIN (non automatisable ici) :
+# - Android uniquement : `setAirplaneMode` n'existe pas sur le simulateur iOS.
+#   Sur iOS, couper le réseau du Mac (ou Network Link Conditioner « 100% Loss »)
+#   aux deux étapes marquées « RÉSEAU » ci-dessous.
+# - Émulateur Android avec Google Play / API ≥ 30, et Maestro autorisé à basculer
+#   le mode avion (`adb shell settings put global airplane_mode_on` doit être permis :
+#   sur certaines images, il faut `adb root` au préalable).
+# - Compte de test connecté par subflows/sign-in.yaml (variables d'environnement
+#   habituelles), build de développement installé (subflows/dev-build.yaml).
+# - Le module ${MODULE} doit être publié, et sa leçon 1 (${LESSON}) déjà
+#   terminée par le compte de test (comme pour lesson.yaml) : le nœud 1 est
+#   ouvert, le scénario reste rejouable.
+# - Supprimer le module de « Téléchargements » avant de relancer, sinon le bouton
+#   « Télécharger » est remplacé par « Téléchargé » (le scénario l'accepte).
+# - Penser à remettre le réseau si le scénario échoue au milieu.
+appId: academy.karatou.app
+name: offline-lesson
+env:
+  MODULE: data-analysis
+  LESSON: data-analysis/d1
+---
+- launchApp
+- runFlow: subflows/dev-build.yaml
+- runFlow: subflows/sign-in.yaml
+
+# 1. En ligne : téléchargement du module depuis la feuille d'une leçon.
+- openLink: karatou://module/${MODULE}
+- tapOn:
+    id: "path-node-1"
+- runFlow:
+    when:
+      visible:
+        id: "download-module"
+    commands:
+      - tapOn:
+          id: "download-module"
+- extendedWaitUntil:
+    visible:
+      id: "download-done"
+    timeout: 60000
+- takeScreenshot: e2e-artifacts/offline-downloaded
+- back
+
+# 2. RÉSEAU : mode avion.
+- setAirplaneMode: enabled
+- extendedWaitUntil:
+    visible: ".*Hors ligne.*|.*Offline.*|.*Ba intanet.*"
+    timeout: 15000
+
+# 3. La leçon téléchargée se joue entièrement hors ligne (pas d'étape vidéo).
+- openLink: karatou://lesson/${LESSON}
+- assertNotVisible: ".*non disponible hors ligne.*|.*not available offline.*"
+- runFlow: subflows/play-lesson.yaml
+- assertVisible:
+    id: "lesson-complete-passed"
+- assertVisible: ".*En attente de synchronisation.*|.*Waiting to sync.*|.*Ana jiran daidaitawa.*"
+- takeScreenshot: e2e-artifacts/offline-lesson-complete
+- tapOn:
+    id: "lesson-complete-continue"
+
+# 4. Accueil : la tentative attend sur le téléphone, sans bouton « Réessayer » hors ligne.
+- openLink: karatou://home
+- extendedWaitUntil:
+    visible:
+      id: "sync-status-pending"
+    timeout: 10000
+- assertNotVisible:
+    id: "sync-retry"
+- takeScreenshot: e2e-artifacts/offline-pending
+
+# 5. RÉSEAU : retour en ligne, la file part toute seule.
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible:
+      id: "sync-status-synced"
+    timeout: 60000
+- assertNotVisible:
+    id: "sync-status-pending"
+- takeScreenshot: e2e-artifacts/offline-synced

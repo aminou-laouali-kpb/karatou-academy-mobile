@@ -1,4 +1,13 @@
-import { classifyStatus, createOfflineQueue, PermanentError, type QueueItem } from '../offlineQueue';
+import {
+  classifyStatus,
+  createOfflineQueue,
+  PermanentError,
+  REPORT_AFTER_ATTEMPTS,
+  RETRY_BASE_MS,
+  RETRY_MAX_MS,
+  retryDelay,
+  type QueueItem,
+} from '../offlineQueue';
 
 const payload = {
   moduleSlug: 'm',
@@ -66,8 +75,142 @@ describe('offlineQueue', () => {
     await t.queue.flush();
     expect(t.queue.items().map((i) => [i.id, i.attempts])).toEqual([
       ['a', 1],
-      ['b', 0],
+      ['b', 1],
     ]);
+  });
+
+  it('un élément en échec passager ne bloque pas les suivants', async () => {
+    const sent: string[] = [];
+    const t = setup({
+      send: async (i) => {
+        if (i.id === 'a') throw new Error('503');
+        sent.push(i.id);
+      },
+    });
+    t.queue.enqueue(item('a'));
+    t.queue.enqueue(item('b'));
+    t.queue.enqueue(item('c'));
+    await t.queue.flush();
+    expect(sent).toEqual(['b', 'c']);
+    expect(t.queue.items().map((i) => i.id)).toEqual(['a']);
+  });
+
+  it('attend le délai croissant avant un nouvel essai, garde la même clé d’idempotence', async () => {
+    let now = 1_000_000;
+    const tried: string[] = [];
+    let fail = true;
+    const t = setup({
+      now: () => now,
+      send: async (i) => {
+        tried.push(i.id);
+        if (fail) throw new Error('Network request failed');
+      },
+    });
+    t.queue.enqueue(item('a'));
+    await t.queue.flush();
+    expect(t.queue.items()[0]).toMatchObject({ id: 'a', attempts: 1, retryAt: now + RETRY_BASE_MS });
+    expect(t.queue.nextRetryAt()).toBe(now + RETRY_BASE_MS);
+
+    // Trop tôt : rien n'est renvoyé.
+    now += RETRY_BASE_MS - 1;
+    await t.queue.flush();
+    expect(tried).toEqual(['a']);
+
+    // À l'échéance : nouvel essai, nouvel échec, délai doublé.
+    now += 1;
+    await t.queue.flush();
+    expect(tried).toEqual(['a', 'a']);
+    expect(t.queue.items()[0]).toMatchObject({ attempts: 2, retryAt: now + 2 * RETRY_BASE_MS });
+
+    fail = false;
+    now += 2 * RETRY_BASE_MS;
+    await t.queue.flush();
+    expect(tried).toEqual(['a', 'a', 'a']);
+    expect(t.queue.items()).toEqual([]);
+    expect(t.queue.nextRetryAt()).toBeNull();
+  });
+
+  it('« Réessayer maintenant » ignore le délai d’attente', async () => {
+    let fail = true;
+    const t = setup({
+      now: () => 0,
+      send: async () => {
+        if (fail) throw new Error('500');
+      },
+    });
+    t.queue.enqueue(item('a'));
+    await t.queue.flush();
+    fail = false;
+    await t.queue.flush();
+    expect(t.queue.items()).toHaveLength(1);
+    await t.queue.flush({ force: true });
+    expect(t.queue.items()).toEqual([]);
+  });
+
+  it('retryDelay double puis plafonne', () => {
+    expect(retryDelay(1)).toBe(RETRY_BASE_MS);
+    expect(retryDelay(2)).toBe(2 * RETRY_BASE_MS);
+    expect(retryDelay(3)).toBe(4 * RETRY_BASE_MS);
+    expect(retryDelay(50)).toBe(RETRY_MAX_MS);
+  });
+
+  it('un envoi sans réponse compte comme une erreur passagère et libère la file', async () => {
+    const t = setup({
+      sendTimeoutMs: 10,
+      send: (i) => (i.id === 'a' ? new Promise<void>(() => undefined) : Promise.resolve()),
+    });
+    t.queue.enqueue(item('a'));
+    t.queue.enqueue(item('b'));
+    await t.queue.flush();
+    expect(t.queue.items().map((i) => [i.id, i.attempts])).toEqual([['a', 1]]);
+    expect(t.queue.isSyncing()).toBe(false);
+  });
+
+  it('signale un élément qui échoue encore après plusieurs essais, sans le retirer', async () => {
+    const t = setup({
+      send: async () => {
+        throw new Error('500');
+      },
+    });
+    t.queue.enqueue(item('a'));
+    for (let n = 0; n < REPORT_AFTER_ATTEMPTS + 1; n += 1) await t.queue.flush({ force: true });
+    expect(t.reported).toEqual(['a']);
+    expect(t.queue.items()[0]?.attempts).toBe(REPORT_AFTER_ATTEMPTS + 1);
+  });
+
+  it('un élément enregistré avant S8 (sans retryAt) part tout de suite', async () => {
+    const legacy = { ...item('old'), attempts: 3, createdAt: '2026-11-01T00:00:00Z' } as QueueItem;
+    const t = setup({ load: () => [legacy] });
+    await t.queue.flush();
+    expect(t.sent).toEqual(['old']);
+  });
+
+  it('isSyncing pendant l’envoi', async () => {
+    let release = () => undefined as void;
+    const t = setup({
+      send: () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    });
+    t.queue.enqueue(item('a'));
+    const flushing = t.queue.flush();
+    expect(t.queue.isSyncing()).toBe(true);
+    release();
+    await flushing;
+    expect(t.queue.isSyncing()).toBe(false);
+  });
+
+  it('nextRetryAt ignore les éléments d’un autre compte', async () => {
+    const t = setup({
+      now: () => 0,
+      send: async () => {
+        throw new Error('500');
+      },
+    });
+    t.queue.enqueue(item('a', 'u2'));
+    await t.queue.flush();
+    expect(t.queue.nextRetryAt()).toBeNull();
   });
 
   it('erreur définitive : retire l’élément et le signale', async () => {
@@ -100,7 +243,8 @@ describe('offlineQueue', () => {
     expect(t.queue.flush()).toBe(first);
     await first;
     expect(t.sent).toEqual(['a']);
-    expect(listener).toHaveBeenCalledTimes(2);
+    // Mise en file, début d'envoi, retrait de l'élément, fin d'envoi.
+    expect(listener).toHaveBeenCalledTimes(4);
     off();
   });
 
@@ -109,6 +253,8 @@ describe('offlineQueue', () => {
     expect(classifyStatus(undefined, {})).not.toBeInstanceOf(PermanentError);
     expect(classifyStatus(503, { message: 'x' })).not.toBeInstanceOf(PermanentError);
     expect(classifyStatus(429, { message: 'x' })).not.toBeInstanceOf(PermanentError);
+    // Jeton expiré au retour du réseau : la tentative attend son rafraîchissement.
+    expect(classifyStatus(401, { message: 'x' })).not.toBeInstanceOf(PermanentError);
     expect(classifyStatus(403, { message: 'x' })).toBeInstanceOf(PermanentError);
   });
 });
