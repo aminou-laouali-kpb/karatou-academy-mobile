@@ -59,6 +59,9 @@ function RootStack() {
         <Stack.Screen name="downloads" />
         <Stack.Screen name="streak" />
         <Stack.Screen name="badges" />
+        <Stack.Screen name="certificates" />
+        <Stack.Screen name="review" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+        <Stack.Screen name="redeem/[code]" />
         <Stack.Screen
           name="lesson/[moduleSlug]/[courseId]"
           options={{ presentation: 'fullScreenModal', gestureEnabled: false }}

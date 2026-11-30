@@ -507,5 +507,84 @@
       "offline": "Connecte-toi à Internet pour changer ton objectif.",
       "save": "Enregistrer"
     }
+  },
+  "scholarship": {
+    "title": "Code de bourse",
+    "hint": "Saisis le code reçu de ton organisation ou de ton programme de bourse.",
+    "offline": "Connecte-toi à internet pour utiliser un code.",
+    "label": "Code",
+    "submit": "Valider le code",
+    "start": "Commencer à apprendre",
+    "sponsor": "Offerte par {{name}}",
+    "result": {
+      "redeemed": "Bourse activée !",
+      "already_claimed": "Ce code est déjà activé sur ton compte.",
+      "invalid": "Ce code n'existe pas. Vérifie les lettres et les chiffres.",
+      "expired": "Ce code a expiré.",
+      "role_not_allowed": "Ce code ne peut pas être utilisé avec ce compte.",
+      "rate_limited": "Trop d'essais. Réessaie dans une heure.",
+      "auth_required": "Connecte-toi pour utiliser un code.",
+      "unknown": "Le code n'a pas pu être vérifié. Réessaie."
+    }
+  },
+  "certificates": {
+    "title": "Mes certificats",
+    "empty": "Termine toutes les leçons d'un module pour obtenir ton premier certificat.",
+    "view": "Voir mon certificat",
+    "issuedOn": "Délivré le {{date}}",
+    "expiresOn": "Valable jusqu'au {{date}}",
+    "status": {
+      "active": "Valide",
+      "expired": "Expiré",
+      "revoked": "Révoqué"
+    },
+    "share": "Partager",
+    "shareMessage": "J'ai obtenu le certificat « {{module}} » sur Karatou Academy ! Vérifie-le ici : {{url}}",
+    "openVerify": "Ouvrir la page de vérification",
+    "eyebrow": "Certificat de réussite",
+    "completed": "a terminé avec succès le module",
+    "uid": "Numéro du certificat"
+  },
+  "league": {
+    "weekTab": "Ligue de la semaine",
+    "lockedTitle": "Ligue verrouillée",
+    "lockedBody_one": "Termine {{count}} leçon pour rejoindre la ligue de la semaine.",
+    "lockedBody_other": "Termine {{count}} leçons pour rejoindre la ligue de la semaine.",
+    "lockedProgress": "{{done}} / {{total}} leçons",
+    "startLesson": "Faire une leçon",
+    "tiers": {
+      "bronze": "Ligue Bronze",
+      "silver": "Ligue Argent",
+      "gold": "Ligue Or",
+      "sapphire": "Ligue Saphir",
+      "diamond": "Ligue Diamant"
+    },
+    "endsIn": "Fin dans {{days}} j {{hours}} h",
+    "notJoined": "Gagne de l'XP cette semaine pour entrer dans un groupe de ta ligue.",
+    "zonesHelp": "Les 5 premiers montent de ligue, les 3 derniers descendent.",
+    "smallGroup": "Classement de la semaine. Les montées et descentes commencent à 10 participants.",
+    "orgHelp": "XP gagnés cette semaine par les membres de ton organisation.",
+    "promotionZone": "Zone de promotion",
+    "demotionZone": "Zone de relégation",
+    "you": "Toi",
+    "hidden": "Apprenant·e",
+    "zone": {
+      "promotion": "Zone de promotion",
+      "demotion": "Zone de relégation"
+    },
+    "rowLabel": "{{rank}}ᵉ, {{name}}, {{xp}} XP",
+    "xp": "{{xp}} XP"
+  },
+  "review": {
+    "glossaryPrompt": "Que signifie « {{term}} » ?",
+    "doneTitle": "Révision terminée !",
+    "doneScore": "{{correct}} sur {{total}} du premier coup",
+    "doneHint": "Les cartes ratées reviendront demain, les autres plus tard.",
+    "emptyTitle": "Rien à réviser aujourd'hui",
+    "emptyBody": "Les termes et questions de tes leçons reviendront ici au bon moment.",
+    "homeTitle_one": "{{count}} carte à réviser",
+    "homeTitle_other": "{{count}} cartes à réviser",
+    "homeHint": "Quelques minutes pour ne pas oublier.",
+    "start": "Réviser"
   }
 }

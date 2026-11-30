@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -38,6 +39,16 @@ export default function HomeScreen() {
           {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingNoName')}
         </Text>
         <OfflineBanner />
+        {home.data && home.data.reviewsDue > 0 ? (
+          <Card className="flex-row items-center gap-3 border-blue-200 bg-blue-50">
+            <Ionicons name="albums" size={28} color={colors.blue[500]} />
+            <View className="flex-1 gap-1">
+              <Text variant="label">{t('review.homeTitle', { count: home.data.reviewsDue })}</Text>
+              <Text variant="meta">{t('review.homeHint')}</Text>
+            </View>
+            <Button testID="home-review" label={t('review.start')} onPress={() => router.push('/review')} />
+          </Card>
+        ) : null}
         {home.data?.streak.status === 'at_risk' && home.data.streak.current > 0 ? (
           <Card className="flex-row items-center gap-3 border-orange-500 bg-orange-50">
             <Text style={{ fontSize: 28, lineHeight: 34 }} importantForAccessibility="no">

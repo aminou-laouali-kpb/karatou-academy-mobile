@@ -507,5 +507,84 @@
       "offline": "Haɗa da intanet don canza burinka.",
       "save": "Ajiye"
     }
+  },
+  "scholarship": {
+    "title": "Lambar tallafin karatu",
+    "hint": "Shigar da lambar da ka samu daga ƙungiyarka ko shirin tallafin karatu.",
+    "offline": "Haɗa da intanet don amfani da lamba.",
+    "label": "Lamba",
+    "submit": "Tabbatar da lamba",
+    "start": "Fara koyo",
+    "sponsor": "{{name}} ne ya bayar",
+    "result": {
+      "redeemed": "An kunna tallafin karatu!",
+      "already_claimed": "An riga an kunna wannan lambar a asusunka.",
+      "invalid": "Wannan lambar ba ta wanzu ba. Duba haruffa da lambobi.",
+      "expired": "Wannan lambar ta ƙare.",
+      "role_not_allowed": "Ba za a iya amfani da wannan lambar da wannan asusun ba.",
+      "rate_limited": "Ƙoƙari ya yi yawa. Sake gwadawa bayan awa ɗaya.",
+      "auth_required": "Shiga don amfani da lamba.",
+      "unknown": "Ba mu iya duba lambar ba. Sake gwadawa."
+    }
+  },
+  "certificates": {
+    "title": "Takardun shaidata",
+    "empty": "Gama dukkan darussan kwas don samun takardar shaidarka ta farko.",
+    "view": "Duba takardar shaidata",
+    "issuedOn": "An bayar a {{date}}",
+    "expiresOn": "Tana aiki har {{date}}",
+    "status": {
+      "active": "Tana aiki",
+      "expired": "Ta ƙare",
+      "revoked": "An soke"
+    },
+    "share": "Raba",
+    "shareMessage": "Na samu takardar shaidar \"{{module}}\" a Karatou Academy! Duba ta nan: {{url}}",
+    "openVerify": "Buɗe shafin tabbatarwa",
+    "eyebrow": "Takardar shaidar kammalawa",
+    "completed": "ya kammala kwas ɗin cikin nasara",
+    "uid": "Lambar takardar shaida"
+  },
+  "league": {
+    "weekTab": "Gasar wannan mako",
+    "lockedTitle": "Gasar a kulle take",
+    "lockedBody_one": "Gama darasi {{count}} don shiga gasar wannan mako.",
+    "lockedBody_other": "Gama darussa {{count}} don shiga gasar wannan mako.",
+    "lockedProgress": "Darussa {{done}} / {{total}}",
+    "startLesson": "Yi darasi",
+    "tiers": {
+      "bronze": "Gasar Tagulla",
+      "silver": "Gasar Azurfa",
+      "gold": "Gasar Zinariya",
+      "sapphire": "Gasar Yakutu",
+      "diamond": "Gasar Lu'u-lu'u"
+    },
+    "endsIn": "Za ta ƙare cikin kwana {{days}} awa {{hours}}",
+    "notJoined": "Sami XP a wannan mako don shiga rukuni a gasarka.",
+    "zonesHelp": "Na farko 5 za su haura, na ƙarshe 3 za su sauka.",
+    "smallGroup": "Jerin wannan mako. Hawa da sauka suna farawa daga mahalarta 10.",
+    "orgHelp": "XP da membobin ƙungiyarka suka samu a wannan mako.",
+    "promotionZone": "Yankin haurawa",
+    "demotionZone": "Yankin sauka",
+    "you": "Kai",
+    "hidden": "Ɗalibi",
+    "zone": {
+      "promotion": "Yankin haurawa",
+      "demotion": "Yankin sauka"
+    },
+    "rowLabel": "Matsayi {{rank}}, {{name}}, XP {{xp}}",
+    "xp": "XP {{xp}}"
+  },
+  "review": {
+    "glossaryPrompt": "Mene ne ma'anar \"{{term}}\"?",
+    "doneTitle": "An gama bita!",
+    "doneScore": "{{correct}} cikin {{total}} daidai a karon farko",
+    "doneHint": "Katunan da aka kasa za su dawo gobe, sauran daga baya.",
+    "emptyTitle": "Babu abin bita yau",
+    "emptyBody": "Kalmomi da tambayoyin darussanka za su dawo nan a lokacin da ya dace.",
+    "homeTitle_one": "Kati {{count}} don bita",
+    "homeTitle_other": "Katuna {{count}} don bita",
+    "homeHint": "Mintuna kaɗan don kada ka manta.",
+    "start": "Yi bita"
   }
 }

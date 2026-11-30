@@ -507,5 +507,84 @@
       "offline": "Connect to the internet to change your goal.",
       "save": "Save"
     }
+  },
+  "scholarship": {
+    "title": "Scholarship code",
+    "hint": "Enter the code from your organisation or scholarship programme.",
+    "offline": "Connect to the internet to use a code.",
+    "label": "Code",
+    "submit": "Redeem code",
+    "start": "Start learning",
+    "sponsor": "Sponsored by {{name}}",
+    "result": {
+      "redeemed": "Scholarship activated!",
+      "already_claimed": "This code is already active on your account.",
+      "invalid": "This code doesn't exist. Check the letters and numbers.",
+      "expired": "This code has expired.",
+      "role_not_allowed": "This code can't be used with this account.",
+      "rate_limited": "Too many attempts. Try again in an hour.",
+      "auth_required": "Sign in to use a code.",
+      "unknown": "We couldn't check the code. Try again."
+    }
+  },
+  "certificates": {
+    "title": "My certificates",
+    "empty": "Finish every lesson in a module to earn your first certificate.",
+    "view": "See my certificate",
+    "issuedOn": "Issued on {{date}}",
+    "expiresOn": "Valid until {{date}}",
+    "status": {
+      "active": "Valid",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "share": "Share",
+    "shareMessage": "I earned the \"{{module}}\" certificate on Karatou Academy! Verify it here: {{url}}",
+    "openVerify": "Open the verification page",
+    "eyebrow": "Certificate of completion",
+    "completed": "has successfully completed the module",
+    "uid": "Certificate number"
+  },
+  "league": {
+    "weekTab": "This week's league",
+    "lockedTitle": "League locked",
+    "lockedBody_one": "Finish {{count}} lesson to join this week's league.",
+    "lockedBody_other": "Finish {{count}} lessons to join this week's league.",
+    "lockedProgress": "{{done}} / {{total}} lessons",
+    "startLesson": "Do a lesson",
+    "tiers": {
+      "bronze": "Bronze League",
+      "silver": "Silver League",
+      "gold": "Gold League",
+      "sapphire": "Sapphire League",
+      "diamond": "Diamond League"
+    },
+    "endsIn": "Ends in {{days}}d {{hours}}h",
+    "notJoined": "Earn XP this week to join a group in your league.",
+    "zonesHelp": "The top 5 move up a league, the bottom 3 move down.",
+    "smallGroup": "This week's ranking. Promotions and demotions start at 10 participants.",
+    "orgHelp": "XP earned this week by members of your organisation.",
+    "promotionZone": "Promotion zone",
+    "demotionZone": "Demotion zone",
+    "you": "You",
+    "hidden": "Learner",
+    "zone": {
+      "promotion": "Promotion zone",
+      "demotion": "Demotion zone"
+    },
+    "rowLabel": "Rank {{rank}}, {{name}}, {{xp}} XP",
+    "xp": "{{xp}} XP"
+  },
+  "review": {
+    "glossaryPrompt": "What does \"{{term}}\" mean?",
+    "doneTitle": "Review complete!",
+    "doneScore": "{{correct}} of {{total}} right first time",
+    "doneHint": "Missed cards come back tomorrow, the others later.",
+    "emptyTitle": "Nothing to review today",
+    "emptyBody": "Terms and questions from your lessons will come back here at the right time.",
+    "homeTitle_one": "{{count}} card to review",
+    "homeTitle_other": "{{count}} cards to review",
+    "homeHint": "A few minutes so you don't forget.",
+    "start": "Review"
   }
 }

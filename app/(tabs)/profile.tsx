@@ -89,6 +89,17 @@ export default function ProfileScreen() {
           />
           <Button
             variant="secondary"
+            label={t('certificates.title')}
+            onPress={() => router.push('/certificates')}
+          />
+          <Button
+            testID="profile-scholarship"
+            variant="secondary"
+            label={t('scholarship.title')}
+            onPress={() => router.push('/settings/scholarship')}
+          />
+          <Button
+            variant="secondary"
             label={t('downloads.title')}
             onPress={() => router.push('/downloads')}
           />

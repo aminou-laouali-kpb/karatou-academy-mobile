@@ -1,4 +1,5 @@
 import { moduleGradient } from '@/theme/moduleGradients';
+import type { QueueItem } from '@/lib/offlineQueue';
 import { gradients } from '@/theme/tokens';
 
 import { videoLanguage } from '../api';
@@ -175,9 +176,13 @@ describe('dégradés et vidéo', () => {
 describe('mergePending', () => {
   const { mergePending } = jest.requireActual<typeof import('../api')>('../api');
   const row = { moduleSlug: 'm', courseId: 'c1', completedAt: '2026-01-01' };
-  const pending = (courseId: string, userId = 'u1') => ({
+  const pending = (courseId: string, userId = 'u1', quizPassed?: boolean): QueueItem => ({
+    id: `${userId}-${courseId}`,
+    kind: 'lesson_completed',
     userId,
-    payload: { moduleSlug: 'm', courseId, completedAt: '2026-11-23' },
+    createdAt: '2026-11-23',
+    attempts: 0,
+    payload: { moduleSlug: 'm', courseId, lang: 'fr', results: {}, startedAt: '', completedAt: '2026-11-23', quizPassed },
   });
 
   it('ajoute les leçons finies hors ligne, sans doublon ni autre compte', () => {
@@ -190,7 +195,18 @@ describe('mergePending', () => {
   });
 
   it('ne coche pas une leçon dont le quiz ne sera pas validé', () => {
-    const failed = { userId: 'u1', payload: { ...pending('c2').payload, quizPassed: false } };
-    expect(mergePending([row], [failed], 'u1')).toEqual([row]);
+    expect(mergePending([row], [pending('c2', 'u1', false)], 'u1')).toEqual([row]);
+  });
+
+  it('ignore les sessions de révision en attente', () => {
+    const review: QueueItem = {
+      id: 'r1',
+      kind: 'review_session',
+      userId: 'u1',
+      createdAt: '',
+      attempts: 0,
+      payload: { results: [], finishedAt: '' },
+    };
+    expect(mergePending([row], [review], 'u1')).toEqual([row]);
   });
 });

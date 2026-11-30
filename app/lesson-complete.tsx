@@ -89,10 +89,16 @@ export default function LessonCompleteScreen() {
       ) : null}
 
       {passed && result?.moduleCompleted ? (
-        <View className="rounded-md bg-emerald-50 px-3 py-2">
+        <View className="gap-2 rounded-md bg-emerald-50 px-3 py-2">
           <Text variant="label" className="text-emerald-700">
             🏁 {t('lessonComplete.moduleCompleted')}
           </Text>
+          <Button
+            testID="lesson-complete-certificate"
+            variant="secondary"
+            label={t('certificates.view')}
+            onPress={() => router.replace('/certificates')}
+          />
         </View>
       ) : null}
 

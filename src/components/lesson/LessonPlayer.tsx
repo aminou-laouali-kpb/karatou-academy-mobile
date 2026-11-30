@@ -140,6 +140,7 @@ export function Player({
       title: lesson?.title ?? body.title,
       lang: bodyLang,
       session: done,
+      body,
       firstCompletion: !alreadyDone,
     });
     setLastSummary(summary);
@@ -201,13 +202,17 @@ export function Player({
   );
 }
 
-/** Une étape : contenu défilant + bouton ou feuille de feedback en bas. Remontée à chaque étape. */
-function StepView({
+/**
+ * Une étape : contenu défilant + bouton ou feuille de feedback en bas. Remontée à chaque étape.
+ * Exportée pour la révision (E16), qui pose ses cartes avec les mêmes composants.
+ */
+export function StepView({
   session,
   lang,
   notice,
   lessonNumber,
   reflectionKey,
+  hideXp = false,
   onUpdate,
   onFinish,
 }: {
@@ -216,6 +221,8 @@ function StepView({
   notice?: string;
   lessonNumber?: number;
   reflectionKey: string;
+  /** Révision : l'XP est forfaitaire, pas de gain affiché par carte. */
+  hideXp?: boolean;
   onUpdate: (session: Session) => void;
   onFinish: (session: Session) => void;
 }) {
@@ -241,7 +248,7 @@ function StepView({
         explanation={'explanation' in step ? step.explanation : ''}
         // Réponse courte dans le titre ; sinon (ordre, association) elle est montrée dans l'étape.
         answerLabel={answerLabel(step, { true: t('lesson.true'), false: t('lesson.false') })}
-        xp={isRequeued(step) ? 0 : session.misses === 0 ? XP.firstTry : XP.afterRetry}
+        xp={hideXp || isRequeued(step) ? 0 : session.misses === 0 ? XP.firstTry : XP.afterRetry}
         again={isRequeued(step)}
         bottomInset={bottom}
         onPress={() => {
