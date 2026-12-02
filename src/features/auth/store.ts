@@ -1,8 +1,10 @@
-import type { Session } from '@supabase/supabase-js';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
 import { create } from 'zustand';
 
-import { supabase } from '@/lib/supabase';
+import { authStorageKey, supabase } from '@/lib/supabase';
 
+import { parseStoredSession } from './offlineSession';
 import { normalizeUserRole, type UserRole } from './roles';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
@@ -39,8 +41,18 @@ let started = false;
 export function startAuthListener() {
   if (started) return;
   started = true;
-  void supabase.auth.getSession().then(({ data }) => applySession(data.session));
+  void supabase.auth.getSession().then(async ({ data, error }) => {
+    // Hors ligne avec un jeton expiré, supabase-js garde la session enregistrée
+    // mais n'en renvoie aucune : sans ce repli, le mode avion déconnecterait l'apprenant.
+    if (!data.session && isAuthRetryableFetchError(error)) {
+      applySession(parseStoredSession(await AsyncStorage.getItem(authStorageKey).catch(() => null)));
+      return;
+    }
+    applySession(data.session);
+  });
   supabase.auth.onAuthStateChange((event, session) => {
+    // La session de départ est lue ci-dessus (avec le repli hors ligne).
+    if (event === 'INITIAL_SESSION') return;
     if (event === 'PASSWORD_RECOVERY') useAuth.setState({ recovering: true });
     applySession(session);
   });

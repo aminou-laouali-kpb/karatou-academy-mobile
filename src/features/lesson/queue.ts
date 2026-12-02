@@ -1,6 +1,6 @@
 import { onlineManager } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { useAuth } from '@/features/auth/store';
 import { issueCertificate } from '@/features/certificates/api';
@@ -22,6 +22,10 @@ const KEY = 'offline-queue-v1';
  * d'idempotence est l'`id` de l'élément : un renvoi ne crédite rien de plus.
  */
 async function send(item: QueueItem) {
+  // Jeton expiré et pas encore rafraîchi (retour du réseau) : on attend, sans
+  // envoyer en anonyme une tentative que le serveur refuserait pour de bon.
+  const { data } = await supabase.auth.getSession();
+  if (data.session?.user.id !== item.userId) throw new Error('session not ready');
   if (item.kind === 'review_session') return sendReview(item);
   return sendAttempt(item);
 }
@@ -112,23 +116,60 @@ export const offlineQueue = createOfflineQueue({
   report: (error, item) => Sentry.captureException(error, { extra: { kind: item.kind, id: item.id } }),
 });
 
-/** Vide la file au démarrage, au retour du réseau et à chaque connexion. */
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Prévoit le prochain essai automatique d'un élément en échec passager. */
+function scheduleRetry() {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  const at = offlineQueue.nextRetryAt();
+  if (at === null) return;
+  // Petite marge : l'élément est bien « dû » quand le minuteur se déclenche.
+  retryTimer = setTimeout(() => void offlineQueue.flush().then(scheduleRetry), Math.max(0, at - Date.now()) + 500);
+}
+
+const flushAndSchedule = (force = false) => offlineQueue.flush({ force }).then(scheduleRetry);
+
+/** Envoie ce qui peut l'être (après une mise en file) et prévoit les nouveaux essais. */
+export function syncQueue() {
+  return flushAndSchedule();
+}
+
+/**
+ * Vide la file au démarrage, au retour du réseau, au retour au premier plan,
+ * à chaque connexion, puis à l'échéance de chaque nouvel essai prévu.
+ */
 export function startOfflineQueue() {
-  void offlineQueue.flush();
+  void flushAndSchedule();
   const offOnline = onlineManager.subscribe((online) => {
-    if (online) void offlineQueue.flush();
+    if (online) void flushAndSchedule();
   });
   const offAuth = useAuth.subscribe((state, previous) => {
     if (state.session?.user.id && state.session.user.id !== previous.session?.user.id)
-      void offlineQueue.flush();
+      void flushAndSchedule();
+  });
+  const appState = AppState.addEventListener('change', (state) => {
+    if (state === 'active') void flushAndSchedule();
   });
   return () => {
     offOnline();
     offAuth();
+    appState.remove();
+    if (retryTimer) clearTimeout(retryTimer);
   };
+}
+
+/** Bouton « Réessayer maintenant » : envoie tout de suite, sans attendre le délai prévu. */
+export function retrySyncNow() {
+  return flushAndSchedule(true);
 }
 
 /** Éléments en attente de synchronisation (pour l'affichage). */
 export function usePendingItems(): QueueItem[] {
   return useSyncExternalStore(offlineQueue.subscribe, offlineQueue.items);
+}
+
+/** Vrai pendant un envoi de la file. */
+export function useIsSyncing(): boolean {
+  return useSyncExternalStore(offlineQueue.subscribe, offlineQueue.isSyncing);
 }

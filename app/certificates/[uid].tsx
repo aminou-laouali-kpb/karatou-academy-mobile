@@ -1,12 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
+import * as Print from 'expo-print';
 import { useLocalSearchParams } from 'expo-router';
+import * as Sharing from 'expo-sharing';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Share, View } from 'react-native';
 
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { useCertificates } from '@/features/certificates/api';
 import { verifyUrl } from '@/features/certificates/model';
+import { A4_LANDSCAPE, buildCertificateHtml } from '@/features/certificates/pdf';
 import { track } from '@/lib/analytics';
 import { colors } from '@/theme/tokens';
 
@@ -16,6 +20,8 @@ export default function CertificateScreen() {
   const { uid } = useLocalSearchParams<{ uid: string }>();
   const { data } = useCertificates();
   const c = data?.find((x) => x.uid === uid);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState(false);
 
   if (!c) {
     return (
@@ -39,12 +45,64 @@ export default function CertificateScreen() {
     }
   };
 
+  const downloadPdf = async () => {
+    setPdfBusy(true);
+    setPdfError(false);
+    try {
+      const html = buildCertificateHtml(
+        c,
+        {
+          eyebrow: t('certificates.eyebrow'),
+          completed: t('certificates.completed'),
+          issuedOn: (date) => t('certificates.issuedOn', { date }),
+          expiresOn: (date) => t('certificates.expiresOn', { date }),
+          uid: t('certificates.uid'),
+          scanToVerify: t('certificates.pdf.scanToVerify'),
+          tagline: t('certificates.pdf.tagline'),
+          status: t(`certificates.status.${c.status}`),
+        },
+        i18n.language,
+      );
+      const { uri } = await Print.printToFileAsync({ html, ...A4_LANDSCAPE });
+      if (!(await Sharing.isAvailableAsync())) throw new Error('sharing unavailable');
+      await Sharing.shareAsync(uri, {
+        mimeType: 'application/pdf',
+        UTI: 'com.adobe.pdf',
+        dialogTitle: c.moduleName,
+      });
+      track('certificate_shared', { channel: 'pdf' });
+    } catch {
+      setPdfError(true);
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   return (
     <Screen
       back
       footer={
         <>
+          {pdfError ? (
+            <Text
+              variant="meta"
+              className="text-center text-red-700"
+              accessibilityRole="alert"
+              testID="certificate-pdf-error"
+            >
+              {t('certificates.pdf.error')}
+            </Text>
+          ) : null}
           <Button testID="certificate-share" label={t('certificates.share')} onPress={() => void share()} />
+          <Button
+            testID="certificate-pdf"
+            variant="secondary"
+            label={t('certificates.pdf.download')}
+            loading={pdfBusy}
+            disabled={pdfBusy}
+            icon={<Ionicons name="document-outline" size={20} color={colors.blue[700]} />}
+            onPress={() => void downloadPdf()}
+          />
           <Button
             variant="secondary"
             label={t('certificates.openVerify')}

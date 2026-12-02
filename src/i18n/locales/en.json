@@ -463,9 +463,10 @@
     "deleteBody": "Its lessons will no longer be available offline. Your progress is kept.",
     "wifiOnly": "Videos on Wi-Fi only",
     "wifiOnlyHint": "Videos won't play on mobile data.",
-    "videoBlocked": "Videos on Wi-Fi only: connect to Wi-Fi or change the setting in Downloads.",
+    "videoBlocked": "Videos on Wi-Fi only: you're on mobile data.",
     "settings": "Settings",
-    "modules": "Downloaded modules"
+    "modules": "Downloaded modules",
+    "playAnyway": "Play anyway"
   },
   "streak": {
     "title_one": "day streak",
@@ -506,7 +507,20 @@
       "hint": "How much XP do you want to earn each day? You can change it anytime.",
       "offline": "Connect to the internet to change your goal.",
       "save": "Save"
-    }
+    },
+    "title": "Settings",
+    "sections": {
+      "learning": "Learning",
+      "privacy": "Privacy",
+      "data": "Mobile data",
+      "legal": "Legal"
+    },
+    "hideFromLeaderboards": "Hide me from leaderboards",
+    "hideFromLeaderboardsHint": "Your name and XP no longer appear in leagues or leaderboards.",
+    "offlineHint": "Connect to the internet to change this setting.",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "opensBrowser": "Opens in the browser"
   },
   "scholarship": {
     "title": "Scholarship code",
@@ -543,7 +557,13 @@
     "openVerify": "Open the verification page",
     "eyebrow": "Certificate of completion",
     "completed": "has successfully completed the module",
-    "uid": "Certificate number"
+    "uid": "Certificate number",
+    "pdf": {
+      "download": "Download PDF",
+      "error": "Couldn't create the PDF. Please try again in a moment.",
+      "scanToVerify": "Scan to verify",
+      "tagline": "Learn, practise, succeed"
+    }
   },
   "league": {
     "weekTab": "This week's league",
@@ -585,6 +605,40 @@
     "homeTitle_one": "{{count}} card to review",
     "homeTitle_other": "{{count}} cards to review",
     "homeHint": "A few minutes so you don't forget.",
-    "start": "Review"
+    "start": "Review",
+    "offlineTitle": "Review unavailable offline",
+    "offlineBody": "Today's cards load with a connection. Your downloaded lessons are still available."
+  },
+  "sync": {
+    "pending_one": "{{count}} item waiting to sync",
+    "pending_other": "{{count}} items waiting to sync",
+    "synced": "Everything is synced",
+    "syncing": "Syncing…",
+    "waitingNetwork": "Sent automatically when you're back online.",
+    "retry": "Retry now"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "hint": "One reminder a day, at the time you choose. It stays silent if you've already reached today's goal.",
+    "enabled": "Daily reminder",
+    "streakHint": "Plus a reminder at 8 pm when your streak is at risk.",
+    "time": "Reminder time",
+    "off": "Off",
+    "allow": "Allow notifications",
+    "channel": "Reminders",
+    "denied": {
+      "title": "Notifications blocked",
+      "body": "Your phone blocks notifications from Karatou Academy, so reminders cannot ring.",
+      "open": "Open phone settings"
+    },
+    "daily": {
+      "title": "Time to learn",
+      "body": "A few minutes are enough to move forward today."
+    },
+    "streak": {
+      "title": "Your streak is at risk",
+      "body_one": "Do a lesson before midnight to keep your {{count}}-day streak.",
+      "body_other": "Do a lesson before midnight to keep your {{count}}-day streak."
+    }
   }
 }

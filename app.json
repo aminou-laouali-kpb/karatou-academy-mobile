@@ -11,7 +11,9 @@
       "bundleIdentifier": "academy.karatou.app",
       "supportsTablet": false,
       "icon": "./assets/expo.icon",
-      "associatedDomains": ["applinks:course.karatou.academy"],
+      "associatedDomains": [
+        "applinks:course.karatou.academy"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
@@ -37,7 +39,10 @@
               "pathPrefix": "/learn"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -59,7 +64,14 @@
       ],
       "@sentry/react-native",
       "expo-web-browser",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#0A1628"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

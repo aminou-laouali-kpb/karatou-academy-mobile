@@ -7,4 +7,5 @@ executionOrder:
   flowsOrder:
     - lesson
     - quiz-failed
+    - offline-lesson
     - onboarding

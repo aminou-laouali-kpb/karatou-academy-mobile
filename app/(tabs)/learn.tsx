@@ -80,6 +80,9 @@ export default function LearnScreen() {
           data={modules}
           keyExtractor={(m) => m.id}
           contentContainerClassName="gap-4 px-5 pb-10 pt-2"
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={7}
           ListHeaderComponent={<OfflineBanner />}
           ListEmptyComponent={
             <Text variant="body" className="pt-10 text-center text-gray-500">

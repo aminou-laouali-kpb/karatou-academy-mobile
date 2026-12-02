@@ -18,8 +18,13 @@ if (!env.supabaseUrl || !env.supabaseAnonKey) {
  * Session persistée dans AsyncStorage, jeton rafraîchi automatiquement
  * tant que l'app est au premier plan.
  */
+const supabaseUrl = env.supabaseUrl || 'http://localhost:54321';
+
+/** Clé de la session dans AsyncStorage : celle que supabase-js choisit par défaut. */
+export const authStorageKey = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+
 export const supabase = createClient<Database>(
-  env.supabaseUrl || 'http://localhost:54321',
+  supabaseUrl,
   env.supabaseAnonKey || 'missing-anon-key',
   {
     auth: {

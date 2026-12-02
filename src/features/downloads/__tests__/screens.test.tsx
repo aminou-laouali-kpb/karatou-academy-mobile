@@ -106,11 +106,20 @@ describe('IntroVideo et le réglage Wi-Fi', () => {
     expect(screen.getByRole('button', { name: "Lire la vidéo d'introduction" })).toBeEnabled();
   });
 
-  it('bloquée sur données mobiles avec le réglage, permise en Wi-Fi', async () => {
+  it('sur données mobiles avec le réglage : avertit et ne charge le lecteur qu’après « Lire quand même »', async () => {
+    useDownloads.setState({ videosWifiOnly: true });
+    await render(<IntroVideo url={url} videoLang="fr" userLang="fr" />);
+    expect(screen.getByText(/Vidéos en Wi-Fi uniquement : tu es sur les données mobiles/)).toBeOnTheScreen();
+    const playAnyway = screen.getByRole('button', { name: 'Lire quand même' });
+    expect(playAnyway).toBeEnabled();
+    await fireEvent.press(playAnyway);
+    expect(screen.queryByRole('button', { name: 'Lire quand même' })).toBeNull();
+  });
+
+  it('avec le réglage, se lance normalement en Wi-Fi', async () => {
     useDownloads.setState({ videosWifiOnly: true });
     const { rerender } = await render(<IntroVideo url={url} videoLang="fr" userLang="fr" />);
-    expect(screen.getByRole('button', { name: "Lire la vidéo d'introduction" })).toBeDisabled();
-    expect(screen.getByText(/Vidéos en Wi-Fi uniquement : connecte-toi au Wi-Fi/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: "Lire la vidéo d'introduction" })).toBeNull();
     jest.mocked(useNetInfo).mockReturnValue({ type: 'wifi' } as ReturnType<typeof useNetInfo>);
     await rerender(<IntroVideo url={url} videoLang="fr" userLang="fr" />);
     expect(screen.getByRole('button', { name: "Lire la vidéo d'introduction" })).toBeEnabled();

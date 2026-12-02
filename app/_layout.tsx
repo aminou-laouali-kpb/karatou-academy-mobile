@@ -16,9 +16,10 @@ import { startAuthListener, useAuth } from '@/features/auth/store';
 import { useSyncLearningPrefs } from '@/features/gamification/api';
 import { startOfflineQueue } from '@/features/lesson/queue';
 import { useSyncPreferredLanguage } from '@/features/profile/api';
+import { useReminders } from '@/features/reminders/hooks';
 import { posthog } from '@/lib/analytics';
 import '@/lib/network';
-import { PERSIST_MAX_AGE, queryClient, queryPersister } from '@/lib/queryClient';
+import { PERSIST_MAX_AGE, queryClient, queryPersister, shouldPersistQuery } from '@/lib/queryClient';
 import { initSentry, Sentry } from '@/lib/sentry';
 import { appFonts } from '@/theme/fonts';
 
@@ -46,6 +47,7 @@ function RootStack() {
   const recovering = useAuth((s) => s.recovering);
   useSyncPreferredLanguage();
   useSyncLearningPrefs();
+  useReminders();
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!signedIn}>
@@ -97,7 +99,12 @@ function RootLayout() {
       <SafeAreaProvider>
         <PersistQueryClientProvider
           client={queryClient}
-          persistOptions={{ persister: queryPersister, maxAge: PERSIST_MAX_AGE, buster: 'v1' }}
+          persistOptions={{
+            persister: queryPersister,
+            maxAge: PERSIST_MAX_AGE,
+            buster: 'v1',
+            dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
+          }}
         >
           <Analytics>
             <BottomSheetModalProvider>

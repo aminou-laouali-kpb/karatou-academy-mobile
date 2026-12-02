@@ -9,6 +9,7 @@ import { QuestList } from '@/components/gamification';
 import { type AttemptResult, badgeName, xpRows } from '@/features/lesson/attemptResult';
 import { usePendingItems } from '@/features/lesson/queue';
 import { useLessonStore } from '@/features/lesson/store';
+import { useAskReminderPermissionOnce } from '@/features/reminders/hooks';
 
 /**
  * Fin de leçon (E09). Tant que la tentative n'est pas synchronisée, on montre
@@ -30,6 +31,8 @@ export default function LessonCompleteScreen() {
       passed ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning,
     );
   }, [passed]);
+  // Moment choisi pour demander la permission des rappels : après une leçon réussie.
+  useAskReminderPermissionOnce(Boolean(summary) && passed);
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
