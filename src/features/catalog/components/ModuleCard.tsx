@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { ProgressBar, Text } from '@/components/ui';
+import { isLanguage } from '@/i18n';
 import { moduleGradient } from '@/theme/moduleGradients';
 
-import { levelKey } from '../localize';
+import { levelKey, moduleContentLanguage } from '../localize';
 import type { Module } from '../types';
 
 /** Carte module (E05) : dégradé + emoji, durée, nombre de leçons, niveau, progression. */
@@ -18,7 +19,8 @@ export function ModuleCard({
   progress: number;
   onPress: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const level = levelKey(module.level);
   const percent = Math.round(progress * 100);
   const meta = [
@@ -26,11 +28,23 @@ export function ModuleCard({
     t('catalog.lessons', { count: module.lessons.length }),
     level ? t(`catalog.levels.${level}`) : module.level,
   ].join(' · ');
+  // Module pas (encore) écrit dans la langue de l'apprenant : on le dit avant qu'il l'ouvre.
+  const contentLang = moduleContentLanguage(module, lang);
+  const contentIn = contentLang
+    ? t('catalog.contentIn', { language: t(`languageName.${contentLang}`) })
+    : null;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${module.title}. ${meta}. ${progress >= 1 ? t('catalog.completed') : t('catalog.progress', { percent })}`}
+      accessibilityLabel={[
+        module.title,
+        contentIn,
+        meta,
+        progress >= 1 ? t('catalog.completed') : t('catalog.progress', { percent }),
+      ]
+        .filter(Boolean)
+        .join('. ')}
       onPress={onPress}
     >
       {({ pressed }) => (
@@ -59,6 +73,13 @@ export function ModuleCard({
             </View>
           </LinearGradient>
           <View className="gap-2 p-4">
+            {contentIn ? (
+              <View testID="module-content-lang" className="self-start rounded-full bg-blue-50 px-3 py-1">
+                <Text variant="meta" className="font-body-semibold text-blue-900">
+                  🗣️ {contentIn}
+                </Text>
+              </View>
+            ) : null}
             <Text variant="h3">{module.title}</Text>
             {module.subtitle ? (
               <Text variant="body" className="text-gray-500" numberOfLines={2}>

@@ -18,7 +18,8 @@ export function useCatalog() {
   const { i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   return useQuery({
-    queryKey: ['catalog'],
+    // v2 : les leçons portent leurs langues disponibles (cache v1 ignoré, sans toucher aux téléchargements).
+    queryKey: ['catalog', 2],
     staleTime: DAY,
     gcTime: 30 * DAY,
     queryFn: async () => {
@@ -26,7 +27,7 @@ export function useCatalog() {
         supabase
           .from('karatou_modules')
           .select(
-            'id, slug, rubrique_id, title, subtitle, description, emoji, color, duration, level, is_free, display_order, intro_video, translations, karatou_courses(id, title, description, duration, display_order, status, translations)',
+            'id, slug, rubrique_id, title, subtitle, description, emoji, color, duration, level, is_free, display_order, intro_video, translations, karatou_courses(id, title, description, duration, display_order, status, translations, body_fr:lesson_content->fr->>title, body_en:lesson_content->en->>title, body_ha:lesson_content->ha->>title)',
           )
           .eq('status', 'published')
           .order('display_order'),

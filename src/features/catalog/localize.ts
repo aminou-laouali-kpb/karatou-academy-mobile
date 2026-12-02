@@ -19,6 +19,10 @@ export type CourseRow = {
   display_order: number;
   status: string;
   translations: Json;
+  /** Titre du corps de la leçon dans chaque langue (sélection légère) : présent = corps disponible. */
+  body_fr?: string | null;
+  body_en?: string | null;
+  body_ha?: string | null;
 };
 
 export type ModuleRow = {
@@ -65,13 +69,56 @@ function videosOf(value: Json): Partial<Record<Language, string>> {
   return out;
 }
 
+const LANGUAGES = ['fr', 'en', 'ha'] as const satisfies readonly Language[];
+
+/** Langues où la leçon a un corps ; `null` si la ligne ne le dit pas (ancien cache). */
+function lessonLanguages(row: CourseRow): Language[] | null {
+  const titles = { fr: row.body_fr, en: row.body_en, ha: row.body_ha };
+  if (LANGUAGES.every((l) => titles[l] === undefined)) return null;
+  return LANGUAGES.filter((l) => typeof titles[l] === 'string' && titles[l]!.trim() !== '');
+}
+
 export function toLesson(row: CourseRow, lang: Language): Lesson {
   return {
     id: row.id,
     title: pick(row.translations, lang, 'title', row.title),
     description: pick(row.translations, lang, 'description', row.description),
     duration: row.duration,
+    languages: lessonLanguages(row),
   };
+}
+
+/**
+ * Ordre des langues essayées pour le corps d'une leçon : celle de l'apprenant,
+ * puis le français, l'anglais et le haoussa. Un cours écrit seulement en haoussa
+ * s'ouvre donc aussi pour un apprenant francophone.
+ */
+export function bodyLanguageOrder(lang: Language): Language[] {
+  return [lang, ...LANGUAGES.filter((l) => l !== lang)];
+}
+
+/** Langue dans laquelle une leçon s'affichera ; `null` si inconnue ou sans corps. */
+export function lessonContentLanguage(lesson: Lesson, lang: Language): Language | null {
+  if (!lesson.languages) return null;
+  return bodyLanguageOrder(lang).find((l) => lesson.languages!.includes(l)) ?? null;
+}
+
+/**
+ * Langue à signaler sur la carte d'un module (pastille « En haoussa ») quand ses
+ * leçons ne sont pas dans la langue de l'apprenant : celle de la majorité des leçons
+ * concernées. `null` = rien à signaler (tout est dans sa langue, ou on ne sait pas).
+ */
+export function moduleContentLanguage(module: Pick<Module, 'lessons'>, lang: Language): Language | null {
+  const counts = new Map<Language, number>();
+  for (const lesson of module.lessons) {
+    const shown = lessonContentLanguage(lesson, lang);
+    if (shown && shown !== lang) counts.set(shown, (counts.get(shown) ?? 0) + 1);
+  }
+  let best: Language | null = null;
+  for (const l of bodyLanguageOrder(lang)) {
+    if ((counts.get(l) ?? 0) > (best ? counts.get(best)! : 0)) best = l;
+  }
+  return best;
 }
 
 export function toModule(row: ModuleRow, lang: Language): Module {

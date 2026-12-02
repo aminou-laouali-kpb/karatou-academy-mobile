@@ -190,7 +190,10 @@ export function Player({
         lang={lang}
         notice={
           step.type === 'intro' && bodyLang !== lang
-            ? t('lesson.bodyLangNotice', { language: t(`language.${lang}`) })
+            ? t('lesson.bodyLangNotice', {
+                language: t(`languageName.${lang}`),
+                shown: t(`languageName.${bodyLang}`),
+              })
             : undefined
         }
         lessonNumber={lessonIndex >= 0 ? lessonIndex + 1 : undefined}

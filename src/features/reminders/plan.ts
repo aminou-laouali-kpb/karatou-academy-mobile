@@ -6,13 +6,14 @@
  * Plutôt qu'un déclencheur quotidien répété, on programme des rappels datés pour
  * les prochains jours : cela permet d'annuler celui d'aujourd'hui quand l'objectif
  * est atteint. Le plan est recalculé à chaque ouverture de l'app et après chaque leçon.
- * Sans ouverture pendant `days` jours, les rappels s'arrêtent : on ne relance pas
- * indéfiniment quelqu'un qui a décroché.
+ * Sans ouverture, les rappels quotidiens s'arrêtent après `days` jours ; quelques
+ * relances espacées prennent le relais pendant un mois (`planComebacks`), puis plus
+ * rien : on ne relance pas indéfiniment quelqu'un qui a décroché.
  */
 
 import type { StreakStatus } from '@/features/gamification/model';
 
-export type ReminderKind = 'daily' | 'streak';
+export type ReminderKind = 'daily' | 'streak' | 'comeback';
 
 export type PlannedReminder = {
   /** Identifiant stable (ex. `daily-2026-11-30`), utile pour comparer deux plans. */
@@ -44,6 +45,8 @@ export type ReminderPlanInput = {
 
 export const STREAK_REMINDER_TIME = '20:00';
 export const REMINDER_DAYS = 7;
+/** Relances après la semaine de rappels quotidiens : J+10, J+14, J+21 et J+30. */
+export const COMEBACK_OFFSETS = [9, 13, 20, 29] as const;
 /** À partir de cette heure, le rappel quotidien est déjà un rappel du soir. */
 const EVENING = '18:00';
 
@@ -55,7 +58,13 @@ export function parseTime(value: string): number | null {
 
 /** Date locale du jour `now + offset`, à `minutes` après minuit (gère les changements d'heure). */
 function at(now: Date, offset: number, minutes: number): Date {
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, Math.floor(minutes / 60), minutes % 60);
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + offset,
+    Math.floor(minutes / 60),
+    minutes % 60,
+  );
 }
 
 function dayKey(date: Date): string {
@@ -110,6 +119,32 @@ export function planReminders({
   }
 
   return plan.sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+/**
+ * Relances « ton parcours t'attend », à l'heure du rappel quotidien, les jours
+ * `offsets` (après la fenêtre des rappels quotidiens). Elles ne sonnent que si
+ * l'app n'a pas été rouverte d'ici là : chaque ouverture recalcule tout le plan.
+ */
+export function planComebacks({
+  enabled,
+  time,
+  now,
+  offsets = COMEBACK_OFFSETS,
+}: {
+  enabled: boolean;
+  time: string;
+  now: Date;
+  offsets?: readonly number[];
+}): PlannedReminder[] {
+  const minutes = parseTime(time);
+  if (!enabled || minutes === null) return [];
+  return offsets
+    .map((offset): PlannedReminder => {
+      const date = at(now, offset, minutes);
+      return { id: `comeback-${dayKey(date)}`, kind: 'comeback', date };
+    })
+    .filter((r) => r.date > now);
 }
 
 /** Signature d'un plan : on ne reprogramme que si elle change. */

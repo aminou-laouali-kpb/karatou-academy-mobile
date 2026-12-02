@@ -24,6 +24,11 @@
     "en": "English",
     "ha": "Hausa"
   },
+  "languageName": {
+    "fr": "Faransanci",
+    "en": "Turanci",
+    "ha": "Hausa"
+  },
   "welcome": {
     "title": "Karatou Academy",
     "promise": "Minti 10 a kowace rana don ƙware a fasahar AI da ta zamani, da harshenka, ko ba intanet.",
@@ -299,7 +304,16 @@
       "beginner": "Mai farawa",
       "intermediate": "Matsakaici",
       "advanced": "Ci gaba"
-    }
+    },
+    "rubriques": {
+      "ai-data": "AI da Bayanai",
+      "culture-numerique": "Ilimin Dijital",
+      "employabilite": "Samun Aikin Yi",
+      "entrepreneuriat": "Kasuwanci",
+      "productivite": "Ƙwazon Aiki",
+      "agriculture": "Noma"
+    },
+    "contentIn": "Da {{language}}"
   },
   "module": {
     "introVideo": "Bidiyon gabatarwa",
@@ -362,7 +376,7 @@
     "revealedTitle": "Amsar da ta dace: {{answer}}",
     "revealedLater": "Za ka sake ganin wannan tambayar a ƙarshen darasin.",
     "xpGain": "+{{count}} XP",
-    "bodyLangNotice": "Babu wannan darasin da {{language}} tukuna, don haka yana bayyana da Faransanci.",
+    "bodyLangNotice": "Babu wannan darasin da {{language}} tukuna, don haka yana bayyana da {{shown}}.",
     "loading": "Ana loda darasin",
     "errorTitle": "Ba a iya loda darasin ba",
     "errorBody": "Duba haɗin intanet ɗinka, sannan ka sake gwadawa.",
@@ -639,6 +653,10 @@
       "title": "Jerinka yana cikin haɗari",
       "body_one": "Yi darasi kafin tsakar dare don ka riƙe jerinka na kwana {{count}}.",
       "body_other": "Yi darasi kafin tsakar dare don ka riƙe jerinka na kwanaki {{count}}."
+    },
+    "comeback": {
+      "title": "Hanyar karatunka tana jiranka",
+      "body": "Ci gaba daga inda ka tsaya: mintuna kaɗan sun isa."
     }
   }
 }

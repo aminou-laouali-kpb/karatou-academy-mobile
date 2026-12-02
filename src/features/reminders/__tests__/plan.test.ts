@@ -1,4 +1,5 @@
-import { parseTime, planReminders, planSignature, type ReminderHomeState } from '../plan';
+import { parseTime, planComebacks, planReminders, planSignature, type ReminderHomeState } from '../plan';
+import { reminderRoute } from '../routing';
 import { resolveReminderPrefs } from '../store';
 
 // Lundi 30 novembre 2026, heure locale.
@@ -10,7 +11,10 @@ const home = (over: Partial<ReminderHomeState> = {}): ReminderHomeState => ({
   ...over,
 });
 const summary = (plan: ReturnType<typeof planReminders>) =>
-  plan.map((r) => `${r.kind} ${r.date.getDate()}/${r.date.getMonth() + 1} ${r.date.getHours()}:${String(r.date.getMinutes()).padStart(2, '0')}`);
+  plan.map(
+    (r) =>
+      `${r.kind} ${r.date.getDate()}/${r.date.getMonth() + 1} ${r.date.getHours()}:${String(r.date.getMinutes()).padStart(2, '0')}`,
+  );
 
 describe('parseTime', () => {
   it('lit HH:MM', () => {
@@ -147,5 +151,45 @@ describe('resolveReminderPrefs', () => {
       enabled: false,
       time: '21:00',
     });
+  });
+});
+
+describe('relances après la semaine de rappels', () => {
+  const days = (plan: ReturnType<typeof planComebacks>) =>
+    plan.map(
+      (r) =>
+        `${r.kind} ${r.date.getDate()}/${r.date.getMonth() + 1} ${r.date.getHours()}:${String(r.date.getMinutes()).padStart(2, '0')}`,
+    );
+
+  it('relance à J+10, J+14, J+21 et J+30, à l’heure du rappel quotidien', () => {
+    expect(days(planComebacks({ enabled: true, time: '19:00', now: at(30, 6) }))).toEqual([
+      'comeback 9/12 19:00',
+      'comeback 13/12 19:00',
+      'comeback 20/12 19:00',
+      'comeback 29/12 19:00',
+    ]);
+  });
+
+  it('ne programme rien si les rappels sont coupés ou l’heure invalide', () => {
+    expect(planComebacks({ enabled: false, time: '19:00', now: at(30, 6) })).toEqual([]);
+    expect(planComebacks({ enabled: true, time: '25:00', now: at(30, 6) })).toEqual([]);
+  });
+
+  it('commence après la fenêtre des rappels quotidiens', () => {
+    const daily = planReminders({ enabled: true, time: '07:00', home: null, now: at(30, 6) });
+    const comeback = planComebacks({ enabled: true, time: '07:00', now: at(30, 6) });
+    expect(comeback[0]!.date.getTime()).toBeGreaterThan(daily.at(-1)!.date.getTime());
+    expect(new Set([...daily, ...comeback].map((r) => r.id)).size).toBe(daily.length + comeback.length);
+  });
+});
+
+describe('rappel touché', () => {
+  it('n’ouvre que les écrans prévus', () => {
+    expect(reminderRoute({ url: '/home' })).toBe('/home');
+    expect(reminderRoute({ url: '/streak' })).toBe('/streak');
+    expect(reminderRoute({ url: 'https://exemple.com' })).toBeNull();
+    expect(reminderRoute({ url: '/settings' })).toBeNull();
+    expect(reminderRoute(null)).toBeNull();
+    expect(reminderRoute('/home')).toBeNull();
   });
 });

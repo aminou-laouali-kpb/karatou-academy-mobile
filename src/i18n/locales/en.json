@@ -24,6 +24,11 @@
     "en": "English",
     "ha": "Hausa"
   },
+  "languageName": {
+    "fr": "French",
+    "en": "English",
+    "ha": "Hausa"
+  },
   "welcome": {
     "title": "Karatou Academy",
     "promise": "10 minutes a day to master AI and digital skills, in your language, even offline.",
@@ -299,7 +304,16 @@
       "beginner": "Beginner",
       "intermediate": "Intermediate",
       "advanced": "Advanced"
-    }
+    },
+    "rubriques": {
+      "ai-data": "AI & Data",
+      "culture-numerique": "Digital Skills",
+      "employabilite": "Employability",
+      "entrepreneuriat": "Entrepreneurship",
+      "productivite": "Productivity",
+      "agriculture": "Agriculture"
+    },
+    "contentIn": "In {{language}}"
   },
   "module": {
     "introVideo": "Intro video",
@@ -362,7 +376,7 @@
     "revealedTitle": "The right answer: {{answer}}",
     "revealedLater": "You'll see this question again at the end of the lesson.",
     "xpGain": "+{{count}} XP",
-    "bodyLangNotice": "This lesson isn't available in {{language}} yet, so it's shown in French.",
+    "bodyLangNotice": "This lesson isn't available in {{language}} yet, so it's shown in {{shown}}.",
     "loading": "Loading the lesson",
     "errorTitle": "Couldn't load the lesson",
     "errorBody": "Check your connection, then try again.",
@@ -639,6 +653,10 @@
       "title": "Your streak is at risk",
       "body_one": "Do a lesson before midnight to keep your {{count}}-day streak.",
       "body_other": "Do a lesson before midnight to keep your {{count}}-day streak."
+    },
+    "comeback": {
+      "title": "Your learning path is waiting",
+      "body": "Pick up where you left off: a few minutes is enough."
     }
   }
 }

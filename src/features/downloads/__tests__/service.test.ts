@@ -37,8 +37,8 @@ const module = {
   title: 'IA',
   emoji: '🤖',
   lessons: [
-    { id: 'l1', title: 'Leçon 1', description: '', duration: '5 min' },
-    { id: 'l2', title: 'Leçon 2', description: '', duration: '5 min' },
+    { id: 'l1', title: 'Leçon 1', description: '', duration: '5 min', languages: null },
+    { id: 'l2', title: 'Leçon 2', description: '', duration: '5 min', languages: null },
   ],
 };
 
