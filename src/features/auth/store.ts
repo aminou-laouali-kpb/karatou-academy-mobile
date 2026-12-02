@@ -37,15 +37,33 @@ function applySession(session: Session | null) {
 
 let started = false;
 
+/**
+ * Délai maximal d'attente de la session au démarrage. Avec un jeton expiré,
+ * `getSession` le rafraîchit d'abord par le réseau : sur une connexion qui ne
+ * répond pas (2G saturée, réseau sans Internet), l'écran de démarrage resterait
+ * affiché indéfiniment. Passé ce délai, on ouvre l'app avec la session enregistrée.
+ */
+export const STARTUP_SESSION_TIMEOUT_MS = 4000;
+
+const readStoredSession = async () =>
+  parseStoredSession(await AsyncStorage.getItem(authStorageKey).catch(() => null));
+
 /** Lit la session enregistrée puis suit ses changements. À appeler une fois au démarrage. */
 export function startAuthListener() {
   if (started) return;
   started = true;
+  const fallback = setTimeout(() => {
+    void readStoredSession().then((session) => {
+      // La réponse de supabase-js, si elle arrive ensuite, reste prioritaire.
+      if (useAuth.getState().status === 'loading') applySession(session);
+    });
+  }, STARTUP_SESSION_TIMEOUT_MS);
   void supabase.auth.getSession().then(async ({ data, error }) => {
+    clearTimeout(fallback);
     // Hors ligne avec un jeton expiré, supabase-js garde la session enregistrée
     // mais n'en renvoie aucune : sans ce repli, le mode avion déconnecterait l'apprenant.
     if (!data.session && isAuthRetryableFetchError(error)) {
-      applySession(parseStoredSession(await AsyncStorage.getItem(authStorageKey).catch(() => null)));
+      applySession(await readStoredSession());
       return;
     }
     applySession(data.session);

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState } from 'react-native';
@@ -5,10 +6,17 @@ import { AppState } from 'react-native';
 import { useAuth } from '@/features/auth/store';
 import { useLearnerHome } from '@/features/gamification/api';
 import { useOnboarding } from '@/features/onboarding/store';
+import { track } from '@/lib/analytics';
 import { Sentry } from '@/lib/sentry';
 
-import { planReminders, planSignature } from './plan';
-import { applyReminderPlan, clearReminders, getReminderPermission, requestReminderPermission } from './service';
+import { planComebacks, planReminders, planSignature } from './plan';
+import {
+  applyReminderPlan,
+  clearReminders,
+  getReminderPermission,
+  onReminderTap,
+  requestReminderPermission,
+} from './service';
 import { resolveReminderPrefs, useReminderSettings } from './store';
 
 /** Réglage effectif des rappels (paramètres, sinon onboarding). */
@@ -84,14 +92,18 @@ export function useReminders() {
 
   useEffect(() => {
     const granted = permission === 'granted';
+    const now = new Date();
     const plan =
       signedIn && granted
-        ? planReminders({
-            enabled,
-            time,
-            home: streakStatus ? { streakStatus, streakCurrent, goalReached } : null,
-            now: new Date(),
-          })
+        ? [
+            ...planReminders({
+              enabled,
+              time,
+              home: streakStatus ? { streakStatus, streakCurrent, goalReached } : null,
+              now,
+            }),
+            ...planComebacks({ enabled, time, now }),
+          ].sort((a, b) => a.date.getTime() - b.date.getTime())
         : [];
     const signature = planSignature(plan, lang);
     if (signature === applied.current) return;
@@ -102,4 +114,19 @@ export function useReminders() {
       Sentry.captureException(error, { extra: { kind: 'reminders' } });
     });
   }, [signedIn, permission, enabled, time, streakStatus, streakCurrent, goalReached, lang, tick]);
+}
+
+/**
+ * Toucher un rappel ouvre l'écran prévu : l'accueil, ou la série pour « ta série est
+ * en danger ». Fonctionne app fermée, en arrière-plan ou ouverte ; seulement connecté.
+ */
+export function useReminderTaps() {
+  const signedIn = useAuth((s) => s.status === 'signedIn');
+  useEffect(() => {
+    if (!signedIn) return;
+    return onReminderTap((route) => {
+      track('reminder_opened', { route });
+      router.navigate(route);
+    });
+  }, [signedIn]);
 }

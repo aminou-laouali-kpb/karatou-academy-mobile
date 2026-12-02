@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 import i18n from '@/i18n';
 
 import type { PlannedReminder } from './plan';
+import { reminderRoute, type ReminderRoute } from './routing';
 import type { ReminderPermission } from './store';
 
 /** Notifications locales uniquement (pas de serveur push en v1, fiche §2). */
@@ -45,14 +46,39 @@ function content(reminder: PlannedReminder): Notifications.NotificationContentIn
     return {
       title: i18n.t('reminders.streak.title'),
       body: i18n.t('reminders.streak.body', { count: reminder.streak ?? 1 }),
-      data: { url: '/home' },
+      data: { url: '/streak' satisfies ReminderRoute },
+    };
+  }
+  if (reminder.kind === 'comeback') {
+    return {
+      title: i18n.t('reminders.comeback.title'),
+      body: i18n.t('reminders.comeback.body'),
+      data: { url: '/home' satisfies ReminderRoute },
     };
   }
   return {
     title: i18n.t('reminders.daily.title'),
     body: i18n.t('reminders.daily.body'),
-    data: { url: '/home' },
+    data: { url: '/home' satisfies ReminderRoute },
   };
+}
+
+/**
+ * Appelle `open` avec l'écran d'un rappel touché, que l'app ait été fermée (réponse
+ * qui l'a lancée), en arrière-plan ou ouverte. Une réponse traitée est effacée :
+ * sinon le même rappel rouvrirait l'écran au démarrage suivant.
+ */
+export function onReminderTap(open: (route: ReminderRoute) => void): () => void {
+  if (!supported) return () => undefined;
+  const handle = (response: Notifications.NotificationResponse | null) => {
+    if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+    Notifications.clearLastNotificationResponse();
+    const route = reminderRoute(response.notification.request.content.data);
+    if (route) open(route);
+  };
+  handle(Notifications.getLastNotificationResponse());
+  const subscription = Notifications.addNotificationResponseReceivedListener(handle);
+  return () => subscription.remove();
 }
 
 /** Remplace tous les rappels programmés par ceux du plan (dans la langue de l'interface). */

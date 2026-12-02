@@ -32,7 +32,8 @@ export type AnalyticsEvent =
   | 'certificate_shared'
   | 'module_downloaded'
   | 'review_session_completed'
-  | 'scholarship_redeemed';
+  | 'scholarship_redeemed'
+  | 'reminder_opened';
 
 export function track(event: AnalyticsEvent, properties?: Record<string, string | number | boolean>) {
   posthog?.capture(event, properties);

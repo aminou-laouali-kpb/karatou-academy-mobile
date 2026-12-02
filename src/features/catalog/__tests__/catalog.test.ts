@@ -3,7 +3,17 @@ import type { QueueItem } from '@/lib/offlineQueue';
 import { gradients } from '@/theme/tokens';
 
 import { videoLanguage } from '../api';
-import { introVideoFor, levelKey, toCatalog, youtubeId, type CourseRow, type ModuleRow } from '../localize';
+import {
+  bodyLanguageOrder,
+  introVideoFor,
+  lessonContentLanguage,
+  levelKey,
+  moduleContentLanguage,
+  toCatalog,
+  youtubeId,
+  type CourseRow,
+  type ModuleRow,
+} from '../localize';
 import { buildPath, completedSet, continueTarget } from '../path';
 import type { ProgressRow } from '../types';
 
@@ -182,7 +192,15 @@ describe('mergePending', () => {
     userId,
     createdAt: '2026-11-23',
     attempts: 0,
-    payload: { moduleSlug: 'm', courseId, lang: 'fr', results: {}, startedAt: '', completedAt: '2026-11-23', quizPassed },
+    payload: {
+      moduleSlug: 'm',
+      courseId,
+      lang: 'fr',
+      results: {},
+      startedAt: '',
+      completedAt: '2026-11-23',
+      quizPassed,
+    },
   });
 
   it('ajoute les leçons finies hors ligne, sans doublon ni autre compte', () => {
@@ -208,5 +226,56 @@ describe('mergePending', () => {
       payload: { results: [], finishedAt: '' },
     };
     expect(mergePending([row], [review], 'u1')).toEqual([row]);
+  });
+});
+
+describe('langues des leçons', () => {
+  const only = (rows: CourseRow[], lang: 'fr' | 'en' | 'ha') =>
+    toCatalog([moduleRow('m', 1, rows)], [], lang).modules[0]!;
+  const ha = { body_fr: null, body_en: null, body_ha: 'Darasi' };
+  const fr = { body_fr: 'Leçon', body_en: null, body_ha: null };
+
+  it('lit les langues où la leçon a un corps, ou ne sait pas (ancien cache)', () => {
+    const m = only([course('a', 1, { body_fr: 'A', body_en: '  ', body_ha: 'A' }), course('b', 2)], 'fr');
+    expect(m.lessons[0]!.languages).toEqual(['fr', 'ha']);
+    expect(m.lessons[1]!.languages).toBeNull();
+  });
+
+  it('essaie la langue de l’apprenant, puis le français, l’anglais et le haoussa', () => {
+    expect(bodyLanguageOrder('ha')).toEqual(['ha', 'fr', 'en']);
+    expect(bodyLanguageOrder('fr')).toEqual(['fr', 'en', 'ha']);
+    expect(bodyLanguageOrder('en')).toEqual(['en', 'fr', 'ha']);
+  });
+
+  it('dit dans quelle langue une leçon s’affichera', () => {
+    const m = only(
+      [
+        course('a', 1, ha),
+        course('b', 2, fr),
+        course('c', 3),
+        course('d', 4, { body_fr: null, body_en: null, body_ha: null }),
+      ],
+      'en',
+    );
+    expect(m.lessons.map((l) => lessonContentLanguage(l, 'en'))).toEqual(['ha', 'fr', null, null]);
+  });
+
+  it('signale un module écrit seulement en haoussa', () => {
+    const m = only([course('a', 1, ha), course('b', 2, ha)], 'fr');
+    expect(moduleContentLanguage(m, 'fr')).toBe('ha');
+    expect(moduleContentLanguage(m, 'ha')).toBeNull();
+  });
+
+  it('ne signale rien quand tout est dans la langue, ou quand on ne sait pas', () => {
+    const all = { body_fr: 'x', body_en: 'x', body_ha: 'x' };
+    expect(moduleContentLanguage(only([course('a', 1, all)], 'en'), 'en')).toBeNull();
+    expect(moduleContentLanguage(only([course('a', 1)], 'ha'), 'ha')).toBeNull();
+  });
+
+  it('retient la langue de la majorité des leçons, le français en cas d’égalité', () => {
+    expect(
+      moduleContentLanguage(only([course('a', 1, fr), course('b', 2, ha), course('c', 3, ha)], 'en'), 'en'),
+    ).toBe('ha');
+    expect(moduleContentLanguage(only([course('a', 1, fr), course('b', 2, ha)], 'en'), 'en')).toBe('fr');
   });
 });

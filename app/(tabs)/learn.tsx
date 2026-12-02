@@ -14,7 +14,7 @@ import { colors } from '@/theme/tokens';
 
 /** E05 Apprendre : chips de rubriques, puis cartes de modules. */
 export default function LearnScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const catalog = useCatalog();
   const { data: progress = [] } = useProgress();
   const offline = useIsOffline();
@@ -31,6 +31,10 @@ export default function LearnScreen() {
     return (catalog.data?.rubriques ?? []).filter((r) => used.has(r.id));
   }, [catalog.data]);
 
+  // La base ne nomme les rubriques qu'en français : l'app les traduit (clé = slug).
+  const rubriqueName = (r: { slug: string; name: string }) =>
+    i18n.language === 'fr' ? r.name : t(`catalog.rubriques.${r.slug}`, { defaultValue: r.name });
+
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
       <View className="gap-3 px-5 pb-2 pt-4">
@@ -45,7 +49,7 @@ export default function LearnScreen() {
             {rubriques.map((r) => (
               <Chip
                 key={r.id}
-                label={`${r.icon} ${r.name}`}
+                label={`${r.icon} ${rubriqueName(r)}`}
                 selected={rubrique === r.id}
                 onPress={() => setRubrique(r.id)}
               />

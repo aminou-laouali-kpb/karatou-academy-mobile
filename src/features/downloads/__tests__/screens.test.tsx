@@ -35,7 +35,7 @@ const module = {
   slug: 'ia',
   title: 'Les bases de l’IA',
   emoji: '🤖',
-  lessons: [{ id: 'l1', title: 'L1', description: '', duration: '5 min' }],
+  lessons: [{ id: 'l1', title: 'L1', description: '', duration: '5 min', languages: null }],
 };
 
 function wrap(ui: ReactNode, qc = new QueryClient()) {

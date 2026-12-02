@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { bodyLanguageOrder } from '@/features/catalog/localize';
 import type { Language } from '@/i18n';
 import { parseLessonContent, type LessonContent } from '@/lesson-engine';
 import { supabase } from '@/lib/supabase';
@@ -26,14 +27,15 @@ async function fetchBody(courseId: string, lang: Language) {
 
 /**
  * Corps d'une leçon dans une langue (une seule langue par requête : léger en 2G),
- * avec repli sur le français. `null` si la leçon n'a pas encore de corps en base.
+ * avec repli sur le français, puis l'anglais et le haoussa (un cours écrit seulement
+ * en haoussa s'ouvre aussi en français). `null` si la leçon n'a encore aucun corps en base.
  */
 export async function fetchLessonBody(courseId: string, lang: Language): Promise<LessonBody> {
-  const own = await fetchBody(courseId, lang);
-  if (own) return { body: own, bodyLang: lang };
-  if (lang === 'fr') return null;
-  const fr = await fetchBody(courseId, 'fr');
-  return fr ? { body: fr, bodyLang: 'fr' } : null;
+  for (const candidate of bodyLanguageOrder(lang)) {
+    const body = await fetchBody(courseId, candidate);
+    if (body) return { body, bodyLang: candidate };
+  }
+  return null;
 }
 
 /** Options de requête d'un corps de leçon (gardé 30 jours dans le cache persisté). */

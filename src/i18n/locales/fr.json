@@ -24,6 +24,11 @@
     "en": "English",
     "ha": "Hausa"
   },
+  "languageName": {
+    "fr": "français",
+    "en": "anglais",
+    "ha": "haoussa"
+  },
   "welcome": {
     "title": "Karatou Academy",
     "promise": "10 minutes par jour pour maîtriser l'IA et le numérique, dans ta langue, même hors connexion.",
@@ -299,7 +304,16 @@
       "beginner": "Débutant",
       "intermediate": "Intermédiaire",
       "advanced": "Avancé"
-    }
+    },
+    "rubriques": {
+      "ai-data": "IA & Données",
+      "culture-numerique": "Culture numérique",
+      "employabilite": "Employabilité",
+      "entrepreneuriat": "Entrepreneuriat",
+      "productivite": "Productivité",
+      "agriculture": "Agriculture"
+    },
+    "contentIn": "En {{language}}"
   },
   "module": {
     "introVideo": "Vidéo d'introduction",
@@ -362,7 +376,7 @@
     "revealedTitle": "La bonne réponse : {{answer}}",
     "revealedLater": "On reverra cette question à la fin de la leçon.",
     "xpGain": "+{{count}} XP",
-    "bodyLangNotice": "Cette leçon n'existe pas encore en {{language}} : elle s'affiche en français.",
+    "bodyLangNotice": "Cette leçon n'existe pas encore en {{language}} : elle s'affiche en {{shown}}.",
     "loading": "Chargement de la leçon",
     "errorTitle": "Impossible de charger la leçon",
     "errorBody": "Vérifie ta connexion, puis réessaie.",
@@ -639,6 +653,10 @@
       "title": "Ta série est en danger",
       "body_one": "Fais une leçon avant minuit pour garder ta série de {{count}} jour.",
       "body_other": "Fais une leçon avant minuit pour garder ta série de {{count}} jours."
+    },
+    "comeback": {
+      "title": "Ton parcours t'attend",
+      "body": "Reprends là où tu t'étais arrêté : quelques minutes suffisent."
     }
   }
 }

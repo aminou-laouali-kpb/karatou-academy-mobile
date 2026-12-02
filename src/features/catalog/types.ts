@@ -14,6 +14,8 @@ export type Lesson = {
   title: string;
   description: string;
   duration: string;
+  /** Langues dans lesquelles la leçon a un corps en base ; `null` si on ne le sait pas. */
+  languages: Language[] | null;
 };
 
 export type Module = {
