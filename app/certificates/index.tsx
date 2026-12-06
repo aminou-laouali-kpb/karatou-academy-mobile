@@ -24,7 +24,7 @@ export default function CertificatesScreen() {
           <Button variant="secondary" label={t('common.retry')} onPress={() => void refetch()} />
         </Card>
       ) : !data?.length ? (
-        <Card className="items-center gap-3">
+        <Card className="items-center gap-3" testID="certificates-empty">
           <Ionicons name="ribbon-outline" size={48} color={colors.gray[400]} />
           <Text variant="body" className="text-center text-gray-600">
             {t('certificates.empty')}
@@ -32,7 +32,7 @@ export default function CertificatesScreen() {
           <Button variant="secondary" label={t('home.explore')} onPress={() => router.push('/learn')} />
         </Card>
       ) : (
-        <View className="gap-3">
+        <View className="gap-3" testID="certificates-list">
           {data.map((c) => (
             <CertificateRow key={c.uid} certificate={c} />
           ))}

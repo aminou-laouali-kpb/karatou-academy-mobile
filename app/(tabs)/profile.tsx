@@ -35,7 +35,7 @@ export default function ProfileScreen() {
         <Text variant="h1">{t('profile.title')}</Text>
 
         {isLoading ? (
-          <ActivityIndicator color={colors.blue[500]} />
+          <ActivityIndicator color={colors.blue[500]} accessibilityLabel={t('common.loading')} />
         ) : isError ? (
           <Card className="gap-3">
             <Text variant="body">{t('common.error')}</Text>
@@ -103,6 +103,7 @@ export default function ProfileScreen() {
             onPress={() => router.push('/settings/goal')}
           />
           <Button
+            testID="profile-certificates"
             variant="secondary"
             label={t('certificates.title')}
             onPress={() => router.push('/certificates')}

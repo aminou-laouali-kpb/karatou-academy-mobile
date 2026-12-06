@@ -150,7 +150,7 @@ function OfficialXp({ result }: { result: AttemptResult }) {
         </View>
       ))}
       {result.levelUp ? (
-        <Text variant="label" className="text-center text-gold-700">
+        <Text variant="label" className="text-center text-orange-700">
           ⬆️ {t('lessonComplete.levelUp', { level: result.level })}
         </Text>
       ) : null}
