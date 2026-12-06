@@ -1,0 +1,64 @@
+# S9 — fiche §11 : « module fini → certificat partagé » (E14).
+#
+# Déroulé : Profil → Certificats → premier certificat de la liste → UID et
+# lien de vérification visibles → « Partager » (feuille système fermée) →
+# « Télécharger le PDF » (PDF généré, feuille fermée, aucune erreur).
+#
+# À PRÉPARER À LA MAIN (non automatisable ici) :
+# - Le compte de test (subflows/sign-in.yaml) doit déjà avoir au moins un
+#   certificat. L'émission est idempotente et demande de finir tout un module :
+#   elle se prépare une fois (sur le web ou le mobile), pas à chaque passage.
+#   Sans certificat, le scénario échoue sur « certificates-list » avec une
+#   capture de l'écran vide.
+# - La feuille de partage est celle du système : le scénario la ferme sans
+#   rien envoyer (bouton retour sur Android, « Fermer » / « Close » sur iOS).
+# - La vérification publique (verify.karatou.academy/verify/<UID>) s'ouvre dans
+#   le navigateur : elle reste à contrôler à la main (voir docs/qa/verifications-manuelles.md).
+appId: academy.karatou.app
+name: certificate
+---
+- launchApp
+- runFlow: subflows/dev-build.yaml
+- runFlow: subflows/sign-in.yaml
+
+# 1. Profil → Certificats.
+- openLink: karatou://profile
+- scrollUntilVisible:
+    element:
+      id: "profile-certificates"
+    direction: DOWN
+- tapOn:
+    id: "profile-certificates"
+- extendedWaitUntil:
+    visible:
+      id: "certificates-(list|empty)"
+    timeout: 20000
+- takeScreenshot: e2e-artifacts/certificates-list
+- assertVisible:
+    id: "certificates-list"
+
+# 2. Détail du premier certificat : UID et lien de vérification.
+- tapOn:
+    id: "certificate-.*"
+    index: 0
+- assertVisible:
+    id: "certificate-uid"
+- assertVisible: ".*verify\\.karatou\\.academy/verify/.*"
+- takeScreenshot: e2e-artifacts/certificate-detail
+
+# 3. Partager : la feuille système s'ouvre, on la ferme sans rien envoyer.
+- tapOn:
+    id: "certificate-share"
+- runFlow: subflows/close-share-sheet.yaml
+- assertVisible:
+    id: "certificate-uid"
+
+# 4. PDF : généré puis proposé au partage, sans message d'erreur.
+- tapOn:
+    id: "certificate-pdf"
+- runFlow: subflows/close-share-sheet.yaml
+- assertNotVisible:
+    id: "certificate-pdf-error"
+- assertVisible:
+    id: "certificate-uid"
+- takeScreenshot: e2e-artifacts/certificate-after-pdf

@@ -127,7 +127,7 @@ export function CountryPicker({
         onPress={() => sheet.current?.present()}
         className={`min-h-[52px] flex-row items-center rounded-md border-2 bg-white px-4 ${error ? 'border-red-500' : 'border-gray-200'}`}
       >
-        <Text variant="body" className={`flex-1 ${value ? '' : 'text-gray-400'}`}>
+        <Text variant="body" className={`flex-1 ${value ? '' : 'text-gray-500'}`}>
           {value ? countryLabel(value, lang, other) : t('auth.fields.countryPlaceholder')}
         </Text>
         <Ionicons name="chevron-down" size={20} color={colors.gray[500]} />

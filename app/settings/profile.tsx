@@ -26,7 +26,7 @@ export default function EditProfileScreen() {
   if (!profile) {
     return (
       <Screen back>
-        <ActivityIndicator color={colors.blue[500]} />
+        <ActivityIndicator color={colors.blue[500]} accessibilityLabel={t('common.loading')} />
       </Screen>
     );
   }

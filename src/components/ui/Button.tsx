@@ -21,7 +21,7 @@ const variants: Record<ButtonVariant, { face: string; edge: string; text: string
   ghost: {
     face: 'bg-transparent',
     edge: 'border-transparent',
-    text: 'text-blue-500',
+    text: 'text-blue-600',
     spinner: colors.blue[500],
   },
   /** Bouton texte sur fond sombre (dégradé « dark ») : blanc pour garder le contraste AA. */

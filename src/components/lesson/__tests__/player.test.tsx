@@ -30,7 +30,7 @@ const body = { title: 'Démo' } as LessonContent;
 
 async function play(steps: Step[], id: string) {
   await render(
-    <Player moduleSlug="dev" courseId={id} lang="fr" body={body} bodyLang="fr" steps={steps} preview />,
+    <Player moduleSlug="dev" courseId={id} lang="fr" body={body} bodyLang="fr" steps={steps} stepsAsIs preview />,
   );
 }
 
