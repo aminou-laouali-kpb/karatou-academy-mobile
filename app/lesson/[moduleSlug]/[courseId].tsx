@@ -58,6 +58,7 @@ export default function LessonPlayerScreen() {
       lang={lang}
       body={body.data.body}
       bodyLang={body.data.bodyLang}
+      steps={body.data.steps ?? undefined}
     />
   );
 }

@@ -21,7 +21,7 @@ jest.mock('@/lib/supabase', () => ({
       select: (path: string) => ({
         eq: (_col: string, id: string) => ({
           maybeSingle: async () => {
-            const lang = path.split('->')[1]!;
+            const lang = /->(\w+)/.exec(path)![1]!;
             mockCalls.push(`${id}:${lang}`);
             if (mockFailOn === `${id}:${lang}`) return { data: null, error: new Error('réseau') };
             return { data: { body: mockDb[id]?.[lang] ?? null }, error: null };

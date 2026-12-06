@@ -1,0 +1,956 @@
+{
+  "lang": "fr",
+  "status": "draft",
+  "note": "Premier jet des 8 leçons pilotes (fiche §6.6). Le quiz de lesson_content est ajouté par le lecteur après ces étapes.",
+  "lessons": [
+    {
+      "moduleSlug": "intelligence-artificielle",
+      "courseId": "c1",
+      "steps": [
+        {
+          "type": "explain",
+          "id": "c1-e1",
+          "title": "Un outil, pas un robot",
+          "body": "L'IA n'est pas un robot venu du futur. C'est un programme qui fait des tâches qui demandent un peu d'intelligence humaine : comprendre une phrase, reconnaître une image, proposer une décision."
+        },
+        {
+          "type": "true_false",
+          "id": "c1-tf1",
+          "statement": "Un logiciel classique et une IA fonctionnent de la même façon : ils suivent seulement des règles écrites à la main.",
+          "answer": false,
+          "explanation": "Un logiciel classique suit des règles fixes. Une IA apprend à partir d'exemples, puis applique ce qu'elle a appris à des cas nouveaux."
+        },
+        {
+          "type": "explain",
+          "id": "c1-e2",
+          "title": "Les données sont le carburant",
+          "body": "Montrez à un enfant des milliers de feuilles de manioc saines et malades : il finit par reconnaître une feuille malade sans qu'on lui explique chaque détail. Le Machine Learning fait pareil avec les données."
+        },
+        {
+          "type": "fill_blank",
+          "id": "c1-fb1",
+          "template": "Si l'IA est le moteur, les {{0}} sont son carburant. On appelle cet apprentissage le {{1}}.",
+          "bank": [
+            "données",
+            "Machine Learning",
+            "règles",
+            "électricité",
+            "Internet"
+          ],
+          "answer": [
+            "données",
+            "Machine Learning"
+          ],
+          "explanation": "Une IA apprend en voyant beaucoup d'exemples de qualité : c'est l'apprentissage automatique, ou Machine Learning."
+        },
+        {
+          "type": "order",
+          "id": "c1-or1",
+          "prompt": "Remettez dans l'ordre les étapes de l'apprentissage d'une IA qui reconnaît les feuilles malades.",
+          "itemsInOrder": [
+            "Rassembler des milliers de photos de feuilles",
+            "Indiquer pour chaque photo : saine ou malade",
+            "Laisser la machine repérer les différences",
+            "Lui montrer une nouvelle photo pour qu'elle décide"
+          ],
+          "explanation": "D'abord les exemples, puis les étiquettes, puis l'entraînement. Ensuite seulement, l'IA peut juger une photo qu'elle n'a jamais vue."
+        },
+        {
+          "type": "multi",
+          "id": "c1-mu1",
+          "prompt": "Où utilisez-vous déjà l'IA, souvent sans le savoir ? Choisissez toutes les bonnes réponses.",
+          "options": [
+            {
+              "key": "A",
+              "text": "Les mots proposés par le clavier de WhatsApp"
+            },
+            {
+              "key": "B",
+              "text": "Le trajet calculé par Google Maps"
+            },
+            {
+              "key": "C",
+              "text": "La détection de fraude du mobile money"
+            },
+            {
+              "key": "D",
+              "text": "Une calculatrice qui fait 12 × 3"
+            }
+          ],
+          "answers": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "Clavier, itinéraire et sécurité des paiements reposent sur l'IA. Une calculatrice suit seulement des règles fixes."
+        },
+        {
+          "type": "predict_reveal",
+          "id": "c1-pr1",
+          "title": "La pompe du village",
+          "challenge": "Dans une région, des pompes à eau tombent souvent en panne pendant la saison sèche. Comment une IA pourrait-elle aider l'équipe de maintenance ?",
+          "solution": "Avec l'imagerie satellite et l'historique des pannes, une IA repère les pompes à risque. L'équipe passe les réparer avant la panne.",
+          "impact": "Moins de jours sans eau, et des trajets de maintenance mieux organisés."
+        },
+        {
+          "type": "match",
+          "id": "c1-ma1",
+          "prompt": "Associez chaque mot à sa définition.",
+          "pairs": [
+            {
+              "left": "Machine Learning",
+              "right": "Apprendre à partir d'exemples"
+            },
+            {
+              "left": "IA générative",
+              "right": "Créer du texte, des images ou du son"
+            },
+            {
+              "left": "Biais",
+              "right": "Erreur qui vient de données déséquilibrées"
+            },
+            {
+              "left": "IA fantôme",
+              "right": "Outil IA utilisé au travail sans accord"
+            }
+          ]
+        },
+        {
+          "type": "reflection",
+          "id": "c1-re1",
+          "prompt": "Citez une tâche de votre travail ou de votre quotidien où une IA pourrait vous faire gagner du temps."
+        },
+        {
+          "type": "recap",
+          "id": "c1-rc1",
+          "points": [
+            "L'IA apprend à partir d'exemples, pas seulement de règles",
+            "Les données de qualité sont son carburant",
+            "Vous l'utilisez déjà : clavier, cartes, mobile money",
+            "Elle aide déjà l'agriculture, la santé et l'éducation"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleSlug": "data-analysis",
+      "courseId": "d1",
+      "steps": [
+        {
+          "type": "explain",
+          "id": "d1-e1",
+          "title": "Des déchets entrent, des déchets sortent",
+          "body": "Une analyse ne vaut jamais mieux que les données qu'elle utilise. Un fichier de bénéficiaires plein d'erreurs donne des totaux faux et de mauvaises décisions. Données fiables = décisions fiables."
+        },
+        {
+          "type": "checklist",
+          "id": "d1-ck1",
+          "title": "Avant de toucher au fichier",
+          "items": [
+            "Faire une copie du fichier original",
+            "La nommer clairement, par exemple liste_beneficiaires_NETTOYE_2025-06",
+            "Travailler uniquement sur la copie"
+          ],
+          "observation": "Si vous supprimez une ligne par erreur, l'original reste intact : c'est votre filet de sécurité."
+        },
+        {
+          "type": "match",
+          "id": "d1-ma1",
+          "prompt": "Associez chaque erreur à un exemple.",
+          "pairs": [
+            {
+              "left": "Valeur manquante",
+              "right": "Une case « Âge » restée vide"
+            },
+            {
+              "left": "Doublon",
+              "right": "Hadiza Moussa inscrite deux fois"
+            },
+            {
+              "left": "Format incohérent",
+              "right": "12/03/2025 et 2025-03-12 dans la même colonne"
+            },
+            {
+              "left": "Valeur aberrante",
+              "right": "Un bénéficiaire de 350 ans"
+            }
+          ]
+        },
+        {
+          "type": "explain",
+          "id": "d1-e2",
+          "title": "Trier et filtrer",
+          "body": "Pour trouver les cases vides, triez la colonne : elles remontent en haut ou en bas. Pour isoler un problème, filtrez : par exemple, n'affichez que les lignes où « Village » est vide."
+        },
+        {
+          "type": "fill_blank",
+          "id": "d1-fb1",
+          "template": "Pour faire remonter les cases vides d'une colonne, on utilise le {{0}}. Pour n'afficher que certaines lignes, on utilise un {{1}}.",
+          "bank": [
+            "tri",
+            "filtre",
+            "graphique",
+            "total"
+          ],
+          "answer": [
+            "tri",
+            "filtre"
+          ],
+          "explanation": "Le tri range les valeurs, et les vides se retrouvent aux deux bouts. Le filtre cache les lignes qui ne vous intéressent pas."
+        },
+        {
+          "type": "order",
+          "id": "d1-or1",
+          "prompt": "Remettez dans l'ordre une séance de nettoyage.",
+          "itemsInOrder": [
+            "Copier le fichier original",
+            "Repérer les valeurs manquantes",
+            "Supprimer les doublons",
+            "Uniformiser les formats de date",
+            "Vérifier les valeurs aberrantes une par une"
+          ],
+          "explanation": "La copie passe toujours en premier. Les valeurs aberrantes se vérifient à la fin, avec prudence : elles ne sont pas toujours des erreurs."
+        },
+        {
+          "type": "true_false",
+          "id": "d1-tf1",
+          "statement": "Une valeur aberrante est toujours une erreur : il faut la supprimer.",
+          "answer": false,
+          "explanation": "Un âge de 350 ans est une faute de saisie. Mais un ménage de 18 personnes peut être réel. On vérifie avant de corriger."
+        },
+        {
+          "type": "predict_reveal",
+          "id": "d1-pr1",
+          "title": "La distribution de Maradi",
+          "challenge": "Une ONG doit servir 1 200 ménages. La liste vient de trois inscriptions faites par des agents différents. Quel est le premier risque ?",
+          "solution": "Les doublons : une famille inscrite deux fois reçoit deux kits, pendant qu'une autre est oubliée. On cherche les doublons sur le nom et le village avant la distribution.",
+          "impact": "Chaque kit va à une famille différente, et le budget est respecté."
+        },
+        {
+          "type": "recap",
+          "id": "d1-rc1",
+          "points": [
+            "Toujours travailler sur une copie",
+            "Quatre erreurs : vides, doublons, formats, valeurs aberrantes",
+            "Trier et filtrer pour les repérer",
+            "Vérifier une valeur aberrante avant de la corriger"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleSlug": "gestion-projet",
+      "courseId": "p1",
+      "steps": [
+        {
+          "type": "explain",
+          "id": "p1-e1",
+          "title": "Le maçon sans plan",
+          "body": "Un maçon qui pose des briques sans savoir s'il construit une classe ou un magasin devra tout recommencer. Cadrer un projet, c'est répondre au départ : pourquoi, pour qui, avec quel argent et quel temps ?"
+        },
+        {
+          "type": "true_false",
+          "id": "p1-tf1",
+          "statement": "« Notre projet, c'est d'acheter un moulin » décrit le vrai problème de la coopérative.",
+          "answer": false,
+          "explanation": "Le moulin est une solution. Le problème, c'est peut-être les trois heures perdues chaque jour à piler le mil. Nommer le problème laisse choisir la meilleure solution."
+        },
+        {
+          "type": "fill_blank",
+          "id": "p1-fb1",
+          "template": "Un objectif SMART est Spécifique, {{0}}, Atteignable, Réaliste et {{1}}.",
+          "bank": [
+            "Mesurable",
+            "Temporellement défini",
+            "Moderne",
+            "Simple"
+          ],
+          "answer": [
+            "Mesurable",
+            "Temporellement défini"
+          ],
+          "explanation": "Mesurable : on peut compter le résultat. Temporellement défini : il a une date de fin."
+        },
+        {
+          "type": "mcq",
+          "id": "p1-mc1",
+          "prompt": "Quel objectif est SMART ?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Améliorer l'accès à l'eau"
+            },
+            {
+              "key": "B",
+              "text": "Construire un point d'eau rapidement"
+            },
+            {
+              "key": "C",
+              "text": "Installer 2 points d'eau utilisés par 300 familles d'ici juin"
+            },
+            {
+              "key": "D",
+              "text": "Faire le maximum pour le village"
+            }
+          ],
+          "answer": "C",
+          "explanation": "Il dit quoi (2 points d'eau), pour combien de personnes (300 familles) et pour quand (juin)."
+        },
+        {
+          "type": "multi",
+          "id": "p1-mu1",
+          "prompt": "Projet de point d'eau : qui sont les parties prenantes ? Choisissez toutes les bonnes réponses.",
+          "options": [
+            {
+              "key": "A",
+              "text": "Les familles qui boiront l'eau"
+            },
+            {
+              "key": "B",
+              "text": "Le chef de village"
+            },
+            {
+              "key": "C",
+              "text": "Le bailleur qui finance"
+            },
+            {
+              "key": "D",
+              "text": "Un touriste de passage"
+            }
+          ],
+          "answers": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "Une partie prenante a un intérêt dans le projet, ou peut l'aider ou le bloquer. Le touriste n'est ni l'un ni l'autre."
+        },
+        {
+          "type": "match",
+          "id": "p1-ma1",
+          "prompt": "Associez chaque mot à sa définition.",
+          "pairs": [
+            {
+              "left": "Périmètre",
+              "right": "Ce que le projet fait, et ce qu'il ne fait pas"
+            },
+            {
+              "left": "Contrainte",
+              "right": "Une limite : budget, temps, saison des pluies"
+            },
+            {
+              "left": "Livrable",
+              "right": "Un résultat concret qu'on peut remettre"
+            },
+            {
+              "left": "Partie prenante",
+              "right": "Une personne qui peut aider ou bloquer"
+            }
+          ]
+        },
+        {
+          "type": "predict_reveal",
+          "id": "p1-pr1",
+          "title": "Le forage d'Espoir Rural",
+          "challenge": "Une ONG reçoit 6 000 000 FCFA pour l'eau. L'équipe veut creuser tout de suite à l'entrée du village, là où le camion passe facilement. La saison des pluies approche. Que faire d'abord ?",
+          "solution": "Une fiche de cadrage d'une page : demander aux familles où elles ont besoin d'eau, nommer la contrainte des pluies, et fixer un objectif SMART avant de creuser.",
+          "impact": "Un forage là où les gens en ont besoin, terminé avant que les pistes soient coupées."
+        },
+        {
+          "type": "reflection",
+          "id": "p1-re1",
+          "prompt": "Pensez à un projet que vous préparez. Quel est le vrai problème qu'il doit résoudre, en une phrase ?"
+        },
+        {
+          "type": "recap",
+          "id": "p1-rc1",
+          "points": [
+            "Nommer le problème avant la solution",
+            "Écrire un objectif SMART",
+            "Lister toutes les parties prenantes",
+            "Nommer les contraintes dès le départ"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleSlug": "introduction-claude-ai",
+      "courseId": "cl2",
+      "steps": [
+        {
+          "type": "explain",
+          "id": "cl2-e1",
+          "title": "Une demande vague donne une réponse moyenne",
+          "body": "Quand une demande est vague, Claude ne devine pas : il complète avec la moyenne de tous les textes du même genre. Le résultat ne ressemble ni à vous, ni à votre destinataire."
+        },
+        {
+          "type": "match",
+          "id": "cl2-ma1",
+          "prompt": "Associez chaque ingrédient à un exemple.",
+          "pairs": [
+            {
+              "left": "Contexte",
+              "right": "Je travaille dans une coopérative près de Bamako"
+            },
+            {
+              "left": "Tâche",
+              "right": "Rédige le message d'annonce"
+            },
+            {
+              "left": "Format",
+              "right": "Un SMS de 300 caractères maximum"
+            },
+            {
+              "left": "Exemple",
+              "right": "Voici un message que nous avons déjà envoyé"
+            }
+          ]
+        },
+        {
+          "type": "true_false",
+          "id": "cl2-tf1",
+          "statement": "Mettre trois demandes dans un même message fait gagner du temps et donne de meilleures réponses.",
+          "answer": false,
+          "explanation": "Trois demandes à la fois donnent trois réponses moyennes. Une tâche par message donne une bonne réponse."
+        },
+        {
+          "type": "fill_blank",
+          "id": "cl2-fb1",
+          "template": "L'ingrédient le plus souvent oublié est le {{0}}. La tâche commence par un {{1}} d'action.",
+          "bank": [
+            "contexte",
+            "verbe",
+            "format",
+            "nom"
+          ],
+          "answer": [
+            "contexte",
+            "verbe"
+          ],
+          "explanation": "Claude ne connaît ni vos notes, ni vos dates, ni vos chiffres : c'est à vous de les donner. Puis un verbe clair : rédige, résume, compare."
+        },
+        {
+          "type": "predict_reveal",
+          "id": "cl2-pr1",
+          "title": "L'offre d'emploi de Cotonou",
+          "challenge": "« Rédige une offre d'emploi pour un comptable » donne une annonce que n'importe quelle entreprise pourrait publier. Que faut-il ajouter ?",
+          "solution": "Le contexte (PME de 20 personnes, secteur, ville), les vraies missions, le format (une page, liste à puces) et une annonce passée de l'entreprise comme exemple.",
+          "impact": "Moins de candidatures hors cible, moins de temps passé à trier."
+        },
+        {
+          "type": "multi",
+          "id": "cl2-mu1",
+          "prompt": "La réponse est trop longue et trop formelle. Quelles relances sont utiles ? Choisissez toutes les bonnes réponses.",
+          "options": [
+            {
+              "key": "A",
+              "text": "« Trop long, refais en cinq lignes. »"
+            },
+            {
+              "key": "B",
+              "text": "« Change le ton : plus direct, moins formel. »"
+            },
+            {
+              "key": "C",
+              "text": "« Propose-moi trois versions différentes. »"
+            },
+            {
+              "key": "D",
+              "text": "Fermer la conversation et tout retaper depuis le début"
+            }
+          ],
+          "answers": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "La première réponse est un brouillon. On la corrige en une phrase dans la même conversation, au lieu de tout recommencer."
+        },
+        {
+          "type": "order",
+          "id": "cl2-or1",
+          "prompt": "Remettez dans l'ordre une bonne façon de travailler avec Claude.",
+          "itemsInOrder": [
+            "Donner le contexte et la tâche",
+            "Préciser le format attendu",
+            "Lire la première réponse comme un brouillon",
+            "Relancer en une phrase pour corriger"
+          ],
+          "explanation": "Une bonne demande, puis deux ou trois relances : c'est ainsi que les utilisateurs efficaces obtiennent un texte utilisable."
+        },
+        {
+          "type": "recap",
+          "id": "cl2-rc1",
+          "points": [
+            "Quatre ingrédients : contexte, tâche, format, exemple",
+            "Une seule tâche par demande",
+            "La première réponse est un brouillon",
+            "Relancer en une phrase pour corriger"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleSlug": "ia-expliquee-simplement",
+      "courseId": "is4",
+      "steps": [
+        {
+          "type": "explain",
+          "id": "is4-e1",
+          "title": "Une demande vague, une réponse inventée",
+          "body": "« Écris une pub pour mes pagnes » : l'assistant ne sait ni ce que vous vendez, ni vos prix. Il comble les trous avec ce qui est fréquent, comme une remise ou une livraison gratuite que vous n'offrez pas."
+        },
+        {
+          "type": "order",
+          "id": "is4-or1",
+          "prompt": "Remettez les quatre blocs de la méthode RCTF dans l'ordre.",
+          "itemsInOrder": [
+            "Rôle",
+            "Contexte",
+            "Tâche",
+            "Format"
+          ],
+          "explanation": "R, C, T, F : qui parle, d'où vous partez, ce que vous voulez, et comment le résultat doit arriver."
+        },
+        {
+          "type": "match",
+          "id": "is4-ma1",
+          "prompt": "Associez chaque phrase à son bloc.",
+          "pairs": [
+            {
+              "left": "Tu es une vendeuse expérimentée et honnête",
+              "right": "Rôle"
+            },
+            {
+              "left": "Je vends des pagnes wax à Niamey, 6 000 FCFA la pièce",
+              "right": "Contexte"
+            },
+            {
+              "left": "Écris un message pour mon Statut WhatsApp",
+              "right": "Tâche"
+            },
+            {
+              "left": "4 lignes maximum, ton chaleureux, en français",
+              "right": "Format"
+            }
+          ]
+        },
+        {
+          "type": "true_false",
+          "id": "is4-tf1",
+          "statement": "Le contexte est le bloc où l'on donne les faits exacts que l'IA ne peut pas connaître.",
+          "answer": true,
+          "explanation": "Prix, couleurs, dates, lieu : avec vos faits dans le contexte, l'assistant invente beaucoup moins."
+        },
+        {
+          "type": "mcq",
+          "id": "is4-mc1",
+          "prompt": "Laquelle de ces tâches est claire ?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Fais quelque chose de bien pour ma boutique"
+            },
+            {
+              "key": "B",
+              "text": "Résume ce message en trois points"
+            },
+            {
+              "key": "C",
+              "text": "Aide-moi un peu"
+            },
+            {
+              "key": "D",
+              "text": "Occupe-toi de ma publicité"
+            }
+          ],
+          "answer": "B",
+          "explanation": "Une tâche claire commence par un verbe précis (résume) et dit ce qu'on attend (trois points)."
+        },
+        {
+          "type": "fill_blank",
+          "id": "is4-fb1",
+          "template": "La première réponse est un {{0}}. On vérifie d'abord ses {{1}}, puis on corrige en une phrase.",
+          "bank": [
+            "brouillon",
+            "faits",
+            "verdict",
+            "couleurs préférées"
+          ],
+          "answer": [
+            "brouillon",
+            "faits"
+          ],
+          "explanation": "Vérifiez qu'il n'y a aucun prix ni aucune promesse que vous n'avez pas donnés, puis relancez : « Plus court. », « Termine par une question. »"
+        },
+        {
+          "type": "reflection",
+          "id": "is4-re1",
+          "prompt": "Écrivez une consigne RCTF pour un message que vous devez envoyer cette semaine."
+        },
+        {
+          "type": "recap",
+          "id": "is4-rc1",
+          "points": [
+            "Rôle, Contexte, Tâche, Format, dans cet ordre",
+            "Vos faits exacts vont dans le contexte",
+            "Une tâche claire commence par un verbe",
+            "Relancer en une phrase, puis garder les consignes qui marchent"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleSlug": "creer-agents-ia",
+      "courseId": "ag1",
+      "steps": [
+        {
+          "type": "explain",
+          "id": "ag1-e1",
+          "title": "Un assistant répond, un agent agit",
+          "body": "Avec un assistant, vous posez une question, il répond, et vous faites le reste. Avec un agent, vous fixez un objectif : il agit avec des outils, puis il vous rend compte. Il peut se tromper : vous restez aux commandes."
+        },
+        {
+          "type": "true_false",
+          "id": "ag1-tf1",
+          "statement": "Un agent IA est un employé numérique qui peut tout faire seul, sans limites.",
+          "answer": false,
+          "explanation": "Un agent exécute une mission précise, avec les outils et les limites que vous fixez."
+        },
+        {
+          "type": "match",
+          "id": "ag1-ma1",
+          "prompt": "Associez chaque pièce de l'agent à un exemple.",
+          "pairs": [
+            {
+              "left": "Objectif",
+              "right": "Envoyer chaque semaine la liste des appels à projets"
+            },
+            {
+              "left": "Outil",
+              "right": "Lire les e-mails de la boîte de l'association"
+            },
+            {
+              "left": "Déclencheur",
+              "right": "Chaque lundi à sept heures"
+            },
+            {
+              "left": "Garde-fou",
+              "right": "Ne jamais envoyer de message sans validation"
+            }
+          ]
+        },
+        {
+          "type": "fill_blank",
+          "id": "ag1-fb1",
+          "template": "Un agent qui doit lire vos e-mails n'a pas besoin de pouvoir en {{0}}. On lui donne seulement les {{1}} dont la tâche a besoin.",
+          "bank": [
+            "envoyer",
+            "outils",
+            "lire",
+            "mots de passe"
+          ],
+          "answer": [
+            "envoyer",
+            "outils"
+          ],
+          "explanation": "Moins l'agent a de pouvoirs inutiles, moins une erreur peut coûter cher."
+        },
+        {
+          "type": "multi",
+          "id": "ag1-mu1",
+          "prompt": "Le test des trois questions : quelles questions faut-il se poser avant de créer un agent ?",
+          "options": [
+            {
+              "key": "A",
+              "text": "La tâche revient-elle souvent ?"
+            },
+            {
+              "key": "B",
+              "text": "Ses étapes changent-elles d'une fois à l'autre ?"
+            },
+            {
+              "key": "C",
+              "text": "Puis-je vérifier le résultat facilement ?"
+            },
+            {
+              "key": "D",
+              "text": "L'outil est-il à la mode ?"
+            }
+          ],
+          "answers": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "Trois « oui » : un agent peut aider. La mode n'est pas une raison."
+        },
+        {
+          "type": "order",
+          "id": "ag1-or1",
+          "prompt": "Rangez les méthodes de la plus simple à la plus puissante.",
+          "itemsInOrder": [
+            "Projet Claude, GPT ou Gem",
+            "Agent planifié",
+            "Agent connecté à Gmail et Drive",
+            "Suite de tâches avec n8n",
+            "Agent sur WhatsApp ou Telegram"
+          ],
+          "explanation": "On choisit toujours la méthode la plus simple qui suffit."
+        },
+        {
+          "type": "predict_reveal",
+          "id": "ag1-pr1",
+          "title": "Les salaires de l'équipe",
+          "challenge": "Un responsable veut confier à un agent le calcul et la décision des salaires de son équipe. Bonne idée ?",
+          "solution": "Non. C'est une décision lourde : le résultat ne se vérifie pas d'un coup d'œil, et la responsabilité reste humaine. L'IA peut préparer un tableau, pas décider.",
+          "impact": "Vous gardez les décisions importantes, et l'IA vous aide sur les tâches répétitives."
+        },
+        {
+          "type": "recap",
+          "id": "ag1-rc1",
+          "points": [
+            "Un agent agit pour un objectif, avec des outils",
+            "Six pièces : objectif, instructions, outils, mémoire, déclencheur, garde-fous",
+            "Le test des trois questions",
+            "La méthode la plus simple qui suffit"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleSlug": "ia-administration",
+      "courseId": "ad1",
+      "steps": [
+        {
+          "type": "explain",
+          "id": "ad1-e1",
+          "title": "Le pli ouvert à la gare routière",
+          "body": "Coller une note avec des noms et des numéros dans un outil grand public, c'est confier un pli ouvert à un inconnu : une fois parti, vous ne savez plus qui le lira."
+        },
+        {
+          "type": "multi",
+          "id": "ad1-mu1",
+          "prompt": "Qu'est-ce qui n'entre jamais dans un outil grand public ? Choisissez toutes les bonnes réponses.",
+          "options": [
+            {
+              "key": "A",
+              "text": "Le téléphone d'un usager"
+            },
+            {
+              "key": "B",
+              "text": "Un projet de décision non publié"
+            },
+            {
+              "key": "C",
+              "text": "Le modèle de lettre du service, anonymisé"
+            },
+            {
+              "key": "D",
+              "text": "Le numéro de pièce d'identité d'un usager"
+            }
+          ],
+          "answers": [
+            "A",
+            "B",
+            "D"
+          ],
+          "explanation": "Données personnelles et documents non publics restent dans le service. Un modèle anonymisé peut être utilisé."
+        },
+        {
+          "type": "fill_blank",
+          "id": "ad1-fb1",
+          "template": "À la place des noms, on écrit des {{0}}. À la place des numéros, on met des {{1}}.",
+          "bank": [
+            "fonctions",
+            "crochets",
+            "initiales",
+            "points de suspension"
+          ],
+          "answer": [
+            "fonctions",
+            "crochets"
+          ],
+          "explanation": "« Le Maire de la commune », « [N° de référence] » : vous remplirez les crochets plus tard, hors de l'outil."
+        },
+        {
+          "type": "true_false",
+          "id": "ad1-tf1",
+          "statement": "L'IA connaît les formules et les usages propres à votre administration.",
+          "answer": false,
+          "explanation": "Elle a lu beaucoup de textes, mais pas les usages de votre service. Donnez-lui votre modèle de lettre anonymisé."
+        },
+        {
+          "type": "order",
+          "id": "ad1-or1",
+          "prompt": "Remettez dans l'ordre la préparation d'un courrier avec l'IA.",
+          "itemsInOrder": [
+            "Retirer noms et numéros de la note",
+            "Écrire la consigne RCTF avec le modèle du service",
+            "Lire le brouillon : registre, formules, références",
+            "Remplir les crochets hors de l'outil",
+            "Présenter la lettre au parapheur"
+          ],
+          "explanation": "On protège les données d'abord, on vérifie ensuite, et on complète hors de l'outil."
+        },
+        {
+          "type": "match",
+          "id": "ad1-ma1",
+          "prompt": "Associez chaque mot à sa définition.",
+          "pairs": [
+            {
+              "left": "Anonymisation",
+              "right": "Retirer ce qui permet de reconnaître une personne"
+            },
+            {
+              "left": "Registre administratif",
+              "right": "Le niveau de langue d'une lettre officielle"
+            },
+            {
+              "left": "Parapheur",
+              "right": "Le dossier où les lettres attendent la signature"
+            },
+            {
+              "left": "Donnée personnelle",
+              "right": "Nom, adresse, téléphone d'un usager"
+            }
+          ]
+        },
+        {
+          "type": "predict_reveal",
+          "id": "ad1-pr1",
+          "title": "La référence inventée",
+          "challenge": "Le brouillon contient « N° 245/DR », une référence que vous n'avez jamais donnée. Que faites-vous ?",
+          "solution": "Vous la remplacez par [N° de référence] et vous retrouvez le vrai numéro dans le registre du courrier. L'IA invente parfois des détails qui ont l'air vrais.",
+          "impact": "Aucune fausse référence n'arrive sur le bureau du directeur."
+        },
+        {
+          "type": "recap",
+          "id": "ad1-rc1",
+          "points": [
+            "Aucune donnée d'usager ni document non public dans l'outil",
+            "Des fonctions à la place des noms, des crochets à la place des numéros",
+            "Le modèle de lettre du service, anonymisé",
+            "Vérifier registre, formules et références avant le parapheur"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleSlug": "outils-ia-gratuits",
+      "courseId": "og3",
+      "steps": [
+        {
+          "type": "explain",
+          "id": "og3-e1",
+          "title": "Précis ne veut pas dire vérifié",
+          "body": "Un assistant répond avec assurance : une date, un chiffre, un nom. Mais cette date peut venir de nulle part, ou d'une page vieille de plusieurs années. L'assurance ne prouve rien."
+        },
+        {
+          "type": "true_false",
+          "id": "og3-tf1",
+          "statement": "Une réponse qui affiche cinq sources est forcément juste.",
+          "answer": false,
+          "explanation": "Trois sources peuvent recopier la même erreur, une autre peut être ancienne. On ouvre et on vérifie chaque source."
+        },
+        {
+          "type": "fill_blank",
+          "id": "og3-fb1",
+          "template": "Dans un moteur de réponse, le petit {{0}} après une phrase renvoie à la {{1}} d'où vient l'information.",
+          "bank": [
+            "numéro",
+            "page",
+            "note",
+            "publicité"
+          ],
+          "answer": [
+            "numéro",
+            "page"
+          ],
+          "explanation": "Touchez le numéro : la page s'ouvre, et vous comparez ce qu'elle dit avec le résumé."
+        },
+        {
+          "type": "order",
+          "id": "og3-or1",
+          "prompt": "Remettez dans l'ordre la vérification d'une source.",
+          "itemsInOrder": [
+            "Ouvrir la page liée au numéro",
+            "Qui parle ? Repérer l'auteur ou l'organisme",
+            "Quand ? Trouver la date de publication",
+            "Est-ce écrit dedans ? Retrouver la phrase exacte",
+            "Noter l'information avec son lien et sa date"
+          ],
+          "explanation": "Trois questions à chaque source, puis on garde une trace de ce qu'on a retenu."
+        },
+        {
+          "type": "multi",
+          "id": "og3-mu1",
+          "prompt": "Pour une bourse, quelles sources sont fiables ? Choisissez toutes les bonnes réponses.",
+          "options": [
+            {
+              "key": "A",
+              "text": "La page de l'organisme qui finance la bourse"
+            },
+            {
+              "key": "B",
+              "text": "Le site officiel du ministère concerné"
+            },
+            {
+              "key": "C",
+              "text": "Un message transféré sur WhatsApp"
+            },
+            {
+              "key": "D",
+              "text": "Un blog inconnu sans date"
+            }
+          ],
+          "answers": [
+            "A",
+            "B"
+          ],
+          "explanation": "Les sources officielles et datées passent avant tout. Un message transféré ne dit ni qui parle, ni quand."
+        },
+        {
+          "type": "match",
+          "id": "og3-ma1",
+          "prompt": "Associez chaque question à ce qu'on cherche.",
+          "pairs": [
+            {
+              "left": "Qui parle ?",
+              "right": "Un ministère, une université ou un blog inconnu"
+            },
+            {
+              "left": "Quand ?",
+              "right": "La date de publication ou de mise à jour"
+            },
+            {
+              "left": "Est-ce écrit dedans ?",
+              "right": "La phrase exacte qui contient l'information"
+            }
+          ]
+        },
+        {
+          "type": "checklist",
+          "id": "og3-ck1",
+          "title": "À essayer maintenant",
+          "items": [
+            "Posez une question sur une date limite qui vous concerne, en demandant des sources officielles et datées",
+            "Ouvrez chaque source citée",
+            "Notez l'information retenue avec son lien et sa date"
+          ],
+          "observation": "Souvent, au moins une source est ancienne ou parle d'autre chose que ce que dit le résumé."
+        },
+        {
+          "type": "recap",
+          "id": "og3-rc1",
+          "points": [
+            "Une date précise n'est pas une date vérifiée",
+            "Chaque numéro mène à une page à ouvrir",
+            "Trois questions : qui parle, quand, est-ce écrit dedans",
+            "Noter l'information avec son lien et sa date"
+          ]
+        }
+      ]
+    }
+  ]
+}

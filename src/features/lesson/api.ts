@@ -2,27 +2,33 @@ import { useQuery } from '@tanstack/react-query';
 
 import { bodyLanguageOrder } from '@/features/catalog/localize';
 import type { Language } from '@/i18n';
-import { parseLessonContent, type LessonContent } from '@/lesson-engine';
+import { parseAuthoredSteps, parseLessonContent, type LessonContent, type Step } from '@/lesson-engine';
 import { supabase } from '@/lib/supabase';
 
 const DAY = 24 * 60 * 60 * 1000;
 
-export type LessonBody = { body: LessonContent; bodyLang: Language } | null;
+/**
+ * `steps` : étapes rédigées (`interactive_steps`) dans la langue du corps, ou
+ * `null` (le lecteur dérive alors les étapes du corps). Absent d'un cache
+ * persisté par une version plus ancienne de l'app : traité comme `null`.
+ */
+export type LessonBody = { body: LessonContent; bodyLang: Language; steps?: Step[] | null } | null;
 
 /** Clé du cache d'un corps de leçon : partagée par le lecteur et les téléchargements (E17). */
 export const lessonQueryKey = (courseId: string, lang: Language) => ['lesson', courseId, lang] as const;
 
 async function fetchBody(courseId: string, lang: Language) {
   // `lang` vient de l'ensemble connu (fr, en, ha) : sûr dans le chemin jsonb.
-  // TODO(interactive_steps) : lire aussi `interactive_steps->lang` quand la colonne existera
-  // (migration dans le repo web), et la passer au lecteur via la prop `steps`.
+  // Corps et étapes rédigées dans la même langue, en une requête.
   const { data, error } = await supabase
     .from('karatou_courses')
-    .select(`body:lesson_content->${lang}`)
+    .select(`body:lesson_content->${lang}, steps:interactive_steps->${lang}`)
     .eq('id', courseId)
     .maybeSingle();
   if (error) throw error;
-  return parseLessonContent((data as { body?: unknown } | null)?.body);
+  const row = data as { body?: unknown; steps?: unknown } | null;
+  const body = parseLessonContent(row?.body);
+  return body ? { body, steps: parseAuthoredSteps(row?.steps) } : null;
 }
 
 /**
@@ -32,8 +38,8 @@ async function fetchBody(courseId: string, lang: Language) {
  */
 export async function fetchLessonBody(courseId: string, lang: Language): Promise<LessonBody> {
   for (const candidate of bodyLanguageOrder(lang)) {
-    const body = await fetchBody(courseId, candidate);
-    if (body) return { body, bodyLang: candidate };
+    const found = await fetchBody(courseId, candidate);
+    if (found) return { ...found, bodyLang: candidate };
   }
   return null;
 }
