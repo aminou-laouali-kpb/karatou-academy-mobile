@@ -35,6 +35,7 @@ import {
   isRequeued,
   keepsDraftOnRetry,
   lessonToSteps,
+  mergeAuthoredSteps,
   retry,
   startSession,
   toAnswer,
@@ -59,6 +60,7 @@ export function Player({
   body,
   bodyLang,
   steps: authoredSteps,
+  stepsAsIs = false,
   preview = false,
   startAt = 0,
 }: {
@@ -68,12 +70,13 @@ export function Player({
   body: LessonContent;
   bodyLang: Language;
   /**
-   * Étapes rédigées (fiche §6.1, priorité 1). Aujourd'hui seule la galerie dev
-   * les fournit. TODO(interactive_steps) : quand la colonne
-   * `karatou_courses.interactive_steps` existera (migration dans le repo web),
-   * la lire dans `useLessonBody` et la passer ici ; `lessonToSteps` reste le repli.
+   * Étapes rédigées (fiche §6.1, priorité 1) : `karatou_courses.interactive_steps`,
+   * lues par `useLessonBody`. Complétées par l'intro, la vidéo et le quiz du corps
+   * (`mergeAuthoredSteps`) ; sans elles, `lessonToSteps` dérive tout du corps.
    */
   steps?: Step[];
+  /** Galerie dev : joue `steps` telles quelles, sans intro, vidéo ni quiz du corps. */
+  stepsAsIs?: boolean;
   /** Aperçu (écran dev) : rien n'est envoyé au serveur. */
   preview?: boolean;
   /** Écran dev : démarre directement à cette étape. */
@@ -96,9 +99,13 @@ export function Player({
   // Reprend la leçon en cours (appel entrant, app tuée) ou en démarre une nouvelle.
   useEffect(() => {
     if (session && !isFinished(session)) return;
-    const steps = (
-      authoredSteps ?? lessonToSteps(body, { lang: bodyLang, duration: lesson?.duration, offline })
-    ).filter((step) => RENDERABLE.has(step.type));
+    const derive = () => lessonToSteps(body, { lang: bodyLang, duration: lesson?.duration, offline });
+    const played = !authoredSteps
+      ? derive()
+      : stepsAsIs
+        ? authoredSteps
+        : mergeAuthoredSteps(derive(), authoredSteps, { offline });
+    const steps = played.filter((step) => RENDERABLE.has(step.type));
     const fresh = startSession(steps, Date.now());
     setActive({ key, session: { ...fresh, index: Math.min(startAt, Math.max(0, steps.length - 1)) } });
     // Démarrage unique par leçon : la connexion ou le catalogue qui changent ensuite ne relancent rien.

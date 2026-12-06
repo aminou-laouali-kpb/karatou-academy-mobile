@@ -6,3 +6,4 @@ export * from './session';
 export * from './draft';
 export * from './attempt';
 export * from './review';
+export * from './authoredSteps';
