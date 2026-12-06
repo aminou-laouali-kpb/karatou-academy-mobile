@@ -64,7 +64,7 @@ export default function ResetPasswordScreen() {
     return (
       <Screen>
         <View className="items-center pt-24">
-          <ActivityIndicator size="large" color={colors.blue[500]} />
+          <ActivityIndicator size="large" color={colors.blue[500]} accessibilityLabel={t('common.loading')} />
         </View>
       </Screen>
     );

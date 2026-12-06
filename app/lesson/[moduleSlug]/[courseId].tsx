@@ -22,7 +22,7 @@ export default function LessonPlayerScreen() {
   if (body.isPending && !paused) {
     return (
       <Shell onClose={() => router.back()}>
-        <View accessibilityLabel={t('lesson.loading')} className="flex-1 items-center justify-center">
+        <View accessible accessibilityLabel={t('lesson.loading')} className="flex-1 items-center justify-center">
           <ActivityIndicator color={colors.blue[500]} />
         </View>
       </Shell>

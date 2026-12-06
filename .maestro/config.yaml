@@ -8,4 +8,5 @@ executionOrder:
     - lesson
     - quiz-failed
     - offline-lesson
+    - certificate
     - onboarding

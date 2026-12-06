@@ -1,0 +1,28 @@
+# Ferme la feuille de partage du système sans rien envoyer, une fois ouverte.
+# Laisse 10 s au PDF pour être généré avant que la feuille apparaisse.
+appId: academy.karatou.app
+---
+- extendedWaitUntil:
+    notVisible:
+      id: "certificate-uid"
+    timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Close|Fermer|Annuler|Cancel"
+          optional: true
+- runFlow:
+    # Sur Android, la feuille masque l'écran : retour seulement si elle est là.
+    when:
+      platform: Android
+      notVisible:
+        id: "certificate-uid"
+    commands:
+      - back
+- extendedWaitUntil:
+    visible:
+      id: "certificate-uid"
+    timeout: 10000
