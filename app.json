@@ -53,7 +53,22 @@
     "plugins": [
       "expo-router",
       "expo-localization",
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              "./node_modules/@expo-google-fonts/literata/600SemiBold/Literata_600SemiBold.ttf",
+              "./node_modules/@expo-google-fonts/literata/700Bold/Literata_700Bold.ttf",
+              "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
+              "./node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
+              "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+              "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf",
+              "./node_modules/@expo-google-fonts/dm-mono/400Regular/DMMono_400Regular.ttf"
+            ]
+          }
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -70,6 +85,15 @@
         "expo-notifications",
         {
           "color": "#0A1628"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
         }
       ]
     ],
