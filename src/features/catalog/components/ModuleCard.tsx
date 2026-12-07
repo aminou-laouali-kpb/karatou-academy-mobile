@@ -9,6 +9,7 @@ import { moduleGradient } from '@/theme/moduleGradients';
 import { moduleVideos } from '../filters';
 import { levelKey, moduleContentLanguage } from '../localize';
 import type { Module } from '../types';
+import { useMountTime, isNewModule } from '../whatsNew';
 
 /**
  * Carte module (E05) : dégradé + emoji, durée, nombre de leçons, niveau, progression.
@@ -19,17 +20,22 @@ export function ModuleCard({
   progress,
   onPress,
   videoLanguage,
+  now: nowProp,
 }: {
   module: Module;
   progress: number;
   onPress: () => void;
   /** Langue attendue pour les vidéos (filtre de la liste) ; par défaut celle de l'app. */
   videoLanguage?: Language;
+  /** Pour les tests : instant de référence du badge « Nouveau ». */
+  now?: number;
 }) {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const level = levelKey(module.level);
   const percent = Math.round(progress * 100);
+  const mounted = useMountTime();
+  const fresh = isNewModule(module, nowProp ?? mounted);
   const meta = [
     module.duration,
     t('catalog.lessons', { count: module.lessons.length }),
@@ -62,6 +68,7 @@ export function ModuleCard({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[
+        fresh ? t('catalog.new') : null,
         module.title,
         contentIn,
         videoNote,
@@ -90,10 +97,19 @@ export function ModuleCard({
               >
                 {module.emoji}
               </Text>
-              <View className="rounded-full bg-white/90 px-3 py-1">
-                <Text variant="meta" className="font-body-semibold text-blue-900">
-                  🎓 {t('catalog.certifying')}
-                </Text>
+              <View className="items-end gap-1">
+                {fresh ? (
+                  <View testID="module-new" className="rounded-full bg-gold-500 px-3 py-1">
+                    <Text variant="meta" className="font-body-semibold text-gray-900">
+                      ✨ {t('catalog.new')}
+                    </Text>
+                  </View>
+                ) : null}
+                <View className="rounded-full bg-white/90 px-3 py-1">
+                  <Text variant="meta" className="font-body-semibold text-blue-900">
+                    🎓 {t('catalog.certifying')}
+                  </Text>
+                </View>
               </View>
             </View>
           </LinearGradient>

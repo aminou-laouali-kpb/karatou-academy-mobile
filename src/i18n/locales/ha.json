@@ -344,12 +344,13 @@
       "notStarted": "Ba a fara ba",
       "inProgress": "Ana kan yi",
       "done": "An kammala"
-    }
+    },
+    "new": "Sabo"
   },
   "module": {
     "introVideo": "Bidiyon gabatarwa",
     "playVideo": "Kunna bidiyon gabatarwa",
-    "videoData": "Yana amfani da data. Yana kunnuwa ne kawai idan ka taɓa.",
+    "videoData": "Kusan MB {{low}} zuwa {{normal}} a kowane minti na bidiyo. Babu abin da ke lodawa sai ka taɓa.",
     "videoLang": "Bidiyo da {{language}}",
     "path": "Hanyar karatunka",
     "lessonNumber": "Darasi na {{number}}",
@@ -363,7 +364,8 @@
       "current": "ana yi",
       "available": "akwai",
       "locked": "a kulle"
-    }
+    },
+    "videoCost": "Wannan bidiyo minti {{minutes}} ne: kusan MB {{low}} zuwa {{normal}}. Don rage amfani, zaɓi ƙaramin inganci a ⚙ na mai kunnawa."
   },
   "lessonSheet": {
     "xp": "+{{count}} XP",
@@ -733,5 +735,18 @@
     "newCourses": "Sababbin darussa",
     "newCoursesHint": "Sanarwa idan sabon darasi ya fito, da kuma idan darasin da kake jira ya samu.",
     "coursesChannel": "Sababbin darussa"
+  },
+  "whatsNew": {
+    "title": "Me ya sabunta",
+    "count_one": "Sabon darasi {{count}} tun ziyararka ta ƙarshe.",
+    "count_other": "Sababbin darussa {{count}} tun ziyararka ta ƙarshe.",
+    "dismiss": "Ɓoye sabbin abubuwa",
+    "seeAll": "Duba duk darussa"
+  },
+  "share": {
+    "course": "Raba wannan darasi a WhatsApp",
+    "courseMessage": "Ina koyon \"{{title}}\" a Karatou Academy, kyauta ne kuma da gajerun bidiyo. Zo mu koya tare: {{url}}",
+    "invite": "Gayyaci aboki a WhatsApp",
+    "inviteMessage": "Ina koyo a Karatou Academy: gajerun darussa da Faransanci, Turanci da Hausa, tare da takardar shaida. Yi rajista a nan: {{url}}"
   }
 }

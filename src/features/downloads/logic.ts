@@ -50,4 +50,22 @@ export function videoAccess({
 }
 
 /** Langues téléchargées : les trois, pour changer de langue en mode avion. */
+/**
+ * Ordre de grandeur des données d'une vidéo YouTube sur téléphone, en Mo par minute :
+ * qualité basse (240p) et qualité normale (360p). Le lecteur intégré choisit seul sa
+ * qualité ; l'apprenant peut la baisser dans ⚙ du lecteur.
+ */
+export const VIDEO_MB_PER_MINUTE = { low: 2, normal: 5 } as const;
+
+/** Données d'une vidéo de `seconds` secondes (Mo, arrondis au-dessus) ; `null` si durée inconnue. */
+export function videoDataMb(seconds: number): { minutes: number; low: number; normal: number } | null {
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  const minutes = seconds / 60;
+  return {
+    minutes: Math.max(1, Math.round(minutes)),
+    low: Math.ceil(minutes * VIDEO_MB_PER_MINUTE.low),
+    normal: Math.ceil(minutes * VIDEO_MB_PER_MINUTE.normal),
+  };
+}
+
 export const DOWNLOAD_LANGS = ['fr', 'en', 'ha'] as const;

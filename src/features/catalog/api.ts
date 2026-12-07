@@ -47,7 +47,7 @@ export function useCatalog() {
         supabase
           .from('karatou_modules')
           .select(
-            'id, slug, rubrique_id, title, subtitle, description, emoji, color, duration, level, is_free, display_order, intro_video, translations, karatou_courses(id, title, description, duration, display_order, status, translations, body_fr:lesson_content->fr->>title, body_en:lesson_content->en->>title, body_ha:lesson_content->ha->>title, video_fr:lesson_content->fr->video, video_en:lesson_content->en->video, video_ha:lesson_content->ha->video)',
+            'id, slug, rubrique_id, title, subtitle, description, emoji, color, duration, level, is_free, display_order, published_at, intro_video, translations, karatou_courses(id, title, description, duration, display_order, status, translations, body_fr:lesson_content->fr->>title, body_en:lesson_content->en->>title, body_ha:lesson_content->ha->>title, video_fr:lesson_content->fr->video, video_en:lesson_content->en->video, video_ha:lesson_content->ha->video)',
           )
           .eq('status', 'published')
           .order('display_order'),

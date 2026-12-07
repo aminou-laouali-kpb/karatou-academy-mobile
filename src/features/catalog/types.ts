@@ -41,6 +41,8 @@ export type Module = {
   /** Niveau indépendant de la langue (pour filtrer) ; `null` si le libellé en base est inconnu. */
   levelKey: LevelKey | null;
   isFree: boolean;
+  /** Date de publication (ISO) ; `null` si inconnue. */
+  publishedAt: string | null;
   /** URL YouTube par langue ; souvent seulement `fr`. */
   introVideo: Partial<Record<Language, string>>;
   lessons: Lesson[];

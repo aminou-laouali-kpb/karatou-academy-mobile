@@ -45,6 +45,8 @@ export type ModuleRow = {
   display_order: number;
   intro_video: Json;
   translations: Json;
+  /** Absent d'un catalogue mis en cache avant S14. */
+  published_at?: string | null;
   karatou_courses: CourseRow[];
 };
 
@@ -189,6 +191,7 @@ export function toModule(row: ModuleRow, lang: Language): Module {
     // La colonne est en français (`Débutant`…) : clé stable, quelle que soit la langue affichée.
     levelKey: levelKey(row.level),
     isFree: row.is_free,
+    publishedAt: row.published_at ?? null,
     introVideo: videosOf(row.intro_video),
     // Seules les leçons publiées comptent (comme le certificat, après le correctif B3).
     lessons: [...row.karatou_courses]

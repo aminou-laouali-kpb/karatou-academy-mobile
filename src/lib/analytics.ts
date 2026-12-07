@@ -40,7 +40,9 @@ export type AnalyticsEvent =
   | 'track_opened'
   | 'track_followed'
   | 'track_unfollowed'
-  | 'track_notify_me';
+  | 'track_notify_me'
+  | 'course_shared'
+  | 'invite_shared';
 
 export function track(event: AnalyticsEvent, properties?: Record<string, string | number | boolean>) {
   posthog?.capture(event, properties);

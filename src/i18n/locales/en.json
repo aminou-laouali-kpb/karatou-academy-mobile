@@ -344,12 +344,13 @@
       "notStarted": "Not started",
       "inProgress": "In progress",
       "done": "Completed"
-    }
+    },
+    "new": "New"
   },
   "module": {
     "introVideo": "Intro video",
     "playVideo": "Play the intro video",
-    "videoData": "Uses mobile data. Plays only when you tap.",
+    "videoData": "About {{low}} to {{normal}} MB per minute of video. Nothing loads until you tap.",
     "videoLang": "Video in {{language}}",
     "path": "Your path",
     "lessonNumber": "Lesson {{number}}",
@@ -363,7 +364,8 @@
       "current": "in progress",
       "available": "available",
       "locked": "locked"
-    }
+    },
+    "videoCost": "This video is {{minutes}} min long: about {{low}} to {{normal}} MB. To use less, pick a lower quality in the player's ⚙."
   },
   "lessonSheet": {
     "xp": "+{{count}} XP",
@@ -733,5 +735,18 @@
     "newCourses": "New courses",
     "newCoursesHint": "A notification when a course comes out, and when a course you're waiting for is available.",
     "coursesChannel": "New courses"
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "count_one": "{{count}} new course since your last visit.",
+    "count_other": "{{count}} new courses since your last visit.",
+    "dismiss": "Hide what’s new",
+    "seeAll": "See all courses"
+  },
+  "share": {
+    "course": "Share this course on WhatsApp",
+    "courseMessage": "I'm learning \"{{title}}\" on Karatou Academy, free and in short videos. Join me: {{url}}",
+    "invite": "Invite a friend on WhatsApp",
+    "inviteMessage": "I'm learning on Karatou Academy: short courses in French, English and Hausa, with a certificate. Sign up here: {{url}}"
   }
 }

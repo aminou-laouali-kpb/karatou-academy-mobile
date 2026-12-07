@@ -11,6 +11,7 @@ import { SyncStatus } from '@/components/SyncStatus';
 import { DailyGoal, QuestList, StatPill, streakColor } from '@/components/gamification';
 import { Button, Card, ProgressBar, Text } from '@/components/ui';
 import { useCatalog, useProgress } from '@/features/catalog/api';
+import { WhatsNewCard } from '@/features/catalog/components/WhatsNewCard';
 import { languageFirst } from '@/features/catalog/filters';
 import { continueTarget, type ContinueTarget } from '@/features/catalog/path';
 import { useLearnerHome } from '@/features/gamification/api';
@@ -93,6 +94,8 @@ export default function HomeScreen() {
             <Text variant="body">{t('home.allDone')}</Text>
           </Card>
         )}
+
+        <WhatsNewCard />
 
         <HomeTrackCard />
 

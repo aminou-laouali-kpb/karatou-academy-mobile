@@ -344,12 +344,13 @@
       "notStarted": "À commencer",
       "inProgress": "En cours",
       "done": "Terminés"
-    }
+    },
+    "new": "Nouveau"
   },
   "module": {
     "introVideo": "Vidéo d'introduction",
     "playVideo": "Lire la vidéo d'introduction",
-    "videoData": "Utilise des données mobiles. Lecture seulement si tu appuies.",
+    "videoData": "Environ {{low}} à {{normal}} Mo par minute de vidéo. Rien n'est chargé avant que tu appuies.",
     "videoLang": "Vidéo en {{language}}",
     "path": "Ton parcours",
     "lessonNumber": "Leçon {{number}}",
@@ -363,7 +364,8 @@
       "current": "en cours",
       "available": "disponible",
       "locked": "verrouillée"
-    }
+    },
+    "videoCost": "Cette vidéo dure {{minutes}} min : environ {{low}} à {{normal}} Mo. Pour en dépenser moins, choisis une qualité basse dans ⚙ du lecteur."
   },
   "lessonSheet": {
     "xp": "+{{count}} XP",
@@ -733,5 +735,18 @@
     "newCourses": "Nouveaux cours",
     "newCoursesHint": "Une notification quand un cours sort, et quand un cours que tu attends est disponible.",
     "coursesChannel": "Nouveaux cours"
+  },
+  "whatsNew": {
+    "title": "Quoi de neuf",
+    "count_one": "{{count}} nouveau cours depuis ta dernière visite.",
+    "count_other": "{{count}} nouveaux cours depuis ta dernière visite.",
+    "dismiss": "Masquer les nouveautés",
+    "seeAll": "Voir tous les cours"
+  },
+  "share": {
+    "course": "Partager ce cours sur WhatsApp",
+    "courseMessage": "J'apprends « {{title}} » sur Karatou Academy, c'est gratuit et en vidéos courtes. Viens avec moi : {{url}}",
+    "invite": "Inviter un proche sur WhatsApp",
+    "inviteMessage": "J'apprends sur Karatou Academy : des cours courts en français, anglais et haoussa, avec certificat. Inscris-toi ici : {{url}}"
   }
 }
