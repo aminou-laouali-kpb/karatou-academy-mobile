@@ -438,7 +438,14 @@
     "definitionLinked": "{{definition}}, associée à {{term}}",
     "correctAnswer": "La bonne réponse",
     "revealedShownTitle": "Voici la bonne réponse",
-    "definitionsFor": "Définitions · pour « {{term}} »"
+    "definitionsFor": "Définitions · pour « {{term}} »",
+    "listen": {
+      "start": "Écouter",
+      "on": "Écoute en cours",
+      "stop": "Arrêter l'écoute",
+      "hint": "Lit l'étape à voix haute, puis les suivantes, avec la voix du téléphone. Aucune donnée utilisée.",
+      "noVoice": "Ton téléphone n'a pas de voix en {{language}}. Tu peux en ajouter une dans les réglages « Synthèse vocale » du téléphone."
+    }
   },
   "lessonComplete": {
     "title": "Leçon terminée !",

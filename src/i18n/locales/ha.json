@@ -438,7 +438,14 @@
     "definitionLinked": "{{definition}}, an haɗa da {{term}}",
     "correctAnswer": "Amsar da ta dace",
     "revealedShownTitle": "Ga amsar da ta dace",
-    "definitionsFor": "Ma'anoni · don « {{term}} »"
+    "definitionsFor": "Ma'anoni · don « {{term}} »",
+    "listen": {
+      "start": "Saurara",
+      "on": "Ana sauraro",
+      "stop": "Daina sauraro",
+      "hint": "Yana karanta wannan mataki da ƙarfi, sannan na gaba, da muryar wayarka. Ba ya amfani da data.",
+      "noVoice": "Wayarka ba ta da murya a {{language}}. Za ka iya ƙara ɗaya a saitunan karatun murya na wayarka."
+    }
   },
   "lessonComplete": {
     "title": "An kammala darasin!",

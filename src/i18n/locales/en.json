@@ -438,7 +438,14 @@
     "definitionLinked": "{{definition}}, matched with {{term}}",
     "correctAnswer": "The right answer",
     "revealedShownTitle": "Here is the right answer",
-    "definitionsFor": "Definitions · for “{{term}}”"
+    "definitionsFor": "Definitions · for “{{term}}”",
+    "listen": {
+      "start": "Listen",
+      "on": "Listening",
+      "stop": "Stop listening",
+      "hint": "Reads this step aloud, then the next ones, with your phone's voice. Uses no data.",
+      "noVoice": "Your phone has no {{language}} voice. You can add one in your phone's text-to-speech settings."
+    }
   },
   "lessonComplete": {
     "title": "Lesson complete!",

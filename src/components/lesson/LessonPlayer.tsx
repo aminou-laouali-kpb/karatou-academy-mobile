@@ -48,6 +48,7 @@ import { useIsOffline } from '@/lib/network';
 import { colors } from '@/theme/tokens';
 
 import { FeedbackPanel } from './FeedbackPanel';
+import { ListenButton } from './ListenButton';
 import { RENDERABLE, StepRenderer } from './StepRenderer';
 
 /** Nombre d'étapes au-delà duquel la barre segmentée devient continue. */
@@ -195,6 +196,7 @@ export function Player({
         key={`${session.index}-${step.id}`}
         session={session}
         lang={lang}
+        speechLang={bodyLang}
         notice={
           step.type === 'intro' && bodyLang !== lang
             ? t('lesson.bodyLangNotice', {
@@ -219,6 +221,7 @@ export function Player({
 export function StepView({
   session,
   lang,
+  speechLang,
   notice,
   lessonNumber,
   reflectionKey,
@@ -228,6 +231,8 @@ export function StepView({
 }: {
   session: Session;
   lang: Language;
+  /** Langue du contenu, pour « Écouter » ; sans elle, pas de bouton (révision). */
+  speechLang?: Language;
   notice?: string;
   lessonNumber?: number;
   reflectionKey: string;
@@ -315,6 +320,7 @@ export function StepView({
   return (
     <>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="flex-grow gap-4 px-5 pb-8">
+        {speechLang ? <ListenButton step={step} phase={phase} draft={draft} lang={speechLang} /> : null}
         {notice ? (
           <View className="mt-4 rounded-md bg-gray-100 px-3 py-2">
             <Text variant="meta">{notice}</Text>
