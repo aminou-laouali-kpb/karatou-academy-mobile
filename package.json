@@ -18,6 +18,7 @@
     "expo": "~58.0.26",
     "expo-apple-authentication": "~58.0.3",
     "expo-application": "~58.1.2",
+    "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.8",
     "expo-dev-client": "~58.0.21",
@@ -74,6 +75,7 @@
     "jest-expo": "~58.0.15",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -83,7 +85,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "format": "prettier --write .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts/lesson-audio",
     "test": "jest",
     "db:types": "supabase gen types typescript --project-id ${SUPABASE_PROJECT_REF:-pqcovsnomouclkdjhjig} --schema public > src/lib/database.types.ts",
     "e2e": "maestro test .maestro/"

@@ -1,3 +1,4 @@
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useRef } from 'react';
 import { create } from 'zustand';
@@ -39,27 +40,81 @@ export function hasVoiceFor(voices: { language: string }[], lang: Language): boo
   return voices.some((v) => v.language.toLowerCase().replace('_', '-').split('-')[0] === lang);
 }
 
+/** Joue les enregistrements l'un après l'autre ; `stop()` coupe et libère le lecteur. */
+function playClips(urls: string[], onEnd: () => void) {
+  let current: AudioPlayer | null = null;
+  let stopped = false;
+  const release = () => {
+    current?.remove();
+    current = null;
+  };
+  const playAt = (i: number) => {
+    if (stopped) return;
+    release();
+    if (i >= urls.length) return onEnd();
+    const player = createAudioPlayer({ uri: urls[i] });
+    current = player;
+    player.addListener('playbackStatusUpdate', (status) => {
+      if (status.didJustFinish) playAt(i + 1);
+    });
+    player.play();
+  };
+  void setAudioModeAsync({ playsInSilentMode: true }).finally(() => playAt(0));
+  return () => {
+    stopped = true;
+    release();
+  };
+}
+
 /**
- * Lecture à voix haute du texte de l'étape. Arrête tout au démontage (étape suivante,
- * fermeture du lecteur). Avec le mode écoute allumé, lit dès que le texte change.
+ * Lecture à voix haute de l'étape : les enregistrements s'il y en a (`urls`), sinon la
+ * voix du téléphone (`text`). `waiting` : la liste des enregistrements arrive encore.
+ * Arrête tout au démontage (étape suivante, fermeture du lecteur). Avec le mode écoute
+ * allumé, lit dès que le contenu change (retour après réponse, solution révélée).
  */
-export function useListen(text: string | null, lang: Language) {
+export function useListen({
+  text,
+  urls,
+  waiting = false,
+  lang,
+}: {
+  text: string | null;
+  urls: string[] | null;
+  waiting?: boolean;
+  lang: Language;
+}) {
   const on = useListenStore((s) => s.on);
   const setOn = useListenStore((s) => s.setOn);
   const status = useListenStore((s) => s.status);
   const setStatus = useListenStore((s) => s.setStatus);
   const run = useRef(0);
+  const stopClips = useRef<(() => void) | null>(null);
+
+  const silence = useCallback(() => {
+    run.current += 1;
+    stopClips.current?.();
+    stopClips.current = null;
+    void Speech.stop();
+  }, []);
 
   const stop = useCallback(() => {
-    run.current += 1;
-    void Speech.stop();
+    silence();
     setStatus('idle');
-  }, [setStatus]);
+  }, [silence, setStatus]);
 
   const speak = useCallback(
-    async (value: string) => {
-      const id = ++run.current;
-      await Speech.stop();
+    async (value: string | null, clips: string[] | null) => {
+      silence();
+      const id = run.current;
+      const idle = () => {
+        if (id === run.current) setStatus('idle');
+      };
+      if (clips) {
+        setStatus('speaking');
+        stopClips.current = playClips(clips, idle);
+        return;
+      }
+      if (!value) return;
       const voices = await Speech.getAvailableVoicesAsync().catch(() => []);
       if (id !== run.current) return;
       if (hasVoiceFor(voices, lang) === false) {
@@ -68,9 +123,6 @@ export function useListen(text: string | null, lang: Language) {
         return;
       }
       setStatus('speaking');
-      const idle = () => {
-        if (id === run.current) setStatus('idle');
-      };
       const chunks = speechChunks(value);
       chunks.forEach((chunk, i) => {
         const last = i === chunks.length - 1;
@@ -83,22 +135,22 @@ export function useListen(text: string | null, lang: Language) {
         });
       });
     },
-    [lang, setOn, setStatus],
+    [lang, setOn, setStatus, silence],
   );
 
-  // Mode écoute : lit le texte de l'étape dès qu'il est prêt ou qu'il change (retour, solution).
+  // Mode écoute : lit l'étape dès qu'elle est prête ou que son contenu change.
+  const clipsKey = urls?.join('|') ?? '';
   useEffect(() => {
-    if (on && text) void speak(text);
-  }, [on, text, speak]);
+    if (on && !waiting && (text || clipsKey)) void speak(text, clipsKey ? clipsKey.split('|') : null);
+  }, [on, waiting, text, clipsKey, speak]);
 
   // Étape quittée : on se tait.
   useEffect(
     () => () => {
-      run.current += 1;
-      void Speech.stop();
+      silence();
       useListenStore.getState().setStatus('idle');
     },
-    [],
+    [silence],
   );
 
   const toggle = useCallback(() => {

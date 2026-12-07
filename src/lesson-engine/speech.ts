@@ -2,7 +2,7 @@
  * « Écouter la leçon » : le texte lu à voix haute pour chaque étape (voix du téléphone,
  * aucune donnée). TypeScript pur, sans React : l'écran se charge de la lecture.
  */
-import type { Draft } from './draft';
+import { bankOrder, initialDraft } from './draft';
 import type { Phase } from './session';
 import type { Step } from './types';
 
@@ -18,6 +18,28 @@ export type SpeechLabels = {
   /** Titre du retour, selon la réponse (« Bien joué ! », « Pas tout à fait »…). */
   feedback: (phase: Exclude<Phase, 'answering'>) => string;
 };
+
+/** Textes de la section `lesson` d'un fichier de langue (`src/i18n/locales/*.json`). */
+type LessonDictionary = Record<string, unknown>;
+
+/**
+ * Les mots lus autour du contenu, pris dans le fichier de langue de la leçon. Partagé
+ * par l'app et le script d'enregistrement : les deux lisent exactement le même texte.
+ */
+export function speechLabelsFrom(lesson: LessonDictionary): SpeechLabels {
+  const t = (key: string) => (typeof lesson[key] === 'string' ? (lesson[key] as string) : '');
+  return {
+    objective: t('objective'),
+    challenge: t('challenge'),
+    solution: t('solution'),
+    impact: t('impact'),
+    recap: t('recap'),
+    true: t('true'),
+    false: t('false'),
+    feedback: (phase) =>
+      phase === 'correct' ? t('correctTitle') : phase === 'incorrect' ? t('incorrectTitle') : t('revealedShownTitle'),
+  };
+}
 
 /** Limite de texte par lecture (Android refuse au-delà de 4 000 caractères). */
 export const SPEECH_CHUNK = 3000;
@@ -51,55 +73,101 @@ function join(parts: (string | null | undefined)[]): string | null {
 const options = (list: { key: string; text: string }[]) =>
   list.map((o) => sentence(`${o.key.toUpperCase()}, ${o.text}`));
 
+/** Morceaux lus l'un après l'autre (un enregistrement chacun, réutilisable). */
+export type SpeechBlocks = string[];
+
+const blocks = (...parts: (string | null)[]): SpeechBlocks => parts.filter((p): p is string => !!p);
+
 /**
- * Texte à lire pour l'étape. Avant la réponse : la question et les choix, jamais la
- * solution. Après : le retour et l'explication. `null` quand il n'y a rien à lire (vidéo).
+ * Ce qu'on lit pour l'étape, en blocs. Avant la réponse : la question et les choix,
+ * dans l'ordre affiché, jamais la solution. Après : le retour, puis l'explication.
+ * Défi révélé : seulement la solution (le défi vient d'être lu). Vide : rien à lire.
+ *
+ * Ne dépend pas de ce que l'apprenant manipule (ordre, mots placés) : le texte d'une
+ * étape est fixe, ce qui permet de l'enregistrer d'avance.
  */
 export function stepSpeech(
   step: Step,
   labels: SpeechLabels,
-  state: { phase: Phase; draft?: Draft } = { phase: 'answering' },
-): string | null {
+  state: { phase: Phase; revealed?: boolean } = { phase: 'answering' },
+): SpeechBlocks {
   if (state.phase !== 'answering' && 'explanation' in step) {
-    return join([sentence(labels.feedback(state.phase)), sentence(step.explanation)]);
+    return blocks(sentence(labels.feedback(state.phase)), sentence(step.explanation));
   }
   switch (step.type) {
     case 'intro':
-      return join([
-        sentence(step.title),
-        step.objective ? sentence(`${labels.objective} : ${step.objective}`) : null,
-      ]);
+      return blocks(
+        join([sentence(step.title), step.objective ? sentence(`${labels.objective} : ${step.objective}`) : null]),
+      );
     case 'video':
-      return null;
+      return [];
     case 'explain':
-      return join([sentence(step.title), sentence(step.body)]);
+      return blocks(join([sentence(step.title), sentence(step.body)]));
     case 'predict_reveal':
-      return join([
-        sentence(step.title),
-        sentence(`${labels.challenge} : ${step.challenge}`),
-        state.draft?.revealed ? sentence(`${labels.solution} : ${step.solution}`) : null,
-        state.draft?.revealed ? sentence(`${labels.impact} : ${step.impact}`) : null,
-      ]);
+      return state.revealed
+        ? blocks(
+            join([sentence(`${labels.solution} : ${step.solution}`), sentence(`${labels.impact} : ${step.impact}`)]),
+          )
+        : blocks(join([sentence(step.title), sentence(`${labels.challenge} : ${step.challenge}`)]));
     case 'checklist':
-      return join([sentence(step.title), ...step.items.map(sentence), sentence(step.observation)]);
+      return blocks(join([sentence(step.title), ...step.items.map(sentence), sentence(step.observation)]));
     case 'mcq':
     case 'multi':
-      return join([sentence(step.prompt), ...options(step.options)]);
+      return blocks(join([sentence(step.prompt), ...options(step.options)]));
     case 'true_false':
-      return join([sentence(step.statement), sentence(`${labels.true} ? ${labels.false} ?`)]);
+      return blocks(join([sentence(step.statement), sentence(`${labels.true} ? ${labels.false} ?`)]));
     case 'fill_blank':
-      return join([sentence(step.template), sentence(step.bank.join(', '))]);
+      // La banque dans l'ordre affiché (mélangé) : l'ordre d'origine donnerait la réponse.
+      return blocks(
+        join([sentence(step.template), sentence(bankOrder(step).map((i) => step.bank[i]).join(', '))]),
+      );
     case 'order':
-      // Dans l'ordre affiché (mélangé), jamais dans le bon ordre.
-      return join([sentence(step.prompt), ...(state.draft?.order ?? []).map(sentence)]);
+      // Dans l'ordre mélangé du départ, jamais dans le bon ordre.
+      return blocks(join([sentence(step.prompt), ...(initialDraft(step).order ?? []).map(sentence)]));
     case 'match':
       // Les termes seuls : leurs définitions sont mélangées à l'écran.
-      return join([sentence(step.prompt), ...step.pairs.map((p) => sentence(p.left))]);
+      return blocks(join([sentence(step.prompt), ...step.pairs.map((p) => sentence(p.left))]));
     case 'reflection':
-      return sentence(step.prompt);
+      return blocks(sentence(step.prompt));
     case 'recap':
-      return join([sentence(labels.recap), ...step.points.map(sentence)]);
+      return blocks(join([sentence(labels.recap), ...step.points.map(sentence)]));
   }
+}
+
+/**
+ * Tous les blocs qu'une leçon peut faire entendre (avant et après chaque réponse) :
+ * la liste à enregistrer d'avance. Sans doublon, dans l'ordre de la leçon.
+ */
+export function lessonSpeechBlocks(steps: Step[], labels: SpeechLabels): SpeechBlocks {
+  const all = new Set<string>();
+  for (const step of steps) {
+    stepSpeech(step, labels).forEach((b) => all.add(b));
+    if (step.type === 'predict_reveal') {
+      stepSpeech(step, labels, { phase: 'answering', revealed: true }).forEach((b) => all.add(b));
+    }
+    if ('explanation' in step) {
+      for (const phase of ['correct', 'incorrect', 'revealed'] as const) {
+        stepSpeech(step, labels, { phase }).forEach((b) => all.add(b));
+      }
+    }
+  }
+  return [...all];
+}
+
+/**
+ * Nom stable d'un bloc enregistré : deux empreintes FNV-1a 32 bits (graines
+ * différentes) et la longueur. Un texte modifié change de nom, donc d'enregistrement.
+ */
+export function audioKey(text: string): string {
+  let a = 0x811c9dc5;
+  let b = 0x01000193;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193);
+    b = Math.imul(b ^ c, 0x5bd1e995);
+  }
+  const hex = (n: number) => (n >>> 0).toString(16).padStart(8, '0');
+  return `${hex(a)}${hex(b)}-${text.length.toString(16)}`;
 }
 
 /**

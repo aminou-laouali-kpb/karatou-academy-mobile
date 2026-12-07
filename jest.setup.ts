@@ -66,3 +66,9 @@ jest.mock('expo-speech', () => ({
   stop: jest.fn(() => Promise.resolve()),
   getAvailableVoicesAsync: jest.fn(() => Promise.resolve([])),
 }));
+
+// Lecture des leçons enregistrées : pas de module natif sous Jest.
+jest.mock('expo-audio', () => ({
+  createAudioPlayer: jest.fn(() => ({ addListener: jest.fn(), play: jest.fn(), remove: jest.fn() })),
+  setAudioModeAsync: jest.fn(() => Promise.resolve()),
+}));

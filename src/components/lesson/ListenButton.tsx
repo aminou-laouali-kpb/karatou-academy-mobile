@@ -5,51 +5,53 @@ import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { cn } from '@/components/ui/cn';
-import { useListen } from '@/features/lesson/listen';
-import i18n, { type Language } from '@/i18n';
-import { stepSpeech, type Draft, type Phase, type SpeechLabels, type Step } from '@/lesson-engine';
+import { useListen, useListenStore } from '@/features/lesson/listen';
+import { useAudioManifest, recordedUrls, RECORDED_LANGUAGES } from '@/features/lesson/recorded';
+import type { Language } from '@/i18n';
+import en from '@/i18n/locales/en.json';
+import fr from '@/i18n/locales/fr.json';
+import ha from '@/i18n/locales/ha.json';
+import { speechLabelsFrom, stepSpeech, type Phase, type SpeechLabels, type Step } from '@/lesson-engine';
 import { colors } from '@/theme/tokens';
 
+const LOCALES = { fr, en, ha } as const;
+
 /** Mots lus autour du contenu, dans la langue de la leçon (pas celle de l'interface). */
-export function speechLabels(lang: Language): SpeechLabels {
-  const t = i18n.getFixedT(lang);
-  return {
-    objective: t('lesson.objective'),
-    challenge: t('lesson.challenge'),
-    solution: t('lesson.solution'),
-    impact: t('lesson.impact'),
-    recap: t('lesson.recap'),
-    true: t('lesson.true'),
-    false: t('lesson.false'),
-    feedback: (phase) =>
-      phase === 'correct'
-        ? t('lesson.correctTitle')
-        : phase === 'incorrect'
-          ? t('lesson.incorrectTitle')
-          : t('lesson.revealedShownTitle'),
-  };
-}
+export const speechLabels = (lang: Language): SpeechLabels => speechLabelsFrom(LOCALES[lang].lesson);
 
 /**
- * « Écouter » : lit l'étape avec la voix du téléphone (aucune donnée, marche hors ligne).
- * Allumé, il lit aussi les étapes suivantes jusqu'à ce qu'on l'éteigne.
+ * « Écouter » : lit l'étape avec la voix du téléphone (aucune donnée, hors ligne), ou
+ * avec l'enregistrement de la leçon quand il existe (haoussa, quelques centaines de Ko
+ * par étape). Allumé, il lit aussi les étapes suivantes jusqu'à ce qu'on l'éteigne.
  */
 export function ListenButton({
   step,
   phase,
-  draft,
+  revealed,
   lang,
+  courseId,
 }: {
   step: Step;
   phase: Phase;
-  draft: Draft;
+  revealed?: boolean;
   /** Langue du contenu de la leçon. */
   lang: Language;
+  /** Pour trouver les enregistrements de la leçon (haoussa). */
+  courseId?: string;
 }) {
   const { t } = useTranslation();
   const labels = useMemo(() => speechLabels(lang), [lang]);
-  const text = stepSpeech(step, labels, { phase, draft });
-  const { on, status, toggle } = useListen(text, lang);
+  const blocks = stepSpeech(step, labels, { phase, revealed });
+  const text = blocks.length > 0 ? blocks.join(' ') : null;
+  const listening = useListenStore((s) => s.on);
+  const manifest = useAudioManifest(courseId, lang, listening);
+  const urls = recordedUrls(blocks, lang, manifest.data ?? null);
+  const { on, status, toggle } = useListen({
+    text,
+    urls,
+    waiting: RECORDED_LANGUAGES.includes(lang) && manifest.isLoading,
+    lang,
+  });
 
   if (!text && !on) return null;
   return (
