@@ -678,7 +678,8 @@
     },
     "daily": {
       "title": "Lokacin koyo ya yi",
-      "body": "Mintuna kaɗan sun isa don ci gaba yau."
+      "body": "Mintuna kaɗan sun isa don ci gaba yau.",
+      "next": "Darasi na gaba: {{title}}. Mintuna kaɗan sun isa."
     },
     "streak": {
       "title": "Jerinka yana cikin haɗari",
@@ -688,7 +689,13 @@
     "comeback": {
       "title": "Hanyar karatunka tana jiranka",
       "body": "Ci gaba daga inda ka tsaya: mintuna kaɗan sun isa."
-    }
+    },
+    "custom": "Wani lokaci",
+    "customAt": "Da ƙarfe {{time}}",
+    "hourLater": "Awa ɗaya daga baya",
+    "hourEarlier": "Awa ɗaya kafin",
+    "minutesLater": "Minti 5 daga baya",
+    "minutesEarlier": "Minti 5 kafin"
   },
   "tracks": {
     "tabCourses": "Darussa",
@@ -721,5 +728,10 @@
     "allDone": "An kammala duk darussan da ke a shirye. Madalla!",
     "notFound": "Ba a sami wannan hanya ba.",
     "empty": "Babu hanya tukuna."
+  },
+  "notifications": {
+    "newCourses": "Sababbin darussa",
+    "newCoursesHint": "Sanarwa idan sabon darasi ya fito, da kuma idan darasin da kake jira ya samu.",
+    "coursesChannel": "Sababbin darussa"
   }
 }

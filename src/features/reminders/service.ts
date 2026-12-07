@@ -8,7 +8,7 @@ import type { PlannedReminder } from './plan';
 import { reminderRoute, type ReminderRoute } from './routing';
 import type { ReminderPermission } from './store';
 
-/** Notifications locales uniquement (pas de serveur push en v1, fiche §2). */
+/** Rappels locaux ; les push « nouveau cours » sont dans `features/notifications`. */
 const CHANNEL_ID = 'reminders';
 const supported = Platform.OS === 'ios' || Platform.OS === 'android';
 
@@ -41,7 +41,10 @@ async function ensureChannel() {
   });
 }
 
-function content(reminder: PlannedReminder): Notifications.NotificationContentInput {
+/** Prochaine leçon à nommer dans le rappel quotidien (carte « Continuer » de l'accueil). */
+export type NextLesson = { title: string; moduleSlug: string };
+
+function content(reminder: PlannedReminder, next: NextLesson | null): Notifications.NotificationContentInput {
   if (reminder.kind === 'streak') {
     return {
       title: i18n.t('reminders.streak.title'),
@@ -54,6 +57,13 @@ function content(reminder: PlannedReminder): Notifications.NotificationContentIn
       title: i18n.t('reminders.comeback.title'),
       body: i18n.t('reminders.comeback.body'),
       data: { url: '/home' satisfies ReminderRoute },
+    };
+  }
+  if (next) {
+    return {
+      title: i18n.t('reminders.daily.title'),
+      body: i18n.t('reminders.daily.next', { title: next.title }),
+      data: { url: `/module/${next.moduleSlug}` satisfies ReminderRoute },
     };
   }
   return {
@@ -82,7 +92,10 @@ export function onReminderTap(open: (route: ReminderRoute) => void): () => void 
 }
 
 /** Remplace tous les rappels programmés par ceux du plan (dans la langue de l'interface). */
-export async function applyReminderPlan(plan: PlannedReminder[]): Promise<void> {
+export async function applyReminderPlan(
+  plan: PlannedReminder[],
+  next: NextLesson | null = null,
+): Promise<void> {
   if (!supported) return;
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (plan.length === 0) return;
@@ -90,7 +103,7 @@ export async function applyReminderPlan(plan: PlannedReminder[]): Promise<void> 
   for (const reminder of plan) {
     await Notifications.scheduleNotificationAsync({
       identifier: reminder.id,
-      content: content(reminder),
+      content: content(reminder, next),
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: reminder.date,

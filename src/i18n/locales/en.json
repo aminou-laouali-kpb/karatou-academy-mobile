@@ -678,7 +678,8 @@
     },
     "daily": {
       "title": "Time to learn",
-      "body": "A few minutes are enough to move forward today."
+      "body": "A few minutes are enough to move forward today.",
+      "next": "Next lesson: {{title}}. A few minutes is enough."
     },
     "streak": {
       "title": "Your streak is at risk",
@@ -688,7 +689,13 @@
     "comeback": {
       "title": "Your learning path is waiting",
       "body": "Pick up where you left off: a few minutes is enough."
-    }
+    },
+    "custom": "Another time",
+    "customAt": "At {{time}}",
+    "hourLater": "One hour later",
+    "hourEarlier": "One hour earlier",
+    "minutesLater": "5 minutes later",
+    "minutesEarlier": "5 minutes earlier"
   },
   "tracks": {
     "tabCourses": "Courses",
@@ -721,5 +728,10 @@
     "allDone": "All available courses are completed. Well done!",
     "notFound": "This track can't be found.",
     "empty": "No tracks yet."
+  },
+  "notifications": {
+    "newCourses": "New courses",
+    "newCoursesHint": "A notification when a course comes out, and when a course you're waiting for is available.",
+    "coursesChannel": "New courses"
   }
 }

@@ -1,19 +1,30 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
 import { Button, Card, OptionCard, Screen, Text } from '@/components/ui';
 import { SettingSwitch } from '@/components/SettingSwitch';
 import { REMINDER_TIMES } from '@/features/onboarding/options';
 import { askReminderPermission, useReminderPrefs } from '@/features/reminders/hooks';
+import { parseTime } from '@/features/reminders/plan';
 import { useReminderSettings } from '@/features/reminders/store';
+import { colors } from '@/theme/tokens';
 
-/** E15 Rappels : rappel quotidien (on/off, heure) ; « série en danger » à 20 h. Notifications locales. */
+/**
+ * E15 Rappels : rappel quotidien (on/off, heure proposée ou libre) ; « série en danger »
+ * à 20 h ; notification push à chaque nouveau cours.
+ */
 export default function NotificationsScreen() {
   const { t } = useTranslation();
   const { enabled, time } = useReminderPrefs();
   const permission = useReminderSettings((s) => s.permission);
   const setEnabled = useReminderSettings((s) => s.setEnabled);
   const setTime = useReminderSettings((s) => s.setTime);
+  const newCourses = useReminderSettings((s) => s.newCourses);
+  const setNewCourses = useReminderSettings((s) => s.setNewCourses);
+  const preset = (REMINDER_TIMES as readonly string[]).includes(time);
+  const [custom, setCustom] = useState(!preset);
 
   const toggle = (value: boolean) => {
     setEnabled(value);
@@ -69,12 +80,76 @@ export default function NotificationsScreen() {
               key={value}
               testID={`reminder-${value}`}
               label={t('onboarding.reminder.at', { time: value })}
-              selected={time === value}
-              onPress={() => setTime(value)}
+              selected={!custom && time === value}
+              onPress={() => {
+                setCustom(false);
+                setTime(value);
+              }}
             />
           ))}
+          <OptionCard
+            testID="reminder-custom"
+            label={custom ? t('reminders.customAt', { time }) : t('reminders.custom')}
+            selected={custom}
+            onPress={() => setCustom(true)}
+          />
+          {custom ? <TimeStepper value={time} onChange={setTime} /> : null}
         </View>
       ) : null}
+
+      <SettingSwitch
+        testID="notify-new-courses"
+        label={t('notifications.newCourses')}
+        hint={t('notifications.newCoursesHint')}
+        value={newCourses}
+        onValueChange={(value) => {
+          setNewCourses(value);
+          if (value && permission !== 'granted') void askReminderPermission();
+        }}
+      />
     </Screen>
+  );
+}
+
+/** Heure libre : heures ± 1, minutes ± 5 (pas de sélecteur natif à installer). */
+function TimeStepper({ value, onChange }: { value: string; onChange: (time: string) => void }) {
+  const { t } = useTranslation();
+  const minutes = parseTime(value) ?? 19 * 60;
+  const shift = (delta: number) => {
+    const next = (((minutes + delta) % 1440) + 1440) % 1440;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    onChange(`${pad(Math.floor(next / 60))}:${pad(next % 60)}`);
+  };
+  const step = (label: string, icon: 'remove' | 'add', delta: number, testID: string) => (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => shift(delta)}
+      className="h-12 w-12 items-center justify-center rounded-full border border-gray-200 bg-white"
+    >
+      <Ionicons name={icon} size={22} color={colors.gray[700]} />
+    </Pressable>
+  );
+  const hh = value.slice(0, 2);
+  const mm = value.slice(3, 5);
+  return (
+    <Card className="flex-row items-center justify-center gap-4" testID="reminder-stepper">
+      <View className="items-center gap-2">
+        {step(t('reminders.hourLater'), 'add', 60, 'reminder-hour-up')}
+        {step(t('reminders.hourEarlier'), 'remove', -60, 'reminder-hour-down')}
+      </View>
+      <Text
+        variant="h1"
+        accessibilityLiveRegion="polite"
+        accessibilityLabel={t('reminders.customAt', { time: value })}
+      >
+        {hh}:{mm}
+      </Text>
+      <View className="items-center gap-2">
+        {step(t('reminders.minutesLater'), 'add', 5, 'reminder-min-up')}
+        {step(t('reminders.minutesEarlier'), 'remove', -5, 'reminder-min-down')}
+      </View>
+    </Card>
   );
 }

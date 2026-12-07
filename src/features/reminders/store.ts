@@ -4,6 +4,8 @@ import { persist } from 'zustand/middleware';
 import { REMINDER_TIMES, type ReminderTime } from '@/features/onboarding/options';
 import { mmkvJSONStorage } from '@/lib/persistStorage';
 
+import { parseTime } from './plan';
+
 export type ReminderPermission = 'granted' | 'denied' | 'undetermined';
 
 /**
@@ -12,13 +14,17 @@ export type ReminderPermission = 'granted' | 'denied' | 'undetermined';
  */
 type RemindersState = {
   enabled?: boolean;
-  time?: ReminderTime;
+  /** Heure locale `HH:MM` : une heure proposée ou une heure libre. */
+  time?: string;
+  /** Notification push à chaque nouveau cours publié (vrai par défaut). */
+  newCourses: boolean;
   /** Vrai une fois la permission système demandée (on ne la redemande pas d'office). */
   permissionAsked: boolean;
   /** Dernier état connu de la permission système (relu à chaque retour dans l'app). */
   permission?: ReminderPermission;
   setEnabled: (enabled: boolean) => void;
-  setTime: (time: ReminderTime) => void;
+  setTime: (time: string) => void;
+  setNewCourses: (newCourses: boolean) => void;
   setPermission: (permission: ReminderPermission, asked?: boolean) => void;
 };
 
@@ -26,8 +32,12 @@ export const useReminderSettings = create<RemindersState>()(
   persist(
     (set) => ({
       permissionAsked: false,
+      newCourses: true,
       setEnabled: (enabled) => set({ enabled }),
-      setTime: (time) => set({ time, enabled: true }),
+      setTime: (time) => {
+        if (parseTime(time) !== null) set({ time, enabled: true });
+      },
+      setNewCourses: (newCourses) => set({ newCourses }),
       setPermission: (permission, asked) =>
         set((s) => ({ permission, permissionAsked: s.permissionAsked || Boolean(asked) })),
     }),
@@ -45,10 +55,11 @@ const isReminderTime = (value: unknown): value is ReminderTime =>
  * l'onboarding (`null` = « pas de rappel »), sinon rappels actifs à 19 h.
  */
 export function resolveReminderPrefs(
-  settings: { enabled?: boolean; time?: ReminderTime },
+  settings: { enabled?: boolean; time?: string },
   onboardingTime: ReminderTime | null | undefined,
-): { enabled: boolean; time: ReminderTime } {
-  const time = settings.time ?? (isReminderTime(onboardingTime) ? onboardingTime : DEFAULT_REMINDER_TIME);
+): { enabled: boolean; time: string } {
+  const chosen = settings.time && parseTime(settings.time) !== null ? settings.time : undefined;
+  const time = chosen ?? (isReminderTime(onboardingTime) ? onboardingTime : DEFAULT_REMINDER_TIME);
   const enabled = settings.enabled ?? onboardingTime !== null;
   return { enabled, time };
 }

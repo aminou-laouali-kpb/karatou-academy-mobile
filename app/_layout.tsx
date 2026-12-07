@@ -16,6 +16,7 @@ import { startAuthListener, useAuth } from '@/features/auth/store';
 import { useSyncLearningPrefs } from '@/features/gamification/api';
 import { startOfflineQueue } from '@/features/lesson/queue';
 import { useSyncPreferredLanguage } from '@/features/profile/api';
+import { usePushRegistration } from '@/features/notifications/hooks';
 import { useReminders, useReminderTaps } from '@/features/reminders/hooks';
 import { posthog } from '@/lib/analytics';
 import '@/lib/network';
@@ -49,6 +50,7 @@ function RootStack() {
   useSyncLearningPrefs();
   useReminders();
   useReminderTaps();
+  usePushRegistration();
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!signedIn}>

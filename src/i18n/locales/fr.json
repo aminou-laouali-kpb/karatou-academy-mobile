@@ -678,7 +678,8 @@
     },
     "daily": {
       "title": "C'est l'heure d'apprendre",
-      "body": "Quelques minutes suffisent pour avancer aujourd'hui."
+      "body": "Quelques minutes suffisent pour avancer aujourd'hui.",
+      "next": "Prochaine leçon : {{title}}. Quelques minutes suffisent."
     },
     "streak": {
       "title": "Ta série est en danger",
@@ -688,7 +689,13 @@
     "comeback": {
       "title": "Ton parcours t'attend",
       "body": "Reprends là où tu t'étais arrêté : quelques minutes suffisent."
-    }
+    },
+    "custom": "Autre heure",
+    "customAt": "À {{time}}",
+    "hourLater": "Une heure plus tard",
+    "hourEarlier": "Une heure plus tôt",
+    "minutesLater": "5 minutes plus tard",
+    "minutesEarlier": "5 minutes plus tôt"
   },
   "tracks": {
     "tabCourses": "Cours",
@@ -721,5 +728,10 @@
     "allDone": "Tous les cours disponibles sont terminés. Bravo !",
     "notFound": "Ce parcours est introuvable.",
     "empty": "Aucun parcours pour l'instant."
+  },
+  "notifications": {
+    "newCourses": "Nouveaux cours",
+    "newCoursesHint": "Une notification quand un cours sort, et quand un cours que tu attends est disponible.",
+    "coursesChannel": "Nouveaux cours"
   }
 }
