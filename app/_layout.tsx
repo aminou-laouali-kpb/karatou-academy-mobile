@@ -77,9 +77,11 @@ function RootStack() {
       <Stack.Screen name="index" />
       <Stack.Screen name="auth/callback" />
       <Stack.Screen name="reset-password" />
-      <Stack.Screen name="dev/ui" />
-      <Stack.Screen name="dev/steps" />
-      <Stack.Screen name="dev/lesson" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+      <Stack.Protected guard={__DEV__}>
+        <Stack.Screen name="dev/ui" />
+        <Stack.Screen name="dev/steps" />
+        <Stack.Screen name="dev/lesson" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+      </Stack.Protected>
     </Stack>
   );
 }
