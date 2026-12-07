@@ -45,3 +45,21 @@ export async function issueCertificate(moduleSlug: string, userId: string) {
   await queryClient.invalidateQueries({ queryKey: certificatesKey(userId) });
   return certificate ?? null;
 }
+
+/**
+ * Certificat de parcours : la base vérifie que toutes les étapes sont publiées et
+ * terminées. En ligne seulement (l'apprenant appuie sur un bouton et attend la réponse).
+ */
+export async function issueTrackCertificate(trackSlug: string, userId: string) {
+  const { data, error, status } = await supabase.rpc('karatou_issue_track_certificate', {
+    p_track_slug: trackSlug,
+  });
+  if (error) {
+    if (isRevokedError(error)) return null;
+    throw classifyStatus(status, error);
+  }
+  const [certificate] = parseCertificates(data);
+  track('certificate_issued', { track: trackSlug });
+  await queryClient.invalidateQueries({ queryKey: certificatesKey(userId) });
+  return certificate ?? null;
+}

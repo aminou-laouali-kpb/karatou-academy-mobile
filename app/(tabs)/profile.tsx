@@ -14,9 +14,7 @@ import { useAuth } from '@/features/auth/store';
 import { useLearnerHome } from '@/features/gamification/api';
 import { levelProgress, type LearnerHome } from '@/features/gamification/model';
 import { useProfile } from '@/features/profile/api';
-import { inviteUrl, shareMessage } from '@/features/share/share';
 import { isLanguage } from '@/i18n';
-import { track } from '@/lib/analytics';
 import { env } from '@/lib/env';
 import { colors } from '@/theme/tokens';
 
@@ -91,11 +89,7 @@ export default function ProfileScreen() {
             testID="profile-invite"
             variant="secondary"
             label={t('share.invite')}
-            onPress={() =>
-              void shareMessage(t('share.inviteMessage', { url: inviteUrl() })).then((channel) => {
-                if (channel !== 'cancelled') track('invite_shared', { channel });
-              })
-            }
+            onPress={() => router.push('/settings/invite')}
           />
           <Button
             testID="profile-settings"

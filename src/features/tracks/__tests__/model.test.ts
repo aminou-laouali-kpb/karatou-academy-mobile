@@ -1,7 +1,14 @@
 import { toCatalog, type ModuleRow } from '@/features/catalog/localize';
 import type { ProgressRow } from '@/features/catalog/types';
 
-import { followedTrack, nextStep, toTracks, tracksForGoal, type TrackRow } from '../model';
+import {
+  followedTrack,
+  nextStep,
+  toTracks,
+  trackCertificateState,
+  tracksForGoal,
+  type TrackRow,
+} from '../model';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
@@ -128,5 +135,14 @@ describe('parcours', () => {
     expect(followedTrack(tracks, new Set(['t1', 't2']))?.slug).toBe('first');
     expect(followedTrack(tracks, new Set(['t2']))).toBeNull();
     expect(followedTrack(tracks, new Set())).toBeNull();
+  });
+
+  it('dit où en est le certificat du parcours', () => {
+    const step = { state: 'done' } as never;
+    expect(trackCertificateState({ steps: [step, step], available: 2, done: 2 }, false)).toBe('ready');
+    expect(trackCertificateState({ steps: [step, step, step], available: 2, done: 2 }, false)).toBe('waiting');
+    expect(trackCertificateState({ steps: [step, step], available: 2, done: 1 }, false)).toBe('locked');
+    expect(trackCertificateState({ steps: [step], available: 0, done: 0 }, false)).toBe('locked');
+    expect(trackCertificateState({ steps: [step, step], available: 2, done: 1 }, true)).toBe('earned');
   });
 });

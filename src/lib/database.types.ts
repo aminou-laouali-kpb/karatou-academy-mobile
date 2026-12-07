@@ -1038,6 +1038,45 @@ export type Database = {
         Relationships: [
         ]
       }
+      karatou_referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      karatou_referrals: {
+        Row: {
+          created_at: string
+          invitee_id: string
+          referrer_id: string
+          rewarded_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          invitee_id: string
+          referrer_id: string
+          rewarded_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          invitee_id?: string
+          referrer_id?: string
+          rewarded_at?: string | null
+        }
+        Relationships: []
+      }
       karatou_review_items: {
         Row: {
           box: number
@@ -2249,6 +2288,7 @@ export type Database = {
         Returns: number
       }
       karatou_attestation_registry_snapshot: { Args: never; Returns: Json }
+      karatou_claim_referral: { Args: { p_code: string }; Returns: string }
       karatou_create_scholarship: {
         Args: { input_organization_id: string }
         Returns: {
@@ -2299,9 +2339,31 @@ export type Database = {
           user_name: string
         }[]
       }
+      karatou_issue_track_certificate: {
+        Args: { p_track_slug: string }
+        Returns: {
+          expires_at: string
+          id: string
+          issued_at: string
+          module_name: string
+          module_slug: string
+          status: string
+          uid: string
+          user_id: string
+          user_name: string
+        }[]
+      }
       karatou_log_course_requests: {
         Args: { p_language: string; p_topics: string[] }
         Returns: number
+      }
+      karatou_my_referral: {
+        Args: never
+        Returns: {
+          code: string
+          invited: number
+          rewarded: number
+        }[]
       }
       karatou_org_member_stats: {
         Args: { input_organization_id: string }

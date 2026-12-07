@@ -9,7 +9,7 @@ import { Share, View } from 'react-native';
 
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { useCertificates } from '@/features/certificates/api';
-import { verifyUrl } from '@/features/certificates/model';
+import { isTrackCertificate, verifyUrl } from '@/features/certificates/model';
 import { A4_LANDSCAPE, buildCertificateHtml } from '@/features/certificates/pdf';
 import { track } from '@/lib/analytics';
 import { colors } from '@/theme/tokens';
@@ -53,7 +53,7 @@ export default function CertificateScreen() {
         c,
         {
           eyebrow: t('certificates.eyebrow'),
-          completed: t('certificates.completed'),
+          completed: isTrackCertificate(c) ? t('certificates.completedTrack') : t('certificates.completed'),
           issuedOn: (date) => t('certificates.issuedOn', { date }),
           expiresOn: (date) => t('certificates.expiresOn', { date }),
           uid: t('certificates.uid'),
@@ -118,7 +118,7 @@ export default function CertificateScreen() {
           {c.userName}
         </Text>
         <Text variant="body" className="text-center text-gray-600">
-          {t('certificates.completed')}
+          {isTrackCertificate(c) ? t('certificates.completedTrack') : t('certificates.completed')}
         </Text>
         <Text variant="h3" className="text-center">
           {c.moduleName}

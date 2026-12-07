@@ -610,7 +610,8 @@
       "error": "Couldn't create the PDF. Please try again in a moment.",
       "scanToVerify": "Scan to verify",
       "tagline": "Learn, practise, succeed"
-    }
+    },
+    "completedTrack": "has successfully completed the track"
   },
   "league": {
     "weekTab": "This week's league",
@@ -729,7 +730,15 @@
     "seeTrack": "See the track",
     "allDone": "All available courses are completed. Well done!",
     "notFound": "This track can't be found.",
-    "empty": "No tracks yet."
+    "empty": "No tracks yet.",
+    "certificate": {
+      "title": "Track certificate",
+      "locked": "Finish every step to earn the track certificate.",
+      "waiting": "Well done! The certificate will come once the upcoming courses are published and finished.",
+      "ready": "Every step is done: your certificate is waiting.",
+      "earned": "You have earned this track’s certificate.",
+      "claim": "Get my certificate"
+    }
   },
   "notifications": {
     "newCourses": "New courses",
@@ -748,5 +757,24 @@
     "courseMessage": "I'm learning \"{{title}}\" on Karatou Academy, free and in short videos. Join me: {{url}}",
     "invite": "Invite a friend on WhatsApp",
     "inviteMessage": "I'm learning on Karatou Academy: short courses in French, English and Hausa, with a certificate. Sign up here: {{url}}"
+  },
+  "referral": {
+    "title": "Invite a friend",
+    "hint": "Send your code to a friend. When they finish their first lesson, you earn 50 XP and they earn 20 XP.",
+    "yourCode": "Your invite code",
+    "codeLabel": "Your invite code: {{code}}",
+    "stats_one": "{{count}} friend joined with your code · {{rewarded}} finished their 1st lesson",
+    "stats_other": "{{count}} friends joined with your code · {{rewarded}} finished their 1st lesson",
+    "message": "I'm learning on Karatou Academy: short courses in French, English and Hausa, with a certificate. Sign up here: {{url}} then enter my code {{code}} in Profile › Invite a friend. You earn 20 XP with your first lesson!",
+    "claimTitle": "Got a code?",
+    "claimLabel": "Invite code (6 characters)",
+    "claim": "Confirm the code",
+    "result": {
+      "ok": "Code confirmed! You earn 20 XP when you finish your first lesson.",
+      "already": "You have already used an invite code.",
+      "invalid": "This code does not exist. Check the 6 characters.",
+      "self": "This is your own code: send it to a friend instead.",
+      "too_late": "Codes can be entered within 14 days of signing up."
+    }
   }
 }

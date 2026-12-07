@@ -14,6 +14,10 @@ jest.mock('react-native-safe-area-context', () => {
 });
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+jest.mock('@/features/certificates/api', () => ({
+  useCertificates: () => ({ data: [] }),
+  issueTrackCertificate: jest.fn(),
+}));
 
 const mockFollow = jest.fn();
 const mockNotify = jest.fn();
@@ -70,6 +74,7 @@ describe('Écran Parcours', () => {
 
     await fireEvent.press(screen.getByTestId('track-follow'));
     expect(mockFollow).toHaveBeenCalledWith({ trackId: 't1', follow: true });
+    expect(screen.getByText('Termine toutes les étapes pour obtenir le certificat du parcours.')).toBeOnTheScreen();
   });
 
   it('« Me prévenir » sur un cours à venir, et l’annule', async () => {

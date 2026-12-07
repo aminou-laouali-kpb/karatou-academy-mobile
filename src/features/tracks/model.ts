@@ -149,3 +149,20 @@ export function followedTrack(tracks: Track[], followed: Set<string>): Track | n
   const mine = tracks.filter((t) => followed.has(t.id) && nextStep(t));
   return mine.sort((a, b) => b.progress - a.progress)[0] ?? null;
 }
+
+/**
+ * Certificat du parcours : `earned` s'il est déjà délivré ; `ready` quand toutes les
+ * étapes sont publiées et terminées ; `waiting` quand tout le disponible est fini mais
+ * qu'il reste des cours à venir ; `locked` sinon. La base revérifie à l'émission.
+ */
+export type TrackCertificateState = 'earned' | 'ready' | 'waiting' | 'locked';
+
+export function trackCertificateState(
+  track: Pick<Track, 'steps' | 'available' | 'done'>,
+  earned: boolean,
+): TrackCertificateState {
+  if (earned) return 'earned';
+  const allDone = track.available > 0 && track.done === track.available;
+  if (!allDone) return 'locked';
+  return track.available === track.steps.length ? 'ready' : 'waiting';
+}

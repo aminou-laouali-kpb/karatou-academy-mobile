@@ -16,6 +16,7 @@ import {
   useToggleNotify,
   useTracks,
 } from '@/features/tracks/api';
+import { TrackCertificateCard } from '@/features/tracks/components/TrackCertificateCard';
 import { nextStep, type TrackStep } from '@/features/tracks/model';
 import { track as trackEvent } from '@/lib/analytics';
 import { moduleGradient } from '@/theme/moduleGradients';
@@ -126,6 +127,7 @@ export default function TrackScreen() {
                   {t('tracks.allDone')}
                 </Text>
               ) : null}
+              <TrackCertificateCard track={track} />
               <Text variant="eyebrow">{t('tracks.steps')}</Text>
             </View>
           </>

@@ -610,7 +610,8 @@
       "error": "Ba a iya ƙirƙirar PDF ba. Sake gwadawa nan ba da jimawa ba.",
       "scanToVerify": "Duba don tabbatarwa",
       "tagline": "Koyo, aiki, nasara"
-    }
+    },
+    "completedTrack": "ya kammala hanyar koyo cikin nasara"
   },
   "league": {
     "weekTab": "Gasar wannan mako",
@@ -729,7 +730,15 @@
     "seeTrack": "Duba hanyar",
     "allDone": "An kammala duk darussan da ke a shirye. Madalla!",
     "notFound": "Ba a sami wannan hanya ba.",
-    "empty": "Babu hanya tukuna."
+    "empty": "Babu hanya tukuna.",
+    "certificate": {
+      "title": "Takardar shaidar hanyar koyo",
+      "locked": "Gama duk matakai don samun takardar shaidar hanyar koyo.",
+      "waiting": "Madalla! Takardar shaida za ta zo idan an buga darussan da ke tafe kuma ka gama su.",
+      "ready": "Ka gama duk matakai: takardar shaidarka na jiranka.",
+      "earned": "Ka sami takardar shaidar wannan hanyar koyo.",
+      "claim": "Karɓi takardar shaidata"
+    }
   },
   "notifications": {
     "newCourses": "Sababbin darussa",
@@ -748,5 +757,24 @@
     "courseMessage": "Ina koyon \"{{title}}\" a Karatou Academy, kyauta ne kuma da gajerun bidiyo. Zo mu koya tare: {{url}}",
     "invite": "Gayyaci aboki a WhatsApp",
     "inviteMessage": "Ina koyo a Karatou Academy: gajerun darussa da Faransanci, Turanci da Hausa, tare da takardar shaida. Yi rajista a nan: {{url}}"
+  },
+  "referral": {
+    "title": "Gayyaci aboki",
+    "hint": "Aika lambarka ga aboki. Idan ya gama darasinsa na farko, za ka sami XP 50, shi kuma XP 20.",
+    "yourCode": "Lambar gayyatarka",
+    "codeLabel": "Lambar gayyatarka: {{code}}",
+    "stats_one": "Aboki {{count}} ya yi rajista da lambarka · {{rewarded}} ya gama darasi na farko",
+    "stats_other": "Abokai {{count}} sun yi rajista da lambarka · {{rewarded}} sun gama darasi na farko",
+    "message": "Ina koyo a Karatou Academy: gajerun darussa da Faransanci, Turanci da Hausa, tare da takardar shaida. Yi rajista a nan: {{url}} sannan ka shigar da lambata {{code}} a Bayanan kai › Gayyaci aboki. Za ka sami XP 20 da darasinka na farko!",
+    "claimTitle": "Ka sami lamba?",
+    "claimLabel": "Lambar gayyata (haruffa 6)",
+    "claim": "Tabbatar da lambar",
+    "result": {
+      "ok": "An tabbatar da lambar! Za ka sami XP 20 idan ka gama darasinka na farko.",
+      "already": "Ka riga ka yi amfani da lambar gayyata.",
+      "invalid": "Babu wannan lambar. Duba haruffa 6.",
+      "self": "Wannan lambarka ce: aika ta ga aboki.",
+      "too_late": "Ana shigar da lambar cikin kwanaki 14 bayan rajista."
+    }
   }
 }

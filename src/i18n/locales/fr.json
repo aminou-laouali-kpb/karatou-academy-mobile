@@ -610,7 +610,8 @@
       "error": "Impossible de créer le PDF. Réessaie dans un instant.",
       "scanToVerify": "Scanne pour vérifier",
       "tagline": "Apprendre, pratiquer, réussir"
-    }
+    },
+    "completedTrack": "a terminé avec succès le parcours"
   },
   "league": {
     "weekTab": "Ligue de la semaine",
@@ -729,7 +730,15 @@
     "seeTrack": "Voir le parcours",
     "allDone": "Tous les cours disponibles sont terminés. Bravo !",
     "notFound": "Ce parcours est introuvable.",
-    "empty": "Aucun parcours pour l'instant."
+    "empty": "Aucun parcours pour l'instant.",
+    "certificate": {
+      "title": "Certificat du parcours",
+      "locked": "Termine toutes les étapes pour obtenir le certificat du parcours.",
+      "waiting": "Bravo ! Le certificat arrivera quand les cours à venir seront publiés et terminés.",
+      "ready": "Toutes les étapes sont terminées : ton certificat t’attend.",
+      "earned": "Tu as obtenu le certificat de ce parcours.",
+      "claim": "Obtenir mon certificat"
+    }
   },
   "notifications": {
     "newCourses": "Nouveaux cours",
@@ -748,5 +757,24 @@
     "courseMessage": "J'apprends « {{title}} » sur Karatou Academy, c'est gratuit et en vidéos courtes. Viens avec moi : {{url}}",
     "invite": "Inviter un proche sur WhatsApp",
     "inviteMessage": "J'apprends sur Karatou Academy : des cours courts en français, anglais et haoussa, avec certificat. Inscris-toi ici : {{url}}"
+  },
+  "referral": {
+    "title": "Inviter un proche",
+    "hint": "Envoie ton code à un proche. Quand il termine sa première leçon, tu gagnes 50 XP et lui 20 XP.",
+    "yourCode": "Ton code d’invitation",
+    "codeLabel": "Ton code d’invitation : {{code}}",
+    "stats_one": "{{count}} proche inscrit avec ton code · {{rewarded}} a fini sa 1re leçon",
+    "stats_other": "{{count}} proches inscrits avec ton code · {{rewarded}} ont fini leur 1re leçon",
+    "message": "J'apprends sur Karatou Academy : des cours courts en français, anglais et haoussa, avec certificat. Inscris-toi ici : {{url}} puis entre mon code {{code}} dans Profil › Inviter un proche. Tu gagnes 20 XP à ta première leçon !",
+    "claimTitle": "Tu as reçu un code ?",
+    "claimLabel": "Code d’invitation (6 caractères)",
+    "claim": "Valider le code",
+    "result": {
+      "ok": "Code validé ! Tu gagnes 20 XP à la fin de ta première leçon.",
+      "already": "Tu as déjà utilisé un code d’invitation.",
+      "invalid": "Ce code n’existe pas. Vérifie les 6 caractères.",
+      "self": "C’est ton propre code : envoie-le plutôt à un proche.",
+      "too_late": "Le code se saisit dans les 14 jours après l’inscription."
+    }
   }
 }
