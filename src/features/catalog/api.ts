@@ -13,14 +13,14 @@ import type { Catalog, ProgressRow } from './types';
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Catalogue publié : léger (sans le corps des leçons), mis en cache 24 h, gardé 30 jours hors ligne. */
+/** Catalogue publié : léger (sans le corps des leçons), revérifié toutes les heures (un cours ajouté dans Supabase apparaît vite), gardé 30 jours hors ligne. */
 export function useCatalog() {
   const { i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   return useQuery({
     // v2 : les leçons portent leurs langues disponibles (cache v1 ignoré, sans toucher aux téléchargements).
     queryKey: ['catalog', 2],
-    staleTime: DAY,
+    staleTime: DAY / 24,
     gcTime: 30 * DAY,
     queryFn: async () => {
       const [modules, rubriques] = await Promise.all([

@@ -1,5 +1,6 @@
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
-import { QueryClient } from '@tanstack/react-query';
+import { focusManager, QueryClient } from '@tanstack/react-query';
+import { AppState, Platform } from 'react-native';
 
 import { storage } from './storage';
 
@@ -16,6 +17,15 @@ export const queryClient = new QueryClient({
     mutations: { networkMode: 'offlineFirst' },
   },
 });
+
+// Retour au premier plan = « focus » : les requêtes périmées (catalogue…) se
+// rafraîchissent, donc un cours ajouté dans Supabase apparaît sans relancer l'app.
+if (Platform.OS !== 'web') {
+  focusManager.setEventListener((setFocused) => {
+    const sub = AppState.addEventListener('change', (state) => setFocused(state === 'active'));
+    return () => sub.remove();
+  });
+}
 
 // La durée de garde n'est pas persistée : sans ce réglage, un corps de leçon
 // restauré au démarrage (téléchargé ou déjà ouvert) retomberait à 7 jours.
