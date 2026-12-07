@@ -313,7 +313,38 @@
       "productivite": "Productivité",
       "agriculture": "Agriculture"
     },
-    "contentIn": "En {{language}}"
+    "contentIn": "En {{language}}",
+    "sections": {
+      "main": "Cours avec vidéos en {{language}}",
+      "otherLanguages": "Cours disponibles dans d'autres langues",
+      "noVideo": "Cours sans vidéo"
+    },
+    "emptyLanguage": "Pas encore de cours avec vidéos en {{language}}. Voici les autres cours.",
+    "emptyLanguageFiltered": "Aucun cours avec vidéos en {{language}} pour ces filtres. Voici les autres cours.",
+    "emptyFiltered": "Aucun cours ne correspond à ces filtres.",
+    "videoPill": {
+      "in": "Vidéos en {{language}}",
+      "partial_one": "{{count}} vidéo sur {{total}} en {{language}}",
+      "partial_other": "{{count}} vidéos sur {{total}} en {{language}}",
+      "none": "Sans vidéo"
+    },
+    "filters": {
+      "title": "Filtrer les cours",
+      "button": "Filtres",
+      "active_one": "{{count}} filtre actif",
+      "active_other": "{{count}} filtres actifs",
+      "reset": "Réinitialiser",
+      "show_one": "Voir {{count}} cours",
+      "show_other": "Voir {{count}} cours",
+      "videoLanguage": "Langue des vidéos",
+      "allLanguages": "Toutes les langues",
+      "level": "Niveau",
+      "progress": "Avancement",
+      "any": "Tous",
+      "notStarted": "À commencer",
+      "inProgress": "En cours",
+      "done": "Terminés"
+    }
   },
   "module": {
     "introVideo": "Vidéo d'introduction",

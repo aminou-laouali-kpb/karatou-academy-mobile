@@ -1,7 +1,8 @@
 import type { Language } from '@/i18n';
+import { youtubeIdOf } from '@/lesson-engine';
 import type { Json } from '@/lib/database.types';
 
-import type { Catalog, Lesson, Module, Rubrique } from './types';
+import type { Catalog, Lesson, LevelKey, Module, Rubrique } from './types';
 
 /**
  * Conversion des lignes Supabase en catalogue, dans la langue de l'apprenant.
@@ -23,6 +24,10 @@ export type CourseRow = {
   body_fr?: string | null;
   body_en?: string | null;
   body_ha?: string | null;
+  /** Objet `video` (`{ fr, en, ha }` → URL YouTube) du corps de chaque langue ; absent d'un ancien cache. */
+  video_fr?: Json;
+  video_en?: Json;
+  video_ha?: Json;
 };
 
 export type ModuleRow = {
@@ -78,6 +83,39 @@ function lessonLanguages(row: CourseRow): Language[] | null {
   return LANGUAGES.filter((l) => typeof titles[l] === 'string' && titles[l]!.trim() !== '');
 }
 
+/**
+ * Langue réelle de la vidéo d'un corps de leçon écrit en `lang` : la sienne si elle
+ * existe, sinon le français (comme le lecteur). Une vidéo identique à la version
+ * française compte comme « en français ». `null` = pas de vidéo lisible.
+ */
+export function videoLanguage(video: unknown, lang: Language): Language | null {
+  if (!video || typeof video !== 'object') return null;
+  const urls = video as Record<string, unknown>;
+  const idOf = (key: Language) => (typeof urls[key] === 'string' ? youtubeIdOf(urls[key]) : null);
+  const own = idOf(lang);
+  const fr = idOf('fr');
+  if (own && (lang === 'fr' || own !== fr)) return lang;
+  return fr ? 'fr' : null;
+}
+
+/**
+ * Vidéo lue sous chaque corps de la leçon (voir `Lesson.videos`) ; `null` si la ligne
+ * ne le dit pas (ancien cache). Même règle que le lecteur : la vidéo suit la langue du
+ * corps affiché, donc une vidéo en haoussa ne compte que si le corps haoussa existe.
+ * (Une vidéo posée dans des étapes rédigées, hors de `lesson_content`, n'est pas vue ici.)
+ */
+function lessonVideos(row: CourseRow): Lesson['videos'] {
+  const raw = { fr: row.video_fr, en: row.video_en, ha: row.video_ha };
+  if (LANGUAGES.every((l) => raw[l] === undefined)) return null;
+  const bodies = lessonLanguages(row);
+  const videos: NonNullable<Lesson['videos']> = {};
+  for (const l of LANGUAGES) {
+    const played = !bodies || bodies.includes(l) ? videoLanguage(raw[l], l) : null;
+    if (played) videos[l] = played;
+  }
+  return videos;
+}
+
 export function toLesson(row: CourseRow, lang: Language): Lesson {
   return {
     id: row.id,
@@ -85,6 +123,7 @@ export function toLesson(row: CourseRow, lang: Language): Lesson {
     description: pick(row.translations, lang, 'description', row.description),
     duration: row.duration,
     languages: lessonLanguages(row),
+    videos: lessonVideos(row),
   };
 }
 
@@ -101,6 +140,20 @@ export function bodyLanguageOrder(lang: Language): Language[] {
 export function lessonContentLanguage(lesson: Lesson, lang: Language): Language | null {
   if (!lesson.languages) return null;
   return bodyLanguageOrder(lang).find((l) => lesson.languages!.includes(l)) ?? null;
+}
+
+/**
+ * Langue de la vidéo qu'un apprenant verra en ouvrant la leçon (pastille de la
+ * feuille E07). `null` = pas de vidéo, ou on ne sait pas (ancien cache).
+ */
+export function lessonVideoLanguage(lesson: Lesson, lang: Language): Language | null {
+  const shown = lessonContentLanguage(lesson, lang);
+  return (shown && lesson.videos?.[shown]) ?? null;
+}
+
+/** Vrai si la leçon a une vidéo dans cette langue (sous le corps de cette langue). */
+export function hasVideoIn(lesson: Lesson, lang: Language): boolean {
+  return lesson.videos?.[lang] === lang;
 }
 
 /**
@@ -133,6 +186,8 @@ export function toModule(row: ModuleRow, lang: Language): Module {
     color: row.color,
     duration: row.duration,
     level: pick(row.translations, lang, 'level', row.level),
+    // La colonne est en français (`Débutant`…) : clé stable, quelle que soit la langue affichée.
+    levelKey: levelKey(row.level),
     isFree: row.is_free,
     introVideo: videosOf(row.intro_video),
     // Seules les leçons publiées comptent (comme le certificat, après le correctif B3).
@@ -159,7 +214,7 @@ export function toCatalog(modules: ModuleRow[], rubriques: RubriqueRow[], lang: 
  * Niveau → clé i18n quand la base n'a que le libellé français
  * (`Débutant`, `Intermédiaire`, `Avancé`). `null` = afficher tel quel.
  */
-export function levelKey(level: string): 'beginner' | 'intermediate' | 'advanced' | null {
+export function levelKey(level: string): LevelKey | null {
   const l = level.trim().toLowerCase();
   if (l.startsWith('débutant') || l === 'beginner') return 'beginner';
   if (l.startsWith('intermédiaire') || l === 'intermediate') return 'intermediate';

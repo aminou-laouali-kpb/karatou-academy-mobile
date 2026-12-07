@@ -313,7 +313,38 @@
       "productivite": "Ƙwazon Aiki",
       "agriculture": "Noma"
     },
-    "contentIn": "Da {{language}}"
+    "contentIn": "Da {{language}}",
+    "sections": {
+      "main": "Darussa masu bidiyo da {{language}}",
+      "otherLanguages": "Darussan da ke cikin wasu harsuna",
+      "noVideo": "Darussa marasa bidiyo"
+    },
+    "emptyLanguage": "Babu darussa masu bidiyo da {{language}} tukuna. Ga sauran darussan.",
+    "emptyLanguageFiltered": "Babu darussa masu bidiyo da {{language}} da suka dace da zaɓinka. Ga sauran darussan.",
+    "emptyFiltered": "Babu darasin da ya dace da zaɓinka.",
+    "videoPill": {
+      "in": "Bidiyo da {{language}}",
+      "partial_one": "Bidiyo {{count}} cikin {{total}} da {{language}}",
+      "partial_other": "Bidiyo {{count}} cikin {{total}} da {{language}}",
+      "none": "Babu bidiyo"
+    },
+    "filters": {
+      "title": "Tace darussa",
+      "button": "Tace",
+      "active_one": "Tacewa {{count}} na aiki",
+      "active_other": "Tacewa {{count}} na aiki",
+      "reset": "Sake saitawa",
+      "show_one": "Duba darasi {{count}}",
+      "show_other": "Duba darussa {{count}}",
+      "videoLanguage": "Harshen bidiyo",
+      "allLanguages": "Duk harsuna",
+      "level": "Mataki",
+      "progress": "Inda ka kai",
+      "any": "Duka",
+      "notStarted": "Ba a fara ba",
+      "inProgress": "Ana kan yi",
+      "done": "An kammala"
+    }
   },
   "module": {
     "introVideo": "Bidiyon gabatarwa",

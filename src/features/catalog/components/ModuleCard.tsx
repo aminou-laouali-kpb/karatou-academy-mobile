@@ -3,21 +3,28 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { ProgressBar, Text } from '@/components/ui';
-import { isLanguage } from '@/i18n';
+import { isLanguage, type Language } from '@/i18n';
 import { moduleGradient } from '@/theme/moduleGradients';
 
+import { moduleVideos } from '../filters';
 import { levelKey, moduleContentLanguage } from '../localize';
 import type { Module } from '../types';
 
-/** Carte module (E05) : dégradé + emoji, durée, nombre de leçons, niveau, progression. */
+/**
+ * Carte module (E05) : dégradé + emoji, durée, nombre de leçons, niveau, progression.
+ * Une pastille prévient quand le texte ou les vidéos ne sont pas dans la langue attendue.
+ */
 export function ModuleCard({
   module,
   progress,
   onPress,
+  videoLanguage,
 }: {
   module: Module;
   progress: number;
   onPress: () => void;
+  /** Langue attendue pour les vidéos (filtre de la liste) ; par défaut celle de l'app. */
+  videoLanguage?: Language;
 }) {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
@@ -33,6 +40,23 @@ export function ModuleCard({
   const contentIn = contentLang
     ? t('catalog.contentIn', { language: t(`languageName.${contentLang}`) })
     : null;
+  // Vidéos absentes de la langue attendue : on dit ce que l'apprenant trouvera à la place.
+  const expected = videoLanguage ?? lang;
+  const videos = moduleVideos(module, expected);
+  const videoNote =
+    videos.status === 'none'
+      ? `📖 ${t('catalog.videoPill.none')}`
+      : videos.status !== 'other'
+        ? null
+        : videos.inLanguage > 0
+          ? `🎬 ${t('catalog.videoPill.partial', {
+              count: videos.inLanguage,
+              total: videos.total,
+              language: t(`languageName.${expected}`),
+            })}`
+          : videos.otherLanguage && videos.otherLanguage !== contentLang
+            ? `🎬 ${t('catalog.videoPill.in', { language: t(`languageName.${videos.otherLanguage}`) })}`
+            : null;
 
   return (
     <Pressable
@@ -40,6 +64,7 @@ export function ModuleCard({
       accessibilityLabel={[
         module.title,
         contentIn,
+        videoNote,
         meta,
         progress >= 1 ? t('catalog.completed') : t('catalog.progress', { percent }),
       ]
@@ -73,11 +98,22 @@ export function ModuleCard({
             </View>
           </LinearGradient>
           <View className="gap-2 p-4">
-            {contentIn ? (
-              <View testID="module-content-lang" className="self-start rounded-full bg-blue-50 px-3 py-1">
-                <Text variant="meta" className="font-body-semibold text-blue-900">
-                  🗣️ {contentIn}
-                </Text>
+            {contentIn || videoNote ? (
+              <View className="flex-row flex-wrap gap-2">
+                {contentIn ? (
+                  <View testID="module-content-lang" className="rounded-full bg-blue-50 px-3 py-1">
+                    <Text variant="meta" className="font-body-semibold text-blue-900">
+                      🗣️ {contentIn}
+                    </Text>
+                  </View>
+                ) : null}
+                {videoNote ? (
+                  <View testID="module-video-note" className="rounded-full bg-gray-100 px-3 py-1">
+                    <Text variant="meta" className="font-body-semibold text-gray-700">
+                      {videoNote}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             ) : null}
             <Text variant="h3">{module.title}</Text>
