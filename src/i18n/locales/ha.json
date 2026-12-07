@@ -689,5 +689,37 @@
       "title": "Hanyar karatunka tana jiranka",
       "body": "Ci gaba daga inda ka tsaya: mintuna kaɗan sun isa."
     }
+  },
+  "tracks": {
+    "tabCourses": "Darussa",
+    "tabTracks": "Hanyoyi",
+    "listIntro": "Hanya jerin darussa ne da ke kai ka ga wata sana'a. Ana ƙara sababbin darussa yayin da aka shirya su.",
+    "forYou": "Don burinka",
+    "availableCount_one": "Darasi {{count}} a shirye cikin {{total}}",
+    "availableCount_other": "Darussa {{count}} a shirye cikin {{total}}",
+    "doneCount": "An kammala {{done}} cikin {{available}}",
+    "follow": "Bi wannan hanya",
+    "following": "Kana bin hanyar",
+    "unfollow": "Daina bi",
+    "followHint": "Za ta bayyana a shafin farko, tare da matakinka na gaba.",
+    "steps": "Matakan hanyar",
+    "step": "Mataki na {{n}}",
+    "comingSoon": "Nan ba da jimawa ba",
+    "notifyMe": "Sanar da ni",
+    "notifyOn": "Za mu sanar da kai",
+    "notifyHint": "Ana shirya wannan darasi. Danna « Sanar da ni » za ka sami sanarwa idan ya fito.",
+    "stateDone": "An kammala",
+    "stateInProgress": "Ana kan yi · {{percent}} %",
+    "stateTodo": "Ba a fara ba",
+    "start": "Fara",
+    "resume": "Ci gaba",
+    "homeTitle": "Hanyata",
+    "homeNext": "Mataki na gaba: {{title}}",
+    "homeSuggest": "Hanya dominka",
+    "homeSuggestHint": "Darussa bi da bi, har zuwa burinka.",
+    "seeTrack": "Duba hanyar",
+    "allDone": "An kammala duk darussan da ke a shirye. Madalla!",
+    "notFound": "Ba a sami wannan hanya ba.",
+    "empty": "Babu hanya tukuna."
   }
 }

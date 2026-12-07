@@ -14,6 +14,7 @@ import { useCatalog, useProgress } from '@/features/catalog/api';
 import { languageFirst } from '@/features/catalog/filters';
 import { continueTarget, type ContinueTarget } from '@/features/catalog/path';
 import { useLearnerHome } from '@/features/gamification/api';
+import { HomeTrackCard } from '@/features/tracks/components/HomeTrackCard';
 import type { LearnerHome } from '@/features/gamification/model';
 import { useProfile } from '@/features/profile/api';
 import { isLanguage } from '@/i18n';
@@ -92,6 +93,8 @@ export default function HomeScreen() {
             <Text variant="body">{t('home.allDone')}</Text>
           </Card>
         )}
+
+        <HomeTrackCard />
 
         {home.data ? <TodayCard home={home.data} /> : null}
 

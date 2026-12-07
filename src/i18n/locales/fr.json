@@ -689,5 +689,37 @@
       "title": "Ton parcours t'attend",
       "body": "Reprends là où tu t'étais arrêté : quelques minutes suffisent."
     }
+  },
+  "tracks": {
+    "tabCourses": "Cours",
+    "tabTracks": "Parcours",
+    "listIntro": "Un parcours, c'est une suite de cours vers un métier. Les cours à venir s'ajoutent au fur et à mesure.",
+    "forYou": "Pour ton objectif",
+    "availableCount_one": "{{count}} cours disponible sur {{total}}",
+    "availableCount_other": "{{count}} cours disponibles sur {{total}}",
+    "doneCount": "{{done}} sur {{available}} terminés",
+    "follow": "Suivre ce parcours",
+    "following": "Parcours suivi",
+    "unfollow": "Ne plus suivre",
+    "followHint": "Il apparaîtra sur l'accueil, avec ta prochaine étape.",
+    "steps": "Étapes du parcours",
+    "step": "Étape {{n}}",
+    "comingSoon": "Bientôt",
+    "notifyMe": "Me prévenir",
+    "notifyOn": "On te préviendra",
+    "notifyHint": "Ce cours est en préparation. Appuie sur « Me prévenir » : tu recevras une notification à sa sortie.",
+    "stateDone": "Terminé",
+    "stateInProgress": "En cours · {{percent}} %",
+    "stateTodo": "À commencer",
+    "start": "Commencer",
+    "resume": "Continuer",
+    "homeTitle": "Mon parcours",
+    "homeNext": "Prochaine étape : {{title}}",
+    "homeSuggest": "Un parcours pour toi",
+    "homeSuggestHint": "Des cours dans l'ordre, jusqu'à ton objectif.",
+    "seeTrack": "Voir le parcours",
+    "allDone": "Tous les cours disponibles sont terminés. Bravo !",
+    "notFound": "Ce parcours est introuvable.",
+    "empty": "Aucun parcours pour l'instant."
   }
 }

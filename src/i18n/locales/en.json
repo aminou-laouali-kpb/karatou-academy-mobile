@@ -689,5 +689,37 @@
       "title": "Your learning path is waiting",
       "body": "Pick up where you left off: a few minutes is enough."
     }
+  },
+  "tracks": {
+    "tabCourses": "Courses",
+    "tabTracks": "Tracks",
+    "listIntro": "A track is a series of courses leading to a job. Upcoming courses are added as they are made.",
+    "forYou": "For your goal",
+    "availableCount_one": "{{count}} course available out of {{total}}",
+    "availableCount_other": "{{count}} courses available out of {{total}}",
+    "doneCount": "{{done}} of {{available}} completed",
+    "follow": "Follow this track",
+    "following": "Following",
+    "unfollow": "Stop following",
+    "followHint": "It will show on your home screen, with your next step.",
+    "steps": "Track steps",
+    "step": "Step {{n}}",
+    "comingSoon": "Coming soon",
+    "notifyMe": "Notify me",
+    "notifyOn": "We'll let you know",
+    "notifyHint": "This course is being prepared. Tap “Notify me” and you'll get a notification when it's out.",
+    "stateDone": "Completed",
+    "stateInProgress": "In progress · {{percent}}%",
+    "stateTodo": "Not started",
+    "start": "Start",
+    "resume": "Continue",
+    "homeTitle": "My track",
+    "homeNext": "Next step: {{title}}",
+    "homeSuggest": "A track for you",
+    "homeSuggestHint": "Courses in order, all the way to your goal.",
+    "seeTrack": "See the track",
+    "allDone": "All available courses are completed. Well done!",
+    "notFound": "This track can't be found.",
+    "empty": "No tracks yet."
   }
 }

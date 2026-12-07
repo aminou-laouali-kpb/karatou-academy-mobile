@@ -59,6 +59,7 @@ function RootStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="module/[slug]" />
+        <Stack.Screen name="track/[slug]" />
         <Stack.Screen name="downloads" />
         <Stack.Screen name="streak" />
         <Stack.Screen name="badges" />

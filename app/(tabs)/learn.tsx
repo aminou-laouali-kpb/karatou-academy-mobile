@@ -18,6 +18,7 @@ import {
 import { ModuleCard } from '@/features/catalog/components/ModuleCard';
 import { availableLevels, filterCatalog, type CatalogSection } from '@/features/catalog/filters';
 import { buildPath, completedSet } from '@/features/catalog/path';
+import { TrackList } from '@/features/tracks/components/TrackList';
 import type { Module, ProgressRow } from '@/features/catalog/types';
 import { isLanguage } from '@/i18n';
 import { track } from '@/lib/analytics';
@@ -51,6 +52,7 @@ export default function LearnScreen() {
   const [rubrique, setRubrique] = useState<string | null>(null);
   const [choices, setChoices] = useState<FilterChoices>(NO_FILTER_CHOICES);
   const [opened, setOpened] = useState<Partial<Record<ExtraSection, boolean>>>({});
+  const [tab, setTab] = useState<'courses' | 'tracks'>('courses');
 
   const all = catalog.data?.modules;
   const active = activeChoiceCount(choices);
@@ -123,8 +125,7 @@ export default function LearnScreen() {
     setOpened((current) => ({ ...current, [section]: open }));
   };
 
-  const shownCount =
-    sections.main.length || sections.otherLanguages.length + sections.noVideo.length;
+  const shownCount = sections.main.length || sections.otherLanguages.length + sections.noVideo.length;
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
@@ -133,42 +134,66 @@ export default function LearnScreen() {
           <Text variant="h1" className="flex-1">
             {t('catalog.title')}
           </Text>
-          <Pressable
-            testID="catalog-filters"
-            accessibilityRole="button"
-            accessibilityLabel={
-              active > 0
-                ? `${t('catalog.filters.title')}, ${t('catalog.filters.active', { count: active })}`
-                : t('catalog.filters.title')
-            }
-            onPress={() => sheet.current?.present()}
-            hitSlop={4}
-            className="min-h-[44px] justify-center"
-          >
-            {({ pressed }) => (
-              <View
-                className={cn(
-                  'h-10 flex-row items-center gap-2 rounded-full border px-4',
-                  active > 0 ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white',
-                  pressed && 'bg-gray-100',
-                )}
-              >
-                <Ionicons name="options-outline" size={18} color={colors.gray[700]} />
-                <Text variant="label" className="text-gray-700">
-                  {t('catalog.filters.button')}
-                </Text>
-                {active > 0 ? (
-                  <View className="h-5 min-w-[20px] items-center justify-center rounded-full bg-blue-500 px-1.5">
-                    <Text variant="meta" className="font-body-semibold text-white">
-                      {active}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-            )}
-          </Pressable>
+          {tab === 'courses' ? (
+            <Pressable
+              testID="catalog-filters"
+              accessibilityRole="button"
+              accessibilityLabel={
+                active > 0
+                  ? `${t('catalog.filters.title')}, ${t('catalog.filters.active', { count: active })}`
+                  : t('catalog.filters.title')
+              }
+              onPress={() => sheet.current?.present()}
+              hitSlop={4}
+              className="min-h-[44px] justify-center"
+            >
+              {({ pressed }) => (
+                <View
+                  className={cn(
+                    'h-10 flex-row items-center gap-2 rounded-full border px-4',
+                    active > 0 ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white',
+                    pressed && 'bg-gray-100',
+                  )}
+                >
+                  <Ionicons name="options-outline" size={18} color={colors.gray[700]} />
+                  <Text variant="label" className="text-gray-700">
+                    {t('catalog.filters.button')}
+                  </Text>
+                  {active > 0 ? (
+                    <View className="h-5 min-w-[20px] items-center justify-center rounded-full bg-blue-500 px-1.5">
+                      <Text variant="meta" className="font-body-semibold text-white">
+                        {active}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+              )}
+            </Pressable>
+          ) : null}
         </View>
-        {rubriques.length > 0 && (
+        <View className="flex-row gap-2" accessibilityRole="tablist">
+          {(['courses', 'tracks'] as const).map((value) => (
+            <Pressable
+              key={value}
+              testID={`learn-tab-${value}`}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === value }}
+              onPress={() => {
+                if (value !== tab) track('catalog_tab_changed', { tab: value });
+                setTab(value);
+              }}
+              className={cn(
+                'min-h-[44px] flex-1 items-center justify-center rounded-full border',
+                tab === value ? 'border-gray-900 bg-gray-900' : 'border-gray-200 bg-white',
+              )}
+            >
+              <Text variant="label" className={tab === value ? 'text-white' : 'text-gray-700'}>
+                {value === 'courses' ? t('tracks.tabCourses') : t('tracks.tabTracks')}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        {tab === 'courses' && rubriques.length > 0 && (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -187,7 +212,9 @@ export default function LearnScreen() {
         )}
       </View>
 
-      {catalog.isPending ? (
+      {tab === 'tracks' ? (
+        <TrackList />
+      ) : catalog.isPending ? (
         <View className="flex-1 items-center justify-center">
           {offline ? (
             <Text variant="body" className="px-8 text-center text-gray-500">
