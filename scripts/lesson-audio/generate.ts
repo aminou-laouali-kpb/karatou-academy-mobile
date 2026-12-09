@@ -5,21 +5,26 @@
  *   Estimation (aucun envoi, aucun coût) :
  *     node --env-file=.env.local node_modules/.bin/tsx scripts/lesson-audio/generate.ts
  *
- *   Une seule leçon, pour écouter la qualité :
- *     … generate.ts --write --course <id>
+ *   Une leçon enregistrée dans un dossier, pour l'écouter avant toute mise en ligne :
+ *     … generate.ts --out <dossier> --course <id>
  *
- *   Tout le catalogue haoussa (ne refait pas ce qui existe déjà) :
- *     … generate.ts --write
+ *   Mise en ligne (une leçon, ou tout le catalogue haoussa ; reprend là où il s'est
+ *   arrêté, ne refait pas ce qui existe déjà) :
+ *     … generate.ts --write [--course <id>]
  *
- * En mode --write, ces variables viennent de TON terminal (jamais d'un fichier du repo,
- * jamais dans l'app) : SUPABASE_SERVICE_ROLE_KEY, ELEVENLABS_API_KEY. Facultatives :
- * ELEVENLABS_VOICE_ID (voix de la bibliothèque ElevenLabs « Hameefy », narration
- * éducative haoussa, par défaut), ELEVENLABS_MODEL (eleven_v3 par défaut).
+ * Voix : VoiceStudio sur cet ordinateur (gratuit, local), voix enregistrée « Nadia
+ * (Namu AI) - Hausa » par défaut (VOICESTUDIO_VOICE pour en changer). VoiceStudio doit
+ * tourner (`voicestudio status`). Compter ~6 s de calcul par seconde d'audio.
+ *
+ * --write demande SUPABASE_SERVICE_ROLE_KEY, tapée dans TON terminal (jamais dans un
+ * fichier du repo, jamais dans l'app).
  *
  * Le texte de chaque bloc est calculé par le même code que l'app (src/lesson-engine) :
  * un texte modifié change de nom de fichier, et seul ce bloc sera refait.
  */
-import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import ha from '../../src/i18n/locales/ha.json';
@@ -31,21 +36,25 @@ import { audioKey, lessonSpeechBlocks, speechLabelsFrom } from '../../src/lesson
 
 const LANG = 'ha' as const;
 const BUCKET = 'lesson-audio';
-/** MP3 mono 22 kHz 32 kbit/s : ~240 Ko par minute, clair pour la voix. */
-const OUTPUT_FORMAT = 'mp3_22050_32';
+/** Silences coupés aux bords, volume homogène (-16 LUFS), comme les guides Namu. */
+const FILTER =
+  'silenceremove=start_periods=1:start_threshold=-45dB,areverse,' +
+  'silenceremove=start_periods=1:start_threshold=-45dB,areverse,' +
+  'loudnorm=I=-16:TP=-1.5';
 /** Débit de parole moyen observé, pour estimer la durée (caractères par seconde). */
 const CHARS_PER_SECOND = 14;
 
 const args = process.argv.slice(2);
 const write = args.includes('--write');
-const onlyCourse = args.includes('--course') ? args[args.indexOf('--course') + 1] : undefined;
+const arg = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const onlyCourse = arg('--course');
+const outDir = arg('--out');
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const elevenKey = process.env.ELEVENLABS_API_KEY;
-const voiceId = process.env.ELEVENLABS_VOICE_ID ?? 'sqGAgR2H07HfzhfCVXCb';
-const model = process.env.ELEVENLABS_MODEL ?? 'eleven_v3';
+const voice = process.env.VOICESTUDIO_VOICE ?? 'e74eda26';
+const voicestudio = process.env.VOICESTUDIO_CLI ?? 'voicestudio';
 
 function fail(message: string): never {
   console.error(`✗ ${message}`);
@@ -53,7 +62,8 @@ function fail(message: string): never {
 }
 
 if (!supabaseUrl || !anonKey) fail('EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_ANON_KEY manquent (--env-file=.env.local).');
-if (write && (!serviceKey || !elevenKey)) fail('--write demande SUPABASE_SERVICE_ROLE_KEY et ELEVENLABS_API_KEY dans le terminal.');
+if (write && !serviceKey) fail('--write demande SUPABASE_SERVICE_ROLE_KEY dans le terminal.');
+if (write && outDir) fail('Choisis --write (mise en ligne) ou --out (dossier local), pas les deux.');
 
 type CourseRow = { id: string; title: string; body: unknown; steps: unknown };
 
@@ -106,17 +116,42 @@ async function upload(objectPath: string, data: Uint8Array | string, contentType
   if (!res.ok) fail(`Envoi de ${objectPath} : ${res.status} ${await res.text()}`);
 }
 
-async function synthesize(text: string): Promise<Uint8Array> {
-  const res = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=${OUTPUT_FORMAT}`,
-    {
-      method: 'POST',
-      headers: { 'xi-api-key': elevenKey!, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: model, language_code: LANG }),
-    },
-  );
-  if (!res.ok) fail(`ElevenLabs : ${res.status} ${await res.text()}`);
-  return new Uint8Array(await res.arrayBuffer());
+/** Un bloc lu par VoiceStudio, en MP3 mono 22 kHz 32 kbit/s (~240 Ko par minute). */
+function synthesize(text: string): Uint8Array {
+  const dir = mkdtempSync(path.join(tmpdir(), 'lesson-audio-'));
+  try {
+    const textFile = path.join(dir, 'text.txt');
+    const wav = path.join(dir, 'raw.wav');
+    const mp3 = path.join(dir, 'clip.mp3');
+    writeFileSync(textFile, text);
+    // Graine fixe : le même texte donne la même lecture.
+    execFileSync(
+      voicestudio,
+      ['speak', '--voice', voice, '--language', LANG, '--seed', '42', '--overwrite', '-o', wav, '--text-file', textFile],
+      { stdio: ['ignore', 'ignore', 'pipe'] },
+    );
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-af', FILTER, '-ac', '1', '-ar', '22050', '-c:a', 'libmp3lame', '-b:a', '32k', mp3]);
+    return new Uint8Array(readFileSync(mp3));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** Enregistre dans un dossier, dans l'ordre de la leçon, pour écouter avant la mise en ligne. */
+function saveLocally(perCourse: { row: CourseRow; blocks: string[] }[], unique: Map<string, string>) {
+  for (const { row, blocks } of perCourse) {
+    const dir = path.join(outDir!, row.id);
+    mkdirSync(dir, { recursive: true });
+    const index: string[] = [];
+    blocks.forEach((text, i) => {
+      const name = `${String(i + 1).padStart(3, '0')}-${audioKey(text)}.mp3`;
+      writeFileSync(path.join(dir, name), synthesize(text));
+      index.push(`${name}\t${text}`);
+      console.log(`  ${row.id} ${i + 1}/${blocks.length}`);
+    });
+    writeFileSync(path.join(dir, 'textes.tsv'), index.join('\n') + '\n');
+  }
+  console.log(`✓ ${unique.size} bloc(s) dans ${outDir} (rien n'est mis en ligne).`);
 }
 
 async function main() {
@@ -139,16 +174,17 @@ async function main() {
   console.log(`Leçons haoussa : ${perCourse.length}`);
   console.log(`Blocs à enregistrer : ${unique.size} (${chars.toLocaleString('fr-FR')} caractères)`);
   console.log(`Durée estimée : ~${Math.round(minutes)} min ; poids total ~${Math.round(minutes * 0.24)} Mo`);
-  console.log(`Crédits ElevenLabs estimés (${model}) : ~${chars.toLocaleString('fr-FR')}`);
+  console.log(`Calcul VoiceStudio estimé : ~${Math.round((minutes * 6) / 60)} h (gratuit, sur cet ordinateur)`);
   console.log(`Détail par leçon : ${report}`);
-  if (!write) return console.log('Estimation seulement. Ajoute --write pour enregistrer.');
+  if (outDir) return saveLocally(perCourse, unique);
+  if (!write) return console.log('Estimation seulement. --out <dossier> pour écouter, --write pour mettre en ligne.');
 
   const online = await existingClips();
   const missing = [...unique.entries()].filter(([key]) => !online.has(key));
   console.log(`Déjà en ligne : ${unique.size - missing.length} ; à faire : ${missing.length}`);
   let done = 0;
   for (const [key, text] of missing) {
-    const audio = await synthesize(text);
+    const audio = synthesize(text);
     await upload(`${LANG}/clips/${key}.mp3`, audio, 'audio/mpeg', false);
     online.set(key, audio.byteLength);
     done += 1;
