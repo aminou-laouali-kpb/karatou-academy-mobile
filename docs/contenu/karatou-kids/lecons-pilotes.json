@@ -1,0 +1,803 @@
+{
+  "_note": "Karatou Kids : 3 modules, 1 leçon pilote complète chacun (FR/EN/HA). Format LessonContent du repo web (src/data/lessonContent.ts). Clés de quiz a-d comme le studio /admin/lecons. Les réponses sont dans le même ordre dans les 3 langues (correction serveur par position). HA : premier jet, à faire valider par un locuteur natif.",
+  "rubrique": {
+    "slug": "karatou-kids",
+    "name": "Karatou Kids",
+    "icon": "🧒🏾",
+    "description": "Des leçons courtes et ludiques pour les 6-18 ans, en français, en anglais et en haoussa.",
+    "color": "from-emerald-700 to-teal-600"
+  },
+  "modules": [
+    {
+      "slug": "kids-securite-telephone",
+      "emoji": "🛡️",
+      "ages": "12-18",
+      "level": { "fr": "Débutant", "en": "Beginner", "ha": "Mai farawa" },
+      "fr": { "title": "Mon téléphone, en sécurité", "subtitle": "Protéger mes infos, reconnaître les pièges", "description": "Pour les 12-18 ans : garder ses codes secrets, réfléchir avant de publier, réagir face aux arnaques et au harcèlement, et savoir à qui en parler." },
+      "en": { "title": "Staying Safe on My Phone", "subtitle": "Protect my info, spot the traps", "description": "For ages 12-18: keep your codes secret, think before you post, react to scams and bullying, and know who to talk to." },
+      "ha": { "title": "Tsaron Kai a Waya", "subtitle": "Kare bayanaina, gane tarko", "description": "Ga masu shekaru 12-18: ɓoye lambobin sirri, yin tunani kafin saka abu a intanet, mayar da martani ga zamba da cin zarafi, da sanin wanda za a faɗa wa." },
+      "courses": [
+        { "key": "ks1", "duration": "8 min", "pilot": true,
+          "fr": { "title": "Mes informations personnelles : ce que je ne partage jamais", "description": "Reconnaître les codes et les informations qui restent secrets." },
+          "en": { "title": "My personal information: what I never share", "description": "Recognise the codes and information that stay secret." },
+          "ha": { "title": "Bayanan sirri: abin da ba za ku taɓa bayarwa ba", "description": "Gane lambobi da bayanan da ke zama sirri." } },
+        { "key": "ks2", "duration": "8 min",
+          "fr": { "title": "Faux messages et arnaques : les reconnaître", "description": "Repérer les messages qui pressent, promettent ou menacent." },
+          "en": { "title": "Fake messages and scams: spotting them", "description": "Spot messages that rush, promise or threaten." },
+          "ha": { "title": "Saƙonnin ƙarya da zamba: yadda ake gane su", "description": "Gane saƙonnin da ke gaggautawa, yin alƙawari ko barazana." } },
+        { "key": "ks3", "duration": "8 min",
+          "fr": { "title": "Harcèlement en ligne : réagir et en parler", "description": "Savoir quoi faire quand on est visé ou témoin." },
+          "en": { "title": "Online bullying: react and speak up", "description": "Know what to do as a target or a witness." },
+          "ha": { "title": "Cin zarafi a intanet: mayar da martani da faɗa", "description": "Sanin abin da za a yi idan an shafe ku ko kun gani." } },
+        { "key": "ks4", "duration": "8 min",
+          "fr": { "title": "Un inconnu me contacte : les bons réflexes", "description": "Bloquer, signaler et prévenir un adulte de confiance." },
+          "en": { "title": "A stranger contacts me: the right reflexes", "description": "Block, report and tell a trusted adult." },
+          "ha": { "title": "Baƙo ya tuntuɓe ni: dabarun da suka dace", "description": "Toshe, kai rahoto, da faɗa wa babban mutum amintacce." } }
+      ]
+    },
+    {
+      "slug": "kids-compter-marche",
+      "emoji": "🧮",
+      "ages": "8-11",
+      "level": { "fr": "Débutant", "en": "Beginner", "ha": "Mai farawa" },
+      "fr": { "title": "Compter au marché", "subtitle": "Les nombres de tous les jours", "description": "Pour les 8-11 ans : reconnaître l'argent, additionner, rendre la monnaie et partager, avec des exemples du marché." },
+      "en": { "title": "Counting at the Market", "subtitle": "Everyday numbers", "description": "For ages 8-11: recognise money, add up, give change and share fairly, with examples from the market." },
+      "ha": { "title": "Lissafi a Kasuwa", "subtitle": "Lambobin yau da kullum", "description": "Ga masu shekaru 8-11: gane kuɗi, haɗawa, ba da canji da rabawa daidai, da misalai daga kasuwa." },
+      "courses": [
+        { "key": "km1", "duration": "8 min", "pilot": true,
+          "fr": { "title": "Les pièces et les billets en FCFA", "description": "Reconnaître l'argent et faire un petit total." },
+          "en": { "title": "FCFA coins and banknotes", "description": "Recognise money and add up a small total." },
+          "ha": { "title": "Kuɗin ƙarfe da takardun kuɗi na CFA", "description": "Gane kuɗi da yin ƙaramin lissafi." } },
+        { "key": "km2", "duration": "8 min",
+          "fr": { "title": "Additionner mes achats", "description": "Calculer le prix de plusieurs achats." },
+          "en": { "title": "Adding up my shopping", "description": "Work out the price of several items." },
+          "ha": { "title": "Haɗa abin da na saya", "description": "Lissafa farashin abubuwa da dama." } },
+        { "key": "km3", "duration": "8 min",
+          "fr": { "title": "Rendre la monnaie", "description": "Calculer ce qu'il reste après avoir payé." },
+          "en": { "title": "Giving change", "description": "Work out what is left after paying." },
+          "ha": { "title": "Ba da canji", "description": "Lissafa abin da ya rage bayan an biya." } },
+        { "key": "km4", "duration": "8 min",
+          "fr": { "title": "Partager équitablement", "description": "Diviser une somme ou des objets en parts égales." },
+          "en": { "title": "Sharing fairly", "description": "Split money or things into equal parts." },
+          "ha": { "title": "Rabawa daidai wa daida", "description": "Raba kuɗi ko abubuwa zuwa kaso daidai." } }
+      ]
+    },
+    {
+      "slug": "kids-ia-jeunes",
+      "emoji": "🤖",
+      "ages": "13-18",
+      "level": { "fr": "Débutant", "en": "Beginner", "ha": "Mai farawa" },
+      "fr": { "title": "L'IA expliquée aux jeunes", "subtitle": "Comprendre l'IA, l'utiliser avec la tête", "description": "Pour les 13-18 ans : repérer l'IA autour de soi, vérifier ses réponses, l'utiliser pour apprendre sans tricher, et réaliser un premier petit projet." },
+      "en": { "title": "AI for Young People", "subtitle": "Understand AI, use it wisely", "description": "For ages 13-18: spot AI around you, check its answers, use it to learn without cheating, and build a first small project." },
+      "ha": { "title": "AI ga Matasa", "subtitle": "Fahimtar AI, amfani da shi da hankali", "description": "Ga masu shekaru 13-18: gane AI a kewayenku, duba amsoshinsa, amfani da shi don koyo ba tare da magudi ba, da yin ƙaramin aiki na farko." },
+      "courses": [
+        { "key": "ki1", "duration": "8 min", "pilot": true,
+          "fr": { "title": "L'IA autour de moi", "description": "Repérer l'IA dans un téléphone et dire ce qu'elle fait." },
+          "en": { "title": "AI all around me", "description": "Spot AI in a phone and say what it does." },
+          "ha": { "title": "AI a kewayena", "description": "Gane AI a cikin waya da faɗin abin da yake yi." } },
+        { "key": "ki2", "duration": "8 min",
+          "fr": { "title": "Une IA peut se tromper : vérifier", "description": "Repérer une réponse fausse et la vérifier." },
+          "en": { "title": "AI can be wrong: check it", "description": "Spot a wrong answer and check it." },
+          "ha": { "title": "AI na iya yin kuskure: a tabbatar", "description": "Gane amsar da ba daidai ba da tabbatar da ita." } },
+        { "key": "ki3", "duration": "8 min",
+          "fr": { "title": "L'IA pour apprendre, pas pour tricher", "description": "Se faire expliquer plutôt que copier." },
+          "en": { "title": "AI to learn, not to cheat", "description": "Ask for explanations instead of copying." },
+          "ha": { "title": "AI don koyo, ba don magudi ba", "description": "Neman bayani maimakon kwafa." } },
+        { "key": "ki4", "duration": "8 min",
+          "fr": { "title": "Mon premier petit projet avec l'IA", "description": "Résoudre un petit problème de l'école ou du quartier." },
+          "en": { "title": "My first small project with AI", "description": "Solve a small problem at school or in the neighbourhood." },
+          "ha": { "title": "Ƙaramin aikina na farko da AI", "description": "Magance ƙaramar matsala a makaranta ko unguwa." } }
+      ]
+    }
+  ],
+  "lessons": {
+    "kids-securite-telephone/ks1": {
+      "fr": {
+        "id": "ks1",
+        "lessonNumber": 1,
+        "title": "Mes informations personnelles : ce que je ne partage jamais",
+        "objective": "À la fin de cette leçon, tu sauras reconnaître les informations qu'on ne partage jamais en ligne, et quoi faire si quelqu'un te les demande.",
+        "video": { "fr": "", "en": "", "ha": "" },
+        "content": [
+          {
+            "title": "Mes codes secrets restent à moi",
+            "body": "Ton téléphone contient des informations précieuses. Certaines sont des secrets : ton mot de passe, ton code de déverrouillage, le code secret du mobile money de la famille, ou un code reçu par SMS.\n\nCes codes sont comme la clé de ta maison. Si tu donnes la clé, quelqu'un peut entrer sans toi. Un ami, un inconnu, même quelqu'un qui dit travailler pour la compagnie de téléphone : personne n'a besoin de tes codes."
+          },
+          {
+            "title": "Mon adresse, mon école, mes photos : je réfléchis avant",
+            "body": "D'autres informations ne sont pas des codes, mais elles disent où te trouver : ton adresse, le nom de ton école, l'heure où tu rentres seul, ton numéro de téléphone.\n\nUne photo aussi peut parler. Un uniforme montre ton école. Une enseigne montre ton quartier. Avant de publier, demande-toi : « Est-ce qu'un inconnu pourrait me trouver grâce à ça ? » Si la réponse est oui, ne publie pas.\n\nEt ce qui est publié peut rester longtemps : d'autres peuvent copier une photo et la partager."
+          },
+          {
+            "title": "Quelqu'un me demande ? Je dis non et j'en parle",
+            "body": "Parfois, un message insiste : « Envoie-moi le code, c'est urgent ! » ou « Tu as gagné un cadeau, donne ton adresse. » Ces messages veulent te presser pour que tu ne réfléchisses pas.\n\nLe bon réflexe tient en trois mots : stop, non, parle. Stop : tu ne réponds pas tout de suite. Non : tu ne donnes rien. Parle : tu montres le message à un adulte de confiance, comme un parent, un grand frère, une grande sœur ou une enseignante.\n\nTu n'auras pas d'ennuis pour avoir demandé de l'aide. Demander de l'aide, c'est malin."
+          }
+        ],
+        "example": {
+          "title": "Aïcha et le faux cadeau",
+          "challenge": "Aïcha a 13 ans et vit à Zinder. Un soir, un message arrive sur le téléphone de sa mère : « Félicitations ! Tu as gagné un téléphone neuf. Pour le recevoir, envoie le code que tu vas recevoir par SMS. » Une minute après, un SMS arrive avec un code à six chiffres. Que doit faire Aïcha ?",
+          "solution": "Aïcha se souvient : stop, non, parle. Elle ne répond pas et n'envoie pas le code. Elle montre les deux messages à sa mère. Ensemble, elles comprennent que ce code sert à ouvrir le compte mobile money de la famille. Sa mère supprime le message et bloque le numéro.",
+          "impact": "L'argent de la famille est resté en sécurité. Aïcha a compris qu'un « cadeau » qui demande un code est un piège. Sa mère l'a félicitée d'être venue lui en parler."
+        },
+        "practice": {
+          "title": "Ma liste « jamais » et ma liste « je réfléchis »",
+          "instructions": [
+            "Sur une feuille, trace deux colonnes : « Je ne partage jamais » et « Je réfléchis avant de partager ».",
+            "Range ces mots dans les colonnes : mot de passe, code secret mobile money, adresse de la maison, nom de l'école, photo en uniforme, plat préféré, code reçu par SMS.",
+            "Montre ta feuille à un parent ou à un enseignant, et choisissez ensemble qui sera ton adulte de confiance si un message te gêne."
+          ],
+          "observation": "Les codes (mot de passe, code mobile money, code reçu par SMS) vont toujours dans la colonne « jamais ». L'adresse, l'école et la photo en uniforme vont dans « je réfléchis » : elles disent où te trouver. Ton plat préféré, tu peux en parler sans danger."
+        },
+        "quiz": [
+          {
+            "question": "Ton meilleur ami te demande ton mot de passe pour jouer à ta place. Que fais-tu ?",
+            "options": [
+              { "key": "a", "text": "Je le lui donne, c'est mon ami" },
+              { "key": "b", "text": "Je ne le donne pas, mon mot de passe reste à moi" },
+              { "key": "c", "text": "Je le lui donne s'il promet de le garder secret" },
+              { "key": "d", "text": "Je l'écris dans son cahier" }
+            ],
+            "answer": "b",
+            "explanation": "Un mot de passe reste secret, même pour un ami. Un ami qui connaît ton code peut l'oublier, le répéter ou se tromper. Vous pouvez jouer ensemble sans que tu donnes ton code."
+          },
+          {
+            "question": "Avant de publier une photo de toi en uniforme devant ton école, tu te demandes…",
+            "options": [
+              { "key": "a", "text": "Est-ce qu'un inconnu pourrait me trouver grâce à cette photo ?" },
+              { "key": "b", "text": "Est-ce que la photo est assez belle ?" },
+              { "key": "c", "text": "Combien de personnes vont l'aimer ?" },
+              { "key": "d", "text": "Rien, une photo ne dit rien" }
+            ],
+            "answer": "a",
+            "explanation": "L'uniforme et la façade de l'école disent où te trouver. Avant de publier, demande-toi toujours si un inconnu pourrait te retrouver."
+          },
+          {
+            "question": "Un message dit : « Urgent ! Envoie le code reçu par SMS. » Quel est le bon réflexe ?",
+            "options": [
+              { "key": "a", "text": "J'envoie vite le code" },
+              { "key": "b", "text": "Je réponds pour demander qui c'est" },
+              { "key": "c", "text": "Stop, non, parle : je n'envoie rien et je le montre à un adulte de confiance" },
+              { "key": "d", "text": "Je transfère le message à mes amis" }
+            ],
+            "answer": "c",
+            "explanation": "Un message urgent qui demande un code est un piège classique. Ne réponds pas, n'envoie rien, et montre-le à un adulte de confiance."
+          }
+        ],
+        "reflection": "Qui est ton adulte de confiance ? Écris son nom et une phrase que tu pourrais lui dire si un message te fait peur ou te gêne.",
+        "glossary": [
+          { "term": "Mot de passe", "definition": "Code secret qui protège ton compte ou ton téléphone." },
+          { "term": "Information personnelle", "definition": "Ce qui dit qui tu es ou où te trouver." },
+          { "term": "Adulte de confiance", "definition": "Grande personne que tu connais bien et qui t'aide." },
+          { "term": "Arnaque", "definition": "Piège pour te voler de l'argent ou des informations." }
+        ]
+      },
+      "en": {
+        "id": "ks1",
+        "lessonNumber": 1,
+        "title": "My personal information: what I never share",
+        "objective": "By the end of this lesson, you will know which information you never share online, and what to do if someone asks you for it.",
+        "video": { "fr": "", "en": "", "ha": "" },
+        "content": [
+          {
+            "title": "My secret codes stay mine",
+            "body": "Your phone holds precious information. Some of it is secret: your password, your phone unlock code, your family's mobile money PIN, or a code you receive by SMS.\n\nThese codes are like the key to your house. If you hand over the key, someone can get in without you. A friend, a stranger, even someone who says they work for the phone company: nobody needs your codes."
+          },
+          {
+            "title": "My address, my school, my photos: I think first",
+            "body": "Some information is not a code, but it tells people where to find you: your address, the name of your school, the time you walk home alone, your phone number.\n\nA photo can talk too. A uniform shows your school. A shop sign shows your neighbourhood. Before you post, ask yourself: \"Could a stranger find me because of this?\" If the answer is yes, don't post it.\n\nAnd what you post can stay around for a long time: other people can copy a photo and share it."
+          },
+          {
+            "title": "Someone asks? I say no and I tell someone",
+            "body": "Sometimes a message pushes you: \"Send me the code, it's urgent!\" or \"You've won a prize, send your address.\" These messages want to rush you so you don't think.\n\nThe right reflex fits in three words: stop, no, tell. Stop: don't reply straight away. No: don't give anything. Tell: show the message to a trusted adult, like a parent, an older brother or sister, or a teacher.\n\nYou won't get into trouble for asking for help. Asking for help is smart."
+          }
+        ],
+        "example": {
+          "title": "Aïcha and the fake prize",
+          "challenge": "Aïcha is 13 and lives in Zinder. One evening, a message arrives on her mother's phone: \"Congratulations! You've won a new phone. To receive it, send the code you are about to get by SMS.\" A minute later, an SMS arrives with a six-digit code. What should Aïcha do?",
+          "solution": "Aïcha remembers: stop, no, tell. She doesn't reply and doesn't send the code. She shows both messages to her mother. Together they realise that this code opens the family's mobile money account. Her mother deletes the message and blocks the number.",
+          "impact": "The family's money stayed safe. Aïcha understood that a \"prize\" that asks for a code is a trap. Her mother praised her for coming to talk to her."
+        },
+        "practice": {
+          "title": "My \"never\" list and my \"think first\" list",
+          "instructions": [
+            "On a sheet of paper, draw two columns: \"I never share\" and \"I think before I share\".",
+            "Sort these words into the columns: password, mobile money PIN, home address, school name, photo in school uniform, favourite food, code received by SMS.",
+            "Show your sheet to a parent or a teacher, and choose together who will be your trusted adult if a message bothers you."
+          ],
+          "observation": "Codes (password, mobile money PIN, SMS code) always go in the \"never\" column. Your address, your school and the photo in uniform go in \"think first\": they tell people where to find you. Your favourite food is safe to talk about."
+        },
+        "quiz": [
+          {
+            "question": "Your best friend asks for your password so they can play in your place. What do you do?",
+            "options": [
+              { "key": "a", "text": "I give it, they're my friend" },
+              { "key": "b", "text": "I don't give it, my password stays mine" },
+              { "key": "c", "text": "I give it if they promise to keep it secret" },
+              { "key": "d", "text": "I write it in their notebook" }
+            ],
+            "answer": "b",
+            "explanation": "A password stays secret, even from a friend. A friend who knows your code could forget it, repeat it or make a mistake. You can play together without giving your code."
+          },
+          {
+            "question": "Before posting a photo of yourself in uniform in front of your school, you ask yourself…",
+            "options": [
+              { "key": "a", "text": "Could a stranger find me because of this photo?" },
+              { "key": "b", "text": "Is the photo nice enough?" },
+              { "key": "c", "text": "How many people will like it?" },
+              { "key": "d", "text": "Nothing, a photo says nothing" }
+            ],
+            "answer": "a",
+            "explanation": "Your uniform and the front of your school show where to find you. Before posting, always ask whether a stranger could track you down."
+          },
+          {
+            "question": "A message says: \"Urgent! Send the code you got by SMS.\" What is the right reflex?",
+            "options": [
+              { "key": "a", "text": "I send the code quickly" },
+              { "key": "b", "text": "I reply to ask who it is" },
+              { "key": "c", "text": "Stop, no, tell: I send nothing and show it to a trusted adult" },
+              { "key": "d", "text": "I forward the message to my friends" }
+            ],
+            "answer": "c",
+            "explanation": "An urgent message asking for a code is a classic trap. Don't reply, don't send anything, and show it to a trusted adult."
+          }
+        ],
+        "reflection": "Who is your trusted adult? Write their name and one sentence you could say to them if a message scares or bothers you.",
+        "glossary": [
+          { "term": "Password", "definition": "A secret code that protects your account or phone." },
+          { "term": "Personal information", "definition": "Anything that shows who you are or where to find you." },
+          { "term": "Trusted adult", "definition": "A grown-up you know well who helps you." },
+          { "term": "Scam", "definition": "A trick to steal your money or information." }
+        ]
+      },
+      "ha": {
+        "id": "ks1",
+        "lessonNumber": 1,
+        "title": "Bayanan sirri: abin da ba za ku taɓa bayarwa ba",
+        "objective": "Bayan wannan darasi, za ku iya gane bayanan da ba a taɓa bayarwa a intanet, da abin da za ku yi idan wani ya nemi su.",
+        "video": { "fr": "", "en": "", "ha": "" },
+        "content": [
+          {
+            "title": "Lambobin sirrinku naku ne kaɗai",
+            "body": "Wayarku tana ɗauke da bayanai masu daraja. Wasu sirri ne: kalmar sirri (password), lambar buɗe waya, lambar sirrin kuɗin waya (mobile money) na iyali, ko lambar da ta zo ta SMS.\n\nWaɗannan lambobi kamar makullin gida suke. Idan kun ba da makulli, wani zai iya shiga ba tare da ku ba. Aboki, baƙo, ko wanda ya ce yana aiki da kamfanin waya: babu wanda yake buƙatar lambobinku."
+          },
+          {
+            "title": "Adireshi, makaranta, hotuna: ku yi tunani tukuna",
+            "body": "Wasu bayanai ba lambobi ba ne, amma suna nuna inda za a same ku: adireshin gidanku, sunan makarantarku, lokacin da kuke dawowa gida ku kaɗai, lambar wayarku.\n\nHoto ma yana magana. Kayan makaranta suna nuna makarantarku. Allon shago yana nuna unguwarku. Kafin ku saka hoto, ku tambayi kanku: « Shin baƙo zai iya gano ni ta wannan? » Idan amsar e ce, kada ku saka.\n\nAbin da aka saka a intanet zai iya daɗewa: wasu za su iya kwafar hoto su yaɗa shi."
+          },
+          {
+            "title": "Wani ya nema? Na ƙi, kuma na faɗa",
+            "body": "Wani lokaci saƙo yakan matsa: « Turo min lambar, gaggawa ce! » ko « Kun ci kyauta, ku turo adireshinku. » Irin waɗannan saƙonni suna son su gaggauta ku don kada ku yi tunani.\n\nDabarar tana cikin kalmomi uku: tsaya, ƙi, faɗa. Tsaya: kada ku amsa nan take. Ƙi: kada ku bayar da komai. Faɗa: ku nuna saƙon ga babban mutum da kuka amince da shi, kamar uwa, uba, babban yaya ko malama.\n\nBa za a hukunta ku ba don kun nemi taimako. Neman taimako alama ce ta hikima."
+          }
+        ],
+        "example": {
+          "title": "Aisha da kyautar ƙarya",
+          "challenge": "Aisha 'yar shekara 13 ce, tana zaune a Zinder. Wata maraice, saƙo ya shigo wayar mahaifiyarta: « Barka! Kin ci sabuwar waya. Don karɓar ta, turo lambar da za ta zo miki ta SMS. » Bayan minti ɗaya, SMS ya zo da lamba mai lambobi shida. Me ya kamata Aisha ta yi?",
+          "solution": "Aisha ta tuna: tsaya, ƙi, faɗa. Ba ta amsa ba, kuma ba ta tura lambar ba. Ta nuna saƙonnin biyu ga mahaifiyarta. Tare suka gane cewa wannan lambar tana buɗe asusun kuɗin waya na iyali. Mahaifiyarta ta goge saƙon, ta kuma toshe lambar.",
+          "impact": "Kuɗin iyali sun tsira. Aisha ta fahimci cewa « kyauta » da ke neman lamba tarko ne. Mahaifiyarta ta yaba mata saboda ta zo ta faɗa mata."
+        },
+        "practice": {
+          "title": "Jerina na « ko kaɗan » da na « sai na yi tunani »",
+          "instructions": [
+            "A kan takarda, ku zana rukuni biyu: « Ba zan taɓa bayarwa ba » da « Sai na yi tunani kafin in bayar ».",
+            "Ku rarraba waɗannan kalmomi a cikin rukunan: kalmar sirri, lambar sirrin kuɗin waya, adireshin gida, sunan makaranta, hoto da kayan makaranta, abincin da kuka fi so, lambar da ta zo ta SMS.",
+            "Ku nuna takardar ga iyaye ko malami, ku zaɓi tare wanda zai zama babban mutum da kuka amince da shi idan wani saƙo ya dame ku."
+          ],
+          "observation": "Lambobi (kalmar sirri, lambar kuɗin waya, lambar SMS) koyaushe suna cikin rukunin « ba zan taɓa bayarwa ba ». Adireshi, makaranta da hoto da kayan makaranta suna cikin « sai na yi tunani »: suna nuna inda za a same ku. Abincin da kuka fi so kuwa, kuna iya faɗa ba tare da haɗari ba."
+        },
+        "quiz": [
+          {
+            "question": "Babban abokinku ya nemi kalmar sirrinku don ya yi wasa a madadinku. Me za ku yi?",
+            "options": [
+              { "key": "a", "text": "Zan ba shi, abokina ne" },
+              { "key": "b", "text": "Ba zan ba shi ba, kalmar sirrina tawa ce" },
+              { "key": "c", "text": "Zan ba shi idan ya yi alƙawarin ɓoye ta" },
+              { "key": "d", "text": "Zan rubuta ta a littafinsa" }
+            ],
+            "answer": "b",
+            "explanation": "Kalmar sirri sirri ce, ko ga aboki. Aboki da ya san lambarku zai iya mantawa, ya faɗa wa wani, ko ya yi kuskure. Kuna iya wasa tare ba tare da kun ba shi lambarku ba."
+          },
+          {
+            "question": "Kafin ku saka hotonku da kayan makaranta a gaban makarantarku, kuna tambayar kanku…",
+            "options": [
+              { "key": "a", "text": "Shin baƙo zai iya gano ni ta wannan hoton?" },
+              { "key": "b", "text": "Shin hoton ya yi kyau sosai?" },
+              { "key": "c", "text": "Mutane nawa za su so shi?" },
+              { "key": "d", "text": "Babu komai, hoto ba ya faɗin komai" }
+            ],
+            "answer": "a",
+            "explanation": "Kayan makaranta da ƙofar makarantarku suna nuna inda za a same ku. Kafin ku saka hoto, koyaushe ku tambayi ko baƙo zai iya gano ku."
+          },
+          {
+            "question": "Saƙo ya ce: « Gaggawa! Turo lambar da ta zo ta SMS. » Wace dabara ce ta dace?",
+            "options": [
+              { "key": "a", "text": "Zan tura lambar da sauri" },
+              { "key": "b", "text": "Zan amsa in tambayi ko wane ne" },
+              { "key": "c", "text": "Tsaya, ƙi, faɗa: ba zan tura komai ba, zan nuna wa babban mutum da na amince da shi" },
+              { "key": "d", "text": "Zan tura saƙon ga abokaina" }
+            ],
+            "answer": "c",
+            "explanation": "Saƙon gaggawa da ke neman lamba tarko ne da aka saba gani. Kada ku amsa, kada ku tura komai, ku nuna shi ga babban mutum da kuka amince da shi."
+          }
+        ],
+        "reflection": "Wane ne babban mutum da kuka amince da shi? Ku rubuta sunansa da jumla ɗaya da za ku iya faɗa masa idan wani saƙo ya tsoratar da ku ko ya dame ku.",
+        "glossary": [
+          { "term": "Kalmar sirri", "definition": "Lambar sirri da ke kare asusunku ko wayarku." },
+          { "term": "Bayanan sirri", "definition": "Abin da ke nuna ko wane ne ku ko inda kuke." },
+          { "term": "Babban mutum amintacce", "definition": "Babba da kuka sani sosai, wanda ke taimaka muku." },
+          { "term": "Zamba", "definition": "Tarko don sace kuɗi ko bayanai." }
+        ]
+      }
+    },
+    "kids-compter-marche/km1": {
+      "fr": {
+        "id": "km1",
+        "lessonNumber": 1,
+        "title": "Les pièces et les billets en FCFA",
+        "objective": "À la fin de cette leçon, tu sauras reconnaître les pièces et les billets en francs CFA, et calculer le prix de deux petits achats.",
+        "video": { "fr": "", "en": "", "ha": "" },
+        "content": [
+          {
+            "title": "Pièces et billets : l'argent qu'on touche",
+            "body": "Au marché, on paie en francs CFA. On écrit FCFA. Il y a des pièces, en métal, et des billets, en papier.\n\nLes pièces les plus courantes valent 5, 10, 25, 50, 100, 200 et 500 francs. Les billets valent 500, 1 000, 2 000, 5 000 et 10 000 francs. Le nombre écrit dessus te dit combien ils valent."
+          },
+          {
+            "title": "Plus le nombre est grand, plus ça vaut",
+            "body": "Pour savoir quelle pièce vaut le plus, regarde le nombre écrit dessus, pas sa taille.\n\n100 francs valent plus que 50 francs. Un billet de 1 000 francs vaut autant que 10 pièces de 100 francs. On peut payer la même somme de plusieurs façons."
+          },
+          {
+            "title": "J'additionne mes achats",
+            "body": "Moussa achète des beignets à 100 francs et un sachet de lait à 150 francs. Pour savoir combien il paie, il additionne : 100 + 150 = 250 francs.\n\nAstuce : commence par les centaines, puis ajoute le reste. 100 + 100 = 200, puis 200 + 50 = 250. Les prix de cette leçon sont des exemples."
+          }
+        ],
+        "example": {
+          "title": "Zeinabou fait les courses pour sa maman",
+          "challenge": "Zeinabou a 9 ans et habite à Maradi. Sa maman lui donne une pièce de 500 francs pour acheter du pain à 200 francs et des arachides à 100 francs. Zeinabou se demande : est-ce que j'ai assez d'argent ? Combien va-t-il me rester ?",
+          "solution": "Zeinabou additionne : 200 + 100 = 300 francs. 300 est plus petit que 500, donc elle a assez d'argent. Pour savoir ce qui reste, elle compte de 300 jusqu'à 500 : 300 + 100 = 400, puis 400 + 100 = 500. Il lui reste 200 francs.",
+          "impact": "Zeinabou paie sans hésiter et vérifie la monnaie que le vendeur lui rend : deux pièces de 100 francs. À la maison, elle explique son calcul à sa maman, qui est fière d'elle."
+        },
+        "practice": {
+          "title": "Joue à la marchande ou au marchand",
+          "instructions": [
+            "Avec un frère, une sœur ou des amis, prépare des petits papiers et écris dessus 5, 10, 25, 50, 100, 200 et 500. Ce sont tes pièces.",
+            "Choisis deux objets de la maison et donne-leur un prix pour le jeu, par exemple 100 francs et 50 francs.",
+            "Un joueur achète les deux objets. Additionnez les prix et payez avec les pièces en papier. Puis changez de rôle."
+          ],
+          "observation": "Tu remarques qu'on peut payer la même somme avec des pièces différentes : 150 francs, c'est une pièce de 100 et une de 50, ou trois pièces de 50. Plus tu joues, plus tu calcules vite dans ta tête."
+        },
+        "quiz": [
+          {
+            "question": "Quel billet vaut le plus ?",
+            "options": [
+              { "key": "a", "text": "1 000 FCFA" },
+              { "key": "b", "text": "500 FCFA" },
+              { "key": "c", "text": "10 000 FCFA" },
+              { "key": "d", "text": "2 000 FCFA" }
+            ],
+            "answer": "c",
+            "explanation": "10 000 est le plus grand nombre : ce billet vaut le plus. Pour comparer, regarde toujours le nombre écrit dessus."
+          },
+          {
+            "question": "Moussa achète des beignets à 100 francs et du lait à 150 francs. Combien paie-t-il ?",
+            "options": [
+              { "key": "a", "text": "200 francs" },
+              { "key": "b", "text": "250 francs" },
+              { "key": "c", "text": "150 francs" },
+              { "key": "d", "text": "300 francs" }
+            ],
+            "answer": "b",
+            "explanation": "100 + 150 = 250. Commence par 100 + 100 = 200, puis ajoute 50."
+          },
+          {
+            "question": "Combien de pièces de 100 francs faut-il pour faire 1 000 francs ?",
+            "options": [
+              { "key": "a", "text": "10" },
+              { "key": "b", "text": "5" },
+              { "key": "c", "text": "100" },
+              { "key": "d", "text": "2" }
+            ],
+            "answer": "a",
+            "explanation": "100, 200, 300… En comptant de 100 en 100, on arrive à 1 000 après 10 pièces."
+          }
+        ],
+        "reflection": "Pense à la dernière fois que tu as acheté quelque chose. Qu'as-tu acheté, et avec quelles pièces ou quels billets as-tu payé ?",
+        "glossary": [
+          { "term": "FCFA", "definition": "Monnaie du Niger et d'autres pays d'Afrique de l'Ouest." },
+          { "term": "Pièce", "definition": "Argent en métal, qui vaut une petite somme." },
+          { "term": "Billet", "definition": "Argent en papier, qui vaut une plus grande somme." },
+          { "term": "Additionner", "definition": "Mettre des nombres ensemble pour trouver le total." }
+        ]
+      },
+      "en": {
+        "id": "km1",
+        "lessonNumber": 1,
+        "title": "FCFA coins and banknotes",
+        "objective": "By the end of this lesson, you will be able to recognise CFA franc coins and banknotes, and work out the price of two small purchases.",
+        "video": { "fr": "", "en": "", "ha": "" },
+        "content": [
+          {
+            "title": "Coins and notes: money you can hold",
+            "body": "At the market, we pay in CFA francs. We write FCFA. There are coins, made of metal, and banknotes, made of paper.\n\nThe most common coins are worth 5, 10, 25, 50, 100, 200 and 500 francs. The banknotes are worth 500, 1,000, 2,000, 5,000 and 10,000 francs. The number written on them tells you how much they are worth."
+          },
+          {
+            "title": "The bigger the number, the more it is worth",
+            "body": "To know which coin is worth more, look at the number written on it, not at its size.\n\n100 francs is worth more than 50 francs. One 1,000 franc note is worth the same as ten 100 franc coins. You can pay the same amount in different ways."
+          },
+          {
+            "title": "I add up my shopping",
+            "body": "Moussa buys fritters for 100 francs and a bag of milk for 150 francs. To know how much he pays, he adds: 100 + 150 = 250 francs.\n\nTip: start with the hundreds, then add the rest. 100 + 100 = 200, then 200 + 50 = 250. The prices in this lesson are only examples."
+          }
+        ],
+        "example": {
+          "title": "Zeinabou goes shopping for her mum",
+          "challenge": "Zeinabou is 9 and lives in Maradi. Her mum gives her a 500 franc coin to buy bread for 200 francs and peanuts for 100 francs. Zeinabou wonders: do I have enough money? How much will I have left?",
+          "solution": "Zeinabou adds: 200 + 100 = 300 francs. 300 is less than 500, so she has enough money. To find what is left, she counts up from 300 to 500: 300 + 100 = 400, then 400 + 100 = 500. She has 200 francs left.",
+          "impact": "Zeinabou pays without hesitating and checks the change the seller gives her: two 100 franc coins. Back home, she explains her calculation to her mum, who is proud of her."
+        },
+        "practice": {
+          "title": "Play market",
+          "instructions": [
+            "With a brother, a sister or friends, make small pieces of paper and write 5, 10, 25, 50, 100, 200 and 500 on them. These are your coins.",
+            "Choose two objects at home and give them a price for the game, for example 100 francs and 50 francs.",
+            "One player buys both objects. Add up the prices and pay with the paper coins. Then swap roles."
+          ],
+          "observation": "You notice that you can pay the same amount with different coins: 150 francs is one 100 coin and one 50 coin, or three 50 coins. The more you play, the faster you calculate in your head."
+        },
+        "quiz": [
+          {
+            "question": "Which banknote is worth the most?",
+            "options": [
+              { "key": "a", "text": "1,000 FCFA" },
+              { "key": "b", "text": "500 FCFA" },
+              { "key": "c", "text": "10,000 FCFA" },
+              { "key": "d", "text": "2,000 FCFA" }
+            ],
+            "answer": "c",
+            "explanation": "10,000 is the biggest number, so this note is worth the most. To compare, always look at the number written on it."
+          },
+          {
+            "question": "Moussa buys fritters for 100 francs and milk for 150 francs. How much does he pay?",
+            "options": [
+              { "key": "a", "text": "200 francs" },
+              { "key": "b", "text": "250 francs" },
+              { "key": "c", "text": "150 francs" },
+              { "key": "d", "text": "300 francs" }
+            ],
+            "answer": "b",
+            "explanation": "100 + 150 = 250. Start with 100 + 100 = 200, then add 50."
+          },
+          {
+            "question": "How many 100 franc coins make 1,000 francs?",
+            "options": [
+              { "key": "a", "text": "10" },
+              { "key": "b", "text": "5" },
+              { "key": "c", "text": "100" },
+              { "key": "d", "text": "2" }
+            ],
+            "answer": "a",
+            "explanation": "100, 200, 300… Counting in hundreds, you reach 1,000 after 10 coins."
+          }
+        ],
+        "reflection": "Think of the last time you bought something. What did you buy, and which coins or notes did you pay with?",
+        "glossary": [
+          { "term": "FCFA", "definition": "The money of Niger and other West African countries." },
+          { "term": "Coin", "definition": "Metal money, worth a small amount." },
+          { "term": "Banknote", "definition": "Paper money, worth a bigger amount." },
+          { "term": "Add", "definition": "Put numbers together to find the total." }
+        ]
+      },
+      "ha": {
+        "id": "km1",
+        "lessonNumber": 1,
+        "title": "Kuɗin ƙarfe da takardun kuɗi na CFA",
+        "objective": "Bayan wannan darasi, za ku iya gane kuɗin ƙarfe da takardun kuɗi na sefa (CFA), ku kuma lissafa farashin ƙananan sayayya biyu.",
+        "video": { "fr": "", "en": "", "ha": "" },
+        "content": [
+          {
+            "title": "Kuɗin ƙarfe da na takarda",
+            "body": "A kasuwa, ana biya da sefa. Ana rubuta shi FCFA. Akwai kuɗin ƙarfe, da kuma takardun kuɗi.\n\nKuɗin ƙarfe da aka fi amfani da su na 5, 10, 25, 50, 100, 200 da 500 ne. Takardun kuɗi kuma na 500, 1 000, 2 000, 5 000 da 10 000 ne. Lambar da aka rubuta a kansu tana nuna darajarsu."
+          },
+          {
+            "title": "Babbar lamba, babbar daraja",
+            "body": "Don sanin wanne ya fi daraja, ku duba lambar da aka rubuta a kai, ba girmansa ba.\n\n100 ya fi 50 daraja. Takardar 1 000 ɗaya daidai take da kuɗin ƙarfe goma na 100. Ana iya biyan kuɗi ɗaya ta hanyoyi da dama."
+          },
+          {
+            "title": "Ina haɗa abin da na saya",
+            "body": "Musa ya sayi ƙosai na 100 da ledar madara ta 150. Don sanin nawa zai biya, sai ya haɗa: 100 + 150 = 250.\n\nDabara: ku fara da ɗari-ɗari, sannan ku ƙara sauran. 100 + 100 = 200, sannan 200 + 50 = 250. Farashin da ke cikin wannan darasi misali ne kawai."
+          }
+        ],
+        "example": {
+          "title": "Zainabu tana yi wa mahaifiyarta sayayya",
+          "challenge": "Zainabu 'yar shekara 9 ce, tana zaune a Maraɗi. Mahaifiyarta ta ba ta kuɗin ƙarfe na 500 don ta sayi burodi na 200 da gyaɗa ta 100. Zainabu tana tambayar kanta: shin kuɗina ya isa? Nawa zai rage min?",
+          "solution": "Zainabu ta haɗa: 200 + 100 = 300. 300 bai kai 500 ba, don haka kuɗinta ya isa. Don sanin abin da zai rage, ta ƙirga daga 300 zuwa 500: 300 + 100 = 400, sannan 400 + 100 = 500. Saura 200 ne.",
+          "impact": "Zainabu ta biya ba tare da shakka ba, ta kuma duba canjin da mai sayarwa ya ba ta: kuɗin ƙarfe biyu na 100. Da ta koma gida, ta bayyana lissafinta ga mahaifiyarta, wadda ta yi alfahari da ita."
+        },
+        "practice": {
+          "title": "Ku yi wasan kasuwa",
+          "instructions": [
+            "Tare da ɗan'uwa, 'yar'uwa ko abokai, ku shirya ƙananan takardu, ku rubuta 5, 10, 25, 50, 100, 200 da 500 a kansu. Su ne kuɗinku.",
+            "Ku zaɓi abubuwa biyu a gida, ku ba su farashi don wasan, misali 100 da 50.",
+            "Ɗaya daga cikinku ya sayi abubuwan biyu. Ku haɗa farashin, ku biya da kuɗin takarda. Sannan ku canza matsayi."
+          ],
+          "observation": "Kuna lura cewa ana iya biyan kuɗi ɗaya da kuɗaɗe daban-daban: 150 kuɗin ƙarfe ɗaya na 100 ne da ɗaya na 50, ko kuma uku na 50. Yawan wasa, yawan saurin lissafi a cikin kai."
+        },
+        "quiz": [
+          {
+            "question": "Wace takardar kuɗi ta fi daraja?",
+            "options": [
+              { "key": "a", "text": "1 000 FCFA" },
+              { "key": "b", "text": "500 FCFA" },
+              { "key": "c", "text": "10 000 FCFA" },
+              { "key": "d", "text": "2 000 FCFA" }
+            ],
+            "answer": "c",
+            "explanation": "10 000 ita ce lamba mafi girma, don haka wannan takardar ta fi daraja. Don kwatanta, koyaushe ku duba lambar da aka rubuta a kai."
+          },
+          {
+            "question": "Musa ya sayi ƙosai na 100 da madara ta 150. Nawa zai biya?",
+            "options": [
+              { "key": "a", "text": "200" },
+              { "key": "b", "text": "250" },
+              { "key": "c", "text": "150" },
+              { "key": "d", "text": "300" }
+            ],
+            "answer": "b",
+            "explanation": "100 + 150 = 250. Ku fara da 100 + 100 = 200, sannan ku ƙara 50."
+          },
+          {
+            "question": "Kuɗin ƙarfe na 100 guda nawa ake buƙata don samun 1 000?",
+            "options": [
+              { "key": "a", "text": "10" },
+              { "key": "b", "text": "5" },
+              { "key": "c", "text": "100" },
+              { "key": "d", "text": "2" }
+            ],
+            "answer": "a",
+            "explanation": "100, 200, 300… Idan kuka ƙirga ɗari-ɗari, za ku kai 1 000 bayan kuɗi guda goma."
+          }
+        ],
+        "reflection": "Ku tuna lokacin ƙarshe da kuka sayi wani abu. Me kuka saya, kuma da wane kuɗi kuka biya?",
+        "glossary": [
+          { "term": "FCFA (sefa)", "definition": "Kuɗin Nijar da wasu ƙasashen Afirka ta Yamma." },
+          { "term": "Kuɗin ƙarfe", "definition": "Kuɗi na ƙarfe, mai ƙaramar daraja." },
+          { "term": "Takardar kuɗi", "definition": "Kuɗi na takarda, mai babbar daraja." },
+          { "term": "Haɗawa", "definition": "Sanya lambobi tare don samun jimilla." }
+        ]
+      }
+    },
+    "kids-ia-jeunes/ki1": {
+      "fr": {
+        "id": "ki1",
+        "lessonNumber": 1,
+        "title": "L'IA autour de moi",
+        "objective": "À la fin de cette leçon, tu sauras repérer l'IA dans un téléphone et dire ce qu'elle fait : reconnaître, prédire ou produire.",
+        "video": { "fr": "", "en": "", "ha": "" },
+        "content": [
+          {
+            "title": "L'IA, c'est un programme qui a appris",
+            "body": "L'intelligence artificielle, ou IA, n'est pas un robot de film. C'est un programme qui a appris à partir de beaucoup d'exemples.\n\nPense à l'écriture de ton professeur : tu l'as vue des centaines de fois, alors tu la reconnais. L'IA fait pareil avec des milliers de photos, de textes ou de sons. Ensuite, elle peut traiter des cas qu'elle n'a jamais vus."
+          },
+          {
+            "title": "Trois gestes : reconnaître, prédire, produire",
+            "body": "Reconnaître : le téléphone retrouve des visages dans tes photos, ou écrit ce que tu dictes à voix haute.\n\nPrédire : le clavier devine ton prochain mot. Tu tapes « On se voit », il propose « demain ».\n\nProduire : un assistant comme Gemini, ChatGPT ou Claude écrit un texte quand tu lui poses une question."
+          },
+          {
+            "title": "Le test de la règle fixe",
+            "body": "Tous les programmes ne sont pas des IA. La calculatrice suit une règle fixe : 2 + 2 donnera toujours 4. Elle n'a rien appris, ce n'est pas une IA.\n\nRetiens ce test : si un programme suit seulement des règles écrites à l'avance, ce n'est pas une IA. S'il a appris d'exemples et qu'il reconnaît, prédit ou produit, c'est une IA.\n\nAttention : une IA peut se tromper. Elle donne la réponse la plus probable, pas toujours la vraie."
+          }
+        ],
+        "example": {
+          "title": "Ibrahim mène l'enquête dans son téléphone",
+          "challenge": "Ibrahim a 14 ans et va au collège à Tahoua. Il doit faire un exposé : « Où se cache l'IA dans nos vies ? » Il pense que l'IA, c'est seulement dans les films. Son grand frère lui prête son téléphone pour enquêter.",
+          "solution": "Dans Google Photos, Ibrahim cherche « chèvre » : les photos de chèvres apparaissent. C'est l'IA qui reconnaît. Dans WhatsApp, il tape « Bonne » et le clavier propose « nuit » : l'IA prédit. Puis il ouvre la calculatrice : 12 × 3 = 36, à chaque fois. Pas d'IA ici, c'est une règle fixe.",
+          "impact": "Le jour de l'exposé, Ibrahim montre trois exemples à sa classe et explique le test de la règle fixe. Ses camarades se mettent à chercher l'IA dans les téléphones de leur famille."
+        },
+        "practice": {
+          "title": "Enquête : trouve l'IA à la maison",
+          "instructions": [
+            "Avec l'accord d'un parent, prends un téléphone de la famille.",
+            "Trouve deux applications qui utilisent l'IA. Pour chacune, écris son geste : reconnaître, prédire ou produire.",
+            "Trouve aussi un programme qui suit une règle fixe (calculatrice, réveil, minuteur) et explique pourquoi ce n'est pas une IA."
+          ],
+          "observation": "Tu découvres que l'IA est déjà dans des outils de tous les jours : le clavier, les photos, la traduction. La calculatrice et le réveil, eux, obéissent à une règle fixe. Tu sais maintenant faire la différence."
+        },
+        "quiz": [
+          {
+            "question": "Qu'est-ce qu'une IA ?",
+            "options": [
+              { "key": "a", "text": "Un robot qui pense comme un humain" },
+              { "key": "b", "text": "Un jeu vidéo" },
+              { "key": "c", "text": "Une calculatrice très rapide" },
+              { "key": "d", "text": "Un programme qui a appris à partir d'exemples" }
+            ],
+            "answer": "d",
+            "explanation": "Une IA est un programme qui a appris à partir de beaucoup d'exemples. Elle ne pense pas comme un humain, et une calculatrice n'est pas une IA."
+          },
+          {
+            "question": "Le clavier propose « demain » après « On se voit ». Quel geste de l'IA est-ce ?",
+            "options": [
+              { "key": "a", "text": "Reconnaître" },
+              { "key": "b", "text": "Prédire" },
+              { "key": "c", "text": "Produire" },
+              { "key": "d", "text": "Aucun, c'est une règle fixe" }
+            ],
+            "answer": "b",
+            "explanation": "Le clavier devine le mot suivant le plus probable. Deviner la suite, c'est prédire."
+          },
+          {
+            "question": "Pourquoi la calculatrice n'est-elle pas une IA ?",
+            "options": [
+              { "key": "a", "text": "Parce qu'elle est trop petite" },
+              { "key": "b", "text": "Parce qu'elle fait des erreurs" },
+              { "key": "c", "text": "Parce qu'elle suit une règle fixe, sans rien apprendre" },
+              { "key": "d", "text": "Parce qu'elle n'a pas Internet" }
+            ],
+            "answer": "c",
+            "explanation": "La calculatrice suit des règles écrites à l'avance : 2 + 2 donne toujours 4. Elle n'a rien appris à partir d'exemples."
+          }
+        ],
+        "reflection": "Dans ta vie, à l'école ou au marché, où une IA pourrait-elle t'aider ? Et où faudrait-il faire attention à ses erreurs ?",
+        "glossary": [
+          { "term": "IA (intelligence artificielle)", "definition": "Programme qui a appris à partir de beaucoup d'exemples." },
+          { "term": "Reconnaître", "definition": "Trouver ce qu'il y a dans une image ou un son." },
+          { "term": "Prédire", "definition": "Deviner la suite la plus probable." },
+          { "term": "Règle fixe", "definition": "Instruction écrite à l'avance, appliquée toujours pareil." }
+        ]
+      },
+      "en": {
+        "id": "ki1",
+        "lessonNumber": 1,
+        "title": "AI all around me",
+        "objective": "By the end of this lesson, you will be able to spot AI in a phone and say what it does: recognise, predict or produce.",
+        "video": { "fr": "", "en": "", "ha": "" },
+        "content": [
+          {
+            "title": "AI is a program that has learned",
+            "body": "Artificial intelligence, or AI, is not a movie robot. It is a computer program that has learned from lots of examples.\n\nThink of your teacher's handwriting: you have seen it hundreds of times, so you recognise it. AI does the same with thousands of photos, texts or sounds. Then it can handle cases it has never seen before."
+          },
+          {
+            "title": "Three actions: recognise, predict, produce",
+            "body": "Recognise: the phone finds faces in your photos, or types what you say out loud.\n\nPredict: the keyboard guesses your next word. You type \"See you\", it suggests \"tomorrow\".\n\nProduce: an assistant like Gemini, ChatGPT or Claude writes a text when you ask it a question."
+          },
+          {
+            "title": "The fixed-rule test",
+            "body": "Not every program is AI. A calculator follows a fixed rule: 2 + 2 will always give 4. It has learned nothing, so it is not AI.\n\nRemember this test: if a program only follows rules written in advance, it is not AI. If it has learned from examples and it recognises, predicts or produces, it is AI.\n\nCareful: AI can make mistakes. It gives the most likely answer, not always the true one."
+          }
+        ],
+        "example": {
+          "title": "Ibrahim investigates his phone",
+          "challenge": "Ibrahim is 14 and goes to secondary school in Tahoua. He has to give a talk: \"Where is AI hiding in our lives?\" He thinks AI only exists in films. His big brother lends him his phone so he can investigate.",
+          "solution": "In Google Photos, Ibrahim searches for \"goat\": the photos of goats appear. That is AI recognising. In WhatsApp, he types \"Good\" and the keyboard suggests \"night\": AI predicting. Then he opens the calculator: 12 × 3 = 36, every time. No AI here, it is a fixed rule.",
+          "impact": "On the day of the talk, Ibrahim shows his class three examples and explains the fixed-rule test. His classmates start looking for AI on their families' phones."
+        },
+        "practice": {
+          "title": "Investigation: find AI at home",
+          "instructions": [
+            "With a parent's permission, take a family phone.",
+            "Find two apps that use AI. For each one, write down its action: recognise, predict or produce.",
+            "Also find a program that follows a fixed rule (calculator, alarm clock, timer) and explain why it is not AI."
+          ],
+          "observation": "You discover that AI is already in everyday tools: the keyboard, photos, translation. The calculator and the alarm clock follow a fixed rule. Now you know the difference."
+        },
+        "quiz": [
+          {
+            "question": "What is AI?",
+            "options": [
+              { "key": "a", "text": "A robot that thinks like a human" },
+              { "key": "b", "text": "A video game" },
+              { "key": "c", "text": "A very fast calculator" },
+              { "key": "d", "text": "A program that has learned from examples" }
+            ],
+            "answer": "d",
+            "explanation": "AI is a program that has learned from lots of examples. It does not think like a human, and a calculator is not AI."
+          },
+          {
+            "question": "The keyboard suggests \"tomorrow\" after \"See you\". Which AI action is this?",
+            "options": [
+              { "key": "a", "text": "Recognise" },
+              { "key": "b", "text": "Predict" },
+              { "key": "c", "text": "Produce" },
+              { "key": "d", "text": "None, it is a fixed rule" }
+            ],
+            "answer": "b",
+            "explanation": "The keyboard guesses the most likely next word. Guessing what comes next is predicting."
+          },
+          {
+            "question": "Why is a calculator not AI?",
+            "options": [
+              { "key": "a", "text": "Because it is too small" },
+              { "key": "b", "text": "Because it makes mistakes" },
+              { "key": "c", "text": "Because it follows a fixed rule and learns nothing" },
+              { "key": "d", "text": "Because it has no internet" }
+            ],
+            "answer": "c",
+            "explanation": "A calculator follows rules written in advance: 2 + 2 always gives 4. It has not learned from examples."
+          }
+        ],
+        "reflection": "In your life, at school or at the market, where could AI help you? And where should you watch out for its mistakes?",
+        "glossary": [
+          { "term": "AI (artificial intelligence)", "definition": "A program that has learned from lots of examples." },
+          { "term": "Recognise", "definition": "Find what is in a picture or a sound." },
+          { "term": "Predict", "definition": "Guess the most likely next thing." },
+          { "term": "Fixed rule", "definition": "An instruction written in advance, always applied the same way." }
+        ]
+      },
+      "ha": {
+        "id": "ki1",
+        "lessonNumber": 1,
+        "title": "AI a kewayena",
+        "objective": "Bayan wannan darasi, za ku iya gane AI a cikin waya, ku kuma faɗi abin da yake yi: ganewa, hasashe ko samarwa.",
+        "video": { "fr": "", "en": "", "ha": "" },
+        "content": [
+          {
+            "title": "AI shiri ne da ya koya",
+            "body": "Basirar da aka ƙirƙira, wato AI, ba mutum-mutumin fim ba ne. Shiri ne na kwamfuta da ya koya daga misalai masu yawa.\n\nKu yi tunanin rubutun malaminku: kun gan shi sau ɗaruruwa, shi ya sa kuke gane shi. AI ma haka yake yi da dubban hotuna, rubuce-rubuce ko sautuka. Daga nan, yana iya magance abubuwan da bai taɓa gani ba."
+          },
+          {
+            "title": "Ayyuka uku: ganewa, hasashe, samarwa",
+            "body": "Ganewa: waya tana gano fuskoki a cikin hotunanku, ko tana rubuta abin da kuka faɗa da baki.\n\nHasashe: madannin rubutu yana zaton kalmarku ta gaba. Kuna rubuta « Sai », sai ya ba da shawarar « gobe ».\n\nSamarwa: mataimaki kamar Gemini, ChatGPT ko Claude yana rubuta bayani idan kuka yi masa tambaya."
+          },
+          {
+            "title": "Gwajin ka'idar da ba ta canzawa",
+            "body": "Ba kowane shiri ne AI ba. Na'urar lissafi tana bin ka'idar da ba ta canzawa: 2 + 2 koyaushe 4 ne. Ba ta koyi komai ba, don haka ba AI ba ce.\n\nKu riƙe wannan gwaji: idan shiri yana bin ka'idojin da aka rubuta tun farko kawai, ba AI ba ne. Idan ya koya daga misalai, kuma yana ganewa, hasashe ko samarwa, to AI ne.\n\nKu kula: AI na iya yin kuskure. Yana ba da amsar da ta fi yiwuwa, ba koyaushe ta gaskiya ba."
+          }
+        ],
+        "example": {
+          "title": "Ibrahim yana bincike a wayarsa",
+          "challenge": "Ibrahim ɗan shekara 14 ne, ɗalibi a makarantar sakandare a Tawa. Dole ne ya gabatar da jawabi: « Ina AI yake ɓoye a rayuwarmu? » Yana tsammanin AI yana cikin fina-finai ne kawai. Babban yayansa ya ara masa wayarsa don ya yi bincike.",
+          "solution": "A cikin Google Photos, Ibrahim ya nemi « akuya »: hotunan awaki suka bayyana. Wannan AI ne yake ganewa. A WhatsApp, ya rubuta « Sai », sai madannin rubutu ya ba da shawarar « gobe »: AI yana hasashe. Sannan ya buɗe na'urar lissafi: 12 × 3 = 36, kowane lokaci. Babu AI a nan, ka'ida ce da ba ta canzawa.",
+          "impact": "Ranar jawabin, Ibrahim ya nuna wa ajinsu misalai uku, ya kuma bayyana gwajin ka'idar da ba ta canzawa. Abokan karatunsa suka fara neman AI a wayoyin iyalansu."
+        },
+        "practice": {
+          "title": "Bincike: ku nemo AI a gida",
+          "instructions": [
+            "Da izinin iyaye, ku ɗauki wayar iyali.",
+            "Ku nemo manhajoji biyu da ke amfani da AI. Ga kowacce, ku rubuta aikinta: ganewa, hasashe ko samarwa.",
+            "Ku kuma nemo shirin da ke bin ka'idar da ba ta canzawa (na'urar lissafi, agogon ƙararrawa, agogon ƙirga lokaci), ku bayyana dalilin da ya sa ba AI ba ne."
+          ],
+          "observation": "Kuna gano cewa AI yana cikin kayan aikin yau da kullum: madannin rubutu, hotuna, fassara. Na'urar lissafi da agogon ƙararrawa kuwa suna bin ka'idar da ba ta canzawa. Yanzu kun san bambancin."
+        },
+        "quiz": [
+          {
+            "question": "Mene ne AI?",
+            "options": [
+              { "key": "a", "text": "Mutum-mutumi da ke tunani kamar ɗan adam" },
+              { "key": "b", "text": "Wasan bidiyo" },
+              { "key": "c", "text": "Na'urar lissafi mai sauri sosai" },
+              { "key": "d", "text": "Shiri da ya koya daga misalai" }
+            ],
+            "answer": "d",
+            "explanation": "AI shiri ne da ya koya daga misalai masu yawa. Ba ya tunani kamar ɗan adam, kuma na'urar lissafi ba AI ba ce."
+          },
+          {
+            "question": "Madannin rubutu ya ba da shawarar « gobe » bayan « Sai ». Wane aiki ne na AI?",
+            "options": [
+              { "key": "a", "text": "Ganewa" },
+              { "key": "b", "text": "Hasashe" },
+              { "key": "c", "text": "Samarwa" },
+              { "key": "d", "text": "Babu, ka'ida ce da ba ta canzawa" }
+            ],
+            "answer": "b",
+            "explanation": "Madannin rubutu yana zaton kalma ta gaba da ta fi yiwuwa. Zaton abin da zai biyo baya, hasashe ne."
+          },
+          {
+            "question": "Me ya sa na'urar lissafi ba AI ba ce?",
+            "options": [
+              { "key": "a", "text": "Don ta yi ƙanƙanta" },
+              { "key": "b", "text": "Don tana yin kuskure" },
+              { "key": "c", "text": "Don tana bin ka'idar da ba ta canzawa, ba tare da ta koyi komai ba" },
+              { "key": "d", "text": "Don ba ta da intanet" }
+            ],
+            "answer": "c",
+            "explanation": "Na'urar lissafi tana bin ka'idojin da aka rubuta tun farko: 2 + 2 koyaushe 4 ne. Ba ta koya daga misalai ba."
+          }
+        ],
+        "reflection": "A rayuwarku, a makaranta ko a kasuwa, ina AI zai iya taimaka muku? Kuma ina ya kamata ku kula da kurakuransa?",
+        "glossary": [
+          { "term": "AI (basirar da aka ƙirƙira)", "definition": "Shiri da ya koya daga misalai masu yawa." },
+          { "term": "Ganewa", "definition": "Gane abin da ke cikin hoto ko sauti." },
+          { "term": "Hasashe", "definition": "Zaton abin da ya fi yiwuwa ya biyo baya." },
+          { "term": "Ka'idar da ba ta canzawa", "definition": "Umurnin da aka rubuta tun farko, ana bin sa kullum." }
+        ]
+      }
+    }
+  }
+}
