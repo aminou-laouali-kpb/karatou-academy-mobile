@@ -146,3 +146,28 @@ describe('parcours', () => {
     expect(trackCertificateState({ steps: [step, step], available: 2, done: 1 }, true)).toBe('earned');
   });
 });
+
+describe('offre du parcours (Gratuit / Premium, affichage seulement)', () => {
+  const paid = (extra: Partial<TrackRow>): TrackRow[] => [{ ...rows[1]!, ...extra }];
+
+  it('laisse tout ouvert quand les colonnes d’offre sont absentes ou fausses', () => {
+    const [plain] = toTracks(rows, modules(), [], 'fr');
+    expect(plain!.isPaid).toBe(false);
+    expect(plain!.price).toBeNull();
+    expect(plain!.steps.every((s) => s.access === 'open')).toBe(true);
+    const [off] = toTracks(paid({ is_paid: false }), modules(), [], 'fr');
+    expect(off!.steps.every((s) => s.access === 'open')).toBe(true);
+  });
+
+  it('offre la première étape disponible et passe la suite en Premium', () => {
+    const [track] = toTracks(paid({ is_paid: true, price_amount: 5000 }), modules(), [], 'fr');
+    expect(track!.steps.map((s) => s.access)).toEqual(['free', 'premium', 'open', 'open']);
+    expect(track!.price).toEqual({ amount: 5000, currency: 'XOF' });
+  });
+
+  it('offre l’étape qui contient le cours d’essai choisi', () => {
+    const [track] = toTracks(paid({ is_paid: true, free_preview_course_id: 'b-1' }), modules(), [], 'fr');
+    expect(track!.steps.map((s) => s.access)).toEqual(['premium', 'free', 'open', 'open']);
+    expect(track!.price).toBeNull();
+  });
+});

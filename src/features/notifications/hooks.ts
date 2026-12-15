@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/features/auth/store';
+import { isLanguage } from '@/i18n';
 import { useReminderSettings } from '@/features/reminders/store';
 import { Sentry } from '@/lib/sentry';
 
@@ -17,7 +18,8 @@ export function usePushRegistration() {
   const permission = useReminderSettings((s) => s.permission);
   const newCourses = useReminderSettings((s) => s.newCourses);
   const { i18n } = useTranslation();
-  const lang = i18n.language;
+  // Le zarma (bêta) n'est pas une langue de contenu : le serveur reçoit le français.
+  const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const done = useRef<string | null>(null);
 
   useEffect(() => {

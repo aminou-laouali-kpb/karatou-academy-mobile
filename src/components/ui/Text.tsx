@@ -24,9 +24,10 @@ const headingVariants: TextVariant[] = ['display', 'h1', 'h2', 'h3'];
 /**
  * Literata n'a pas les lettres hausa (ƙ, ɗ, ɓ, ƴ et leurs majuscules) : un titre hausa
  * mélangerait deux polices au milieu d'un mot. En hausa, les titres passent donc en
- * Inter gras, qui les a toutes (vérifié dans les fichiers .ttf).
+ * Inter gras, qui les a toutes (vérifié dans les fichiers .ttf). Même règle pour le zarma
+ * (ɲ, ŋ, voyelles nasales).
  */
-const SERIF_FREE_LANGUAGES = new Set(['ha']);
+const SERIF_FREE_LANGUAGES = new Set(['ha', 'dje']);
 
 export type TextProps = RNTextProps & { variant?: TextVariant; className?: string };
 

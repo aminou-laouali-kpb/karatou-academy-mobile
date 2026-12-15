@@ -22,12 +22,17 @@
     "label": "Langue",
     "fr": "Français",
     "en": "English",
-    "ha": "Hausa"
+    "ha": "Hausa",
+    "dje": "Zarma",
+    "beta": "Bêta",
+    "betaNotice": "Le zarma est en bêta : l'interface est en cours de traduction et les cours restent en français.",
+    "poweredBy": "Hausa et zarma en partenariat avec Namu AI"
   },
   "languageName": {
     "fr": "français",
     "en": "anglais",
-    "ha": "haoussa"
+    "ha": "haoussa",
+    "dje": "zarma"
   },
   "welcome": {
     "title": "Karatou Academy",
@@ -745,6 +750,16 @@
       "ready": "Toutes les étapes sont terminées : ton certificat t’attend.",
       "earned": "Tu as obtenu le certificat de ce parcours.",
       "claim": "Obtenir mon certificat"
+    },
+    "offer": {
+      "free": "Gratuit",
+      "premium": "Premium",
+      "headerBadge": "Premium · 1er cours offert",
+      "sheetTitle": "Cours Premium",
+      "sheetBody": "Ce parcours sera payant ; son premier cours reste offert. Pendant la bêta, tous les cours sont ouverts.",
+      "sheetPrice": "Prix prévu : {{price}}",
+      "continue": "Continuer (ouvert pendant la bêta)",
+      "haveCode": "J'ai un code partenaire ou une bourse"
     }
   },
   "notifications": {

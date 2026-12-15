@@ -17,10 +17,10 @@ import {
   type QuestionStep,
 } from '@/features/onboarding/options';
 import { useOnboarding } from '@/features/onboarding/store';
-import { setLanguage, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
+import { isBetaLanguage, setLanguage, UI_LANGUAGES, type UiLanguage } from '@/i18n';
 
 /** Code de langue plutôt qu'un drapeau : le hausa se parle au Niger comme au Nigeria. */
-function LanguageBadge({ lang }: { lang: Language }) {
+function LanguageBadge({ lang }: { lang: UiLanguage }) {
   return (
     <View className="h-8 w-10 items-center justify-center rounded-sm bg-blue-900">
       <Text variant="label" className="font-body-bold text-white">
@@ -101,16 +101,23 @@ function Question({ step }: { step: QuestionStep }) {
 
       <View accessibilityRole="radiogroup" className="gap-3">
         {step === 'language' &&
-          SUPPORTED_LANGUAGES.map((lang) => (
+          UI_LANGUAGES.map((lang) => (
             <OptionCard
               key={lang}
               testID={`option-${lang}`}
               label={t(`language.${lang}`)}
+              description={isBetaLanguage(lang) ? t('language.betaNotice') : undefined}
+              trailing={isBetaLanguage(lang) ? t('language.beta') : undefined}
               leading={<LanguageBadge lang={lang} />}
               selected={i18n.language === lang}
               onPress={() => void setLanguage(lang)}
             />
           ))}
+        {step === 'language' && (
+          <Text variant="meta" className="text-center">
+            {t('language.poweredBy')}
+          </Text>
+        )}
 
         {step === 'goal' &&
           GOALS.map((goal) => (

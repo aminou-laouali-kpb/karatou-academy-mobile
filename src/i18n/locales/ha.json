@@ -22,12 +22,17 @@
     "label": "Harshe",
     "fr": "Français",
     "en": "English",
-    "ha": "Hausa"
+    "ha": "Hausa",
+    "dje": "Zarma",
+    "beta": "Gwaji",
+    "betaNotice": "Zarma yana cikin gwaji: ana fassara manhajar, kuma darussa suna cikin Faransanci.",
+    "poweredBy": "Hausa da Zarma tare da haɗin gwiwar Namu AI"
   },
   "languageName": {
     "fr": "Faransanci",
     "en": "Turanci",
-    "ha": "Hausa"
+    "ha": "Hausa",
+    "dje": "Zarma"
   },
   "welcome": {
     "title": "Karatou Academy",
@@ -745,6 +750,16 @@
       "ready": "Ka gama duk matakai: takardar shaidarka na jiranka.",
       "earned": "Ka sami takardar shaidar wannan hanyar koyo.",
       "claim": "Karɓi takardar shaidata"
+    },
+    "offer": {
+      "free": "Kyauta",
+      "premium": "Premium",
+      "headerBadge": "Premium · darasi na farko kyauta",
+      "sheetTitle": "Darasin Premium",
+      "sheetBody": "Wannan hanyar koyo za ta zama ta biya; darasinta na farko zai kasance kyauta. A lokacin gwaji, duk darussa a buɗe suke.",
+      "sheetPrice": "Farashin da aka tsara: {{price}}",
+      "continue": "Ci gaba (a buɗe lokacin gwaji)",
+      "haveCode": "Ina da lambar abokin hulɗa ko tallafin karatu"
     }
   },
   "notifications": {

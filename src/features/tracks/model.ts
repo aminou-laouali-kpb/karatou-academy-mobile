@@ -23,6 +23,14 @@ export type TrackRow = {
   goals: string[];
   display_order: number;
   karatou_track_items: TrackItemRow[];
+  /**
+   * Colonnes d'offre, ajoutées par une migration du dépôt web : absentes tant qu'elle
+   * n'est pas appliquée. Absentes ou fausses = parcours ouvert, rien ne change.
+   */
+  is_paid?: boolean | null;
+  price_amount?: number | null;
+  price_currency?: string | null;
+  free_preview_course_id?: string | null;
 };
 
 /**
@@ -30,6 +38,13 @@ export type TrackRow = {
  * les autres suivent l'avancement de l'apprenant dans le module.
  */
 export type StepState = 'done' | 'inProgress' | 'todo' | 'comingSoon';
+
+/**
+ * Offre d'une étape : `open` = parcours sans offre ; `free` = l'étape d'essai gratuite
+ * d'un parcours Premium ; `premium` = la suite. Affichage seulement : l'accès réel
+ * sera vérifié côté base (RPC), jamais ici.
+ */
+export type StepAccess = 'open' | 'free' | 'premium';
 
 export type TrackStep = {
   id: string;
@@ -39,6 +54,7 @@ export type TrackStep = {
   state: StepState;
   /** 0 à 1, avancement dans le module. */
   progress: number;
+  access: StepAccess;
 };
 
 export type Track = {
@@ -56,6 +72,8 @@ export type Track = {
   done: number;
   /** Avancement sur les cours disponibles, 0 à 1. */
   progress: number;
+  isPaid: boolean;
+  price: { amount: number; currency: string } | null;
 };
 
 type Texts = Partial<Record<Language, { title?: string; subtitle?: string; description?: string }>>;
@@ -97,6 +115,7 @@ export function toTracks(
               module: null,
               state: 'comingSoon',
               progress: 0,
+              access: 'open',
             };
           }
           const path = buildPath(module, completedSet(progress, module.slug));
@@ -107,8 +126,11 @@ export function toTracks(
             module,
             state: path.completed ? 'done' : path.doneCount > 0 ? 'inProgress' : 'todo',
             progress: path.progress,
+            access: 'open',
           };
         });
+      const isPaid = row.is_paid === true;
+      if (isPaid) markAccess(steps, row.free_preview_course_id ?? null);
       const ready = steps.filter((s) => s.module);
       const done = ready.filter((s) => s.state === 'done').length;
       return {
@@ -124,8 +146,25 @@ export function toTracks(
         available: ready.length,
         done,
         progress: ready.length ? ready.reduce((sum, s) => sum + s.progress, 0) / ready.length : 0,
+        isPaid,
+        price:
+          isPaid && typeof row.price_amount === 'number' && row.price_amount > 0
+            ? { amount: row.price_amount, currency: row.price_currency || 'XOF' }
+            : null,
       };
     });
+}
+
+/**
+ * Étape d'essai gratuite : celle dont le module contient le cours `freeCourseId`, sinon la
+ * première étape disponible. Les autres étapes disponibles sont Premium.
+ */
+function markAccess(steps: TrackStep[], freeCourseId: string | null) {
+  const ready = steps.filter((s) => s.module);
+  const free =
+    (freeCourseId && ready.find((s) => s.module?.lessons.some((l) => l.id === freeCourseId))) ||
+    ready[0];
+  for (const step of ready) step.access = step === free ? 'free' : 'premium';
 }
 
 /** Prochaine étape à suivre : un cours commencé d'abord, sinon le premier cours à faire. */

@@ -24,12 +24,15 @@ function useTrackRows() {
       const { data, error } = await supabase
         .from('karatou_tracks')
         .select(
-          'id, slug, emoji, color, title, subtitle, description, translations, goals, display_order, karatou_track_items(id, position, module_id, planned_title, planned_translations)',
+          // « * » plutôt qu'une liste : les colonnes d'offre (is_paid, price_amount…) arrivent
+          // par une migration du dépôt web ; les nommer avant qu'elle soit appliquée ferait
+          // échouer la requête.
+          '*, karatou_track_items(id, position, module_id, planned_title, planned_translations)',
         )
         .eq('status', 'published')
         .order('display_order');
       if (error) throw error;
-      return data as TrackRow[];
+      return data as unknown as TrackRow[];
     },
   });
 }
