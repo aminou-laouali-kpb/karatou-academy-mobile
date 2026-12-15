@@ -1,11 +1,15 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState } from 'react-native';
 
 import { useAuth } from '@/features/auth/store';
+import { useCatalog, useProgress } from '@/features/catalog/api';
+import { languageFirst } from '@/features/catalog/filters';
+import { continueTarget } from '@/features/catalog/path';
 import { useLearnerHome } from '@/features/gamification/api';
 import { useOnboarding } from '@/features/onboarding/store';
+import { isLanguage } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { Sentry } from '@/lib/sentry';
 
@@ -68,6 +72,17 @@ export function useReminders() {
   const { data: home } = useLearnerHome();
   const { i18n } = useTranslation();
   const lang = i18n.language;
+  const catalog = useCatalog();
+  const progress = useProgress();
+  // Même leçon que la carte « Continuer » de l'accueil.
+  const next = useMemo(() => {
+    if (!catalog.data) return null;
+    const target = continueTarget(
+      languageFirst(catalog.data.modules, isLanguage(lang) ? lang : 'fr'),
+      progress.data ?? [],
+    );
+    return target ? { title: target.lesson.title, moduleSlug: target.module.slug } : null;
+  }, [catalog.data, progress.data, lang]);
   const [tick, setTick] = useState(0);
   const applied = useRef<string | null>(null);
 
@@ -105,15 +120,15 @@ export function useReminders() {
             ...planComebacks({ enabled, time, now }),
           ].sort((a, b) => a.date.getTime() - b.date.getTime())
         : [];
-    const signature = planSignature(plan, lang);
+    const signature = `${planSignature(plan, lang)}|${next?.moduleSlug ?? ''}:${next?.title ?? ''}`;
     if (signature === applied.current) return;
     applied.current = signature;
-    const run = plan.length > 0 ? applyReminderPlan(plan) : clearReminders();
+    const run = plan.length > 0 ? applyReminderPlan(plan, next) : clearReminders();
     run.catch((error: unknown) => {
       applied.current = null;
       Sentry.captureException(error, { extra: { kind: 'reminders' } });
     });
-  }, [signedIn, permission, enabled, time, streakStatus, streakCurrent, goalReached, lang, tick]);
+  }, [signedIn, permission, enabled, time, streakStatus, streakCurrent, goalReached, lang, tick, next]);
 }
 
 /**

@@ -16,7 +16,9 @@ import { LessonSheet } from '@/features/catalog/components/LessonSheet';
 import { CertificateNode, PathNode } from '@/features/catalog/components/PathNode';
 import { introVideoFor } from '@/features/catalog/localize';
 import { buildPath, completedSet, type PathNode as PathNodeModel } from '@/features/catalog/path';
+import { courseUrl, shareMessage } from '@/features/share/share';
 import { isLanguage } from '@/i18n';
+import { track } from '@/lib/analytics';
 import { moduleGradient } from '@/theme/moduleGradients';
 import { colors } from '@/theme/tokens';
 
@@ -84,14 +86,31 @@ export default function ModuleScreen() {
               colors={moduleGradient(module.color)}
               style={{ paddingTop: insets.top + 4, paddingBottom: 24 }}
             >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('common.back')}
-                onPress={() => (router.canGoBack() ? router.back() : router.replace('/learn'))}
-                className="ml-2 h-11 w-11 items-center justify-center"
-              >
-                <Ionicons name="chevron-back" size={26} color={colors.white} />
-              </Pressable>
+              <View className="flex-row items-center justify-between px-2">
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.back')}
+                  onPress={() => (router.canGoBack() ? router.back() : router.replace('/learn'))}
+                  className="h-11 w-11 items-center justify-center"
+                >
+                  <Ionicons name="chevron-back" size={26} color={colors.white} />
+                </Pressable>
+                <Pressable
+                  testID="module-share"
+                  accessibilityRole="button"
+                  accessibilityLabel={t('share.course')}
+                  onPress={() =>
+                    void shareMessage(
+                      t('share.courseMessage', { title: module.title, url: courseUrl(module.slug) }),
+                    ).then((channel) => {
+                      if (channel !== 'cancelled') track('course_shared', { module: module.slug, channel });
+                    })
+                  }
+                  className="h-11 w-11 items-center justify-center"
+                >
+                  <Ionicons name="logo-whatsapp" size={24} color={colors.white} />
+                </Pressable>
+              </View>
               <View className="gap-2 px-5">
                 <Text
                   style={{ fontSize: 44, lineHeight: 52 }}

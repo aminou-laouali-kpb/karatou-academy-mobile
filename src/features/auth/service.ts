@@ -2,6 +2,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 
+import { forgetPushToken } from '@/features/notifications/push';
 import { supabase } from '@/lib/supabase';
 
 import { deleteErrorKey, mapAuthError, type AuthErrorKey } from './authErrors';
@@ -155,6 +156,8 @@ export async function isAppleSignInAvailable(): Promise<boolean> {
 }
 
 export async function signOut(): Promise<void> {
+  // Tant que la session est ouverte : ce téléphone ne reçoit plus les push de ce compte.
+  await forgetPushToken();
   await supabase.auth.signOut();
 }
 

@@ -1,0 +1,148 @@
+import { toCatalog, type ModuleRow } from '@/features/catalog/localize';
+import type { ProgressRow } from '@/features/catalog/types';
+
+import {
+  followedTrack,
+  nextStep,
+  toTracks,
+  trackCertificateState,
+  tracksForGoal,
+  type TrackRow,
+} from '../model';
+
+jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+
+const moduleRow = (slug: string, lessons: number, status = 'published'): ModuleRow => ({
+  id: `id-${slug}`,
+  slug,
+  rubrique_id: null,
+  title: `Module ${slug}`,
+  subtitle: '',
+  description: '',
+  emoji: '📱',
+  color: 'from-blue-800 to-blue-600',
+  duration: '30 min',
+  level: 'Débutant',
+  is_free: true,
+  display_order: 1,
+  intro_video: {},
+  translations: { ha: { title: `Darasi ${slug}` } },
+  karatou_courses: Array.from({ length: lessons }, (_, i) => ({
+    id: `${slug}-${i + 1}`,
+    title: `Leçon ${i + 1}`,
+    description: '',
+    duration: '5 min',
+    display_order: i + 1,
+    status,
+    translations: {},
+    body_fr: 'x',
+    body_en: 'x',
+    body_ha: 'x',
+    video_fr: null,
+    video_en: null,
+    video_ha: null,
+  })),
+});
+
+const modules = (lang: 'fr' | 'ha' = 'fr') =>
+  toCatalog([moduleRow('a', 2), moduleRow('b', 1)], [], lang).modules;
+
+const item = (id: string, position: number, moduleId: string | null, title = `Étape ${id}`) => ({
+  id,
+  position,
+  module_id: moduleId,
+  planned_title: title,
+  planned_translations: { ha: { title: `Mataki ${id}` } },
+});
+
+const rows: TrackRow[] = [
+  {
+    id: 't2',
+    slug: 'second',
+    emoji: '🌾',
+    color: 'from-lime-700 to-lime-500',
+    title: 'Agriculteur',
+    subtitle: '',
+    description: '',
+    translations: { ha: { title: 'Manomi' } },
+    goals: ['business'],
+    display_order: 2,
+    karatou_track_items: [item('x', 1, 'id-b')],
+  },
+  {
+    id: 't1',
+    slug: 'first',
+    emoji: '📣',
+    color: 'from-orange-700 to-orange-500',
+    title: 'Marketer',
+    subtitle: 'Vendre en ligne',
+    description: '',
+    translations: { en: { title: 'Marketer EN' } },
+    goals: ['career'],
+    display_order: 1,
+    // Ordre volontairement mélangé, et une étape vers un module non publié (absent du catalogue).
+    karatou_track_items: [item('s3', 3, null, 'Publicité'), item('s1', 1, 'id-a'), item('s2', 2, 'id-b'), item('s4', 4, 'id-ghost')],
+  },
+];
+
+const done = (moduleSlug: string, courseId: string): ProgressRow => ({
+  moduleSlug,
+  courseId,
+  completedAt: '2026-12-01T10:00:00Z',
+});
+
+describe('parcours', () => {
+  it('ordonne parcours et étapes, et marque les cours à venir', () => {
+    const [first] = toTracks(rows, modules(), [], 'fr');
+    expect(first!.slug).toBe('first');
+    expect(first!.steps.map((s) => [s.position, s.state])).toEqual([
+      [1, 'todo'],
+      [2, 'todo'],
+      [3, 'comingSoon'],
+      [4, 'comingSoon'],
+    ]);
+    expect(first!.steps[2]!.title).toBe('Publicité');
+    expect([first!.available, first!.done, first!.progress]).toEqual([2, 0, 0]);
+  });
+
+  it('suit l’avancement dans chaque module', () => {
+    const [first] = toTracks(rows, modules(), [done('a', 'a-1'), done('b', 'b-1')], 'fr');
+    expect(first!.steps.slice(0, 2).map((s) => s.state)).toEqual(['inProgress', 'done']);
+    expect(first!.done).toBe(1);
+    expect(first!.progress).toBeCloseTo(0.75);
+    expect(nextStep(first!)?.id).toBe('s1');
+  });
+
+  it('traduit titres et étapes, avec repli sur le français', () => {
+    const tracks = toTracks(rows, modules('ha'), [], 'ha');
+    expect(tracks.map((t) => t.title)).toEqual(['Marketer', 'Manomi']);
+    expect(tracks[0]!.steps[0]!.title).toBe('Darasi a');
+    expect(tracks[0]!.steps[2]!.title).toBe('Mataki s3');
+    expect(toTracks(rows, modules(), [], 'en')[0]!.title).toBe('Marketer EN');
+  });
+
+  it('n’a plus d’étape suivante quand tout le disponible est fini', () => {
+    const [, second] = toTracks(rows, modules(), [done('b', 'b-1')], 'fr');
+    expect(second!.done).toBe(1);
+    expect(nextStep(second!)).toBeNull();
+  });
+
+  it('propose d’abord les parcours de l’objectif, puis le parcours suivi le plus avancé', () => {
+    const tracks = toTracks(rows, modules(), [done('b', 'b-1')], 'fr');
+    expect(tracksForGoal(tracks, 'business').map((t) => t.slug)).toEqual(['second', 'first']);
+    expect(tracksForGoal(tracks, undefined).map((t) => t.slug)).toEqual(['first', 'second']);
+    // « second » est fini : on montre « first », qui a encore une étape.
+    expect(followedTrack(tracks, new Set(['t1', 't2']))?.slug).toBe('first');
+    expect(followedTrack(tracks, new Set(['t2']))).toBeNull();
+    expect(followedTrack(tracks, new Set())).toBeNull();
+  });
+
+  it('dit où en est le certificat du parcours', () => {
+    const step = { state: 'done' } as never;
+    expect(trackCertificateState({ steps: [step, step], available: 2, done: 2 }, false)).toBe('ready');
+    expect(trackCertificateState({ steps: [step, step, step], available: 2, done: 2 }, false)).toBe('waiting');
+    expect(trackCertificateState({ steps: [step, step], available: 2, done: 1 }, false)).toBe('locked');
+    expect(trackCertificateState({ steps: [step], available: 0, done: 0 }, false)).toBe('locked');
+    expect(trackCertificateState({ steps: [step, step], available: 2, done: 1 }, true)).toBe('earned');
+  });
+});

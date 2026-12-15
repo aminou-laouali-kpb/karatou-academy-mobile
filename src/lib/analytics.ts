@@ -33,7 +33,17 @@ export type AnalyticsEvent =
   | 'module_downloaded'
   | 'review_session_completed'
   | 'scholarship_redeemed'
-  | 'reminder_opened';
+  | 'reminder_opened'
+  | 'catalog_filtered'
+  | 'catalog_section_opened'
+  | 'catalog_tab_changed'
+  | 'track_opened'
+  | 'track_followed'
+  | 'track_unfollowed'
+  | 'track_notify_me'
+  | 'course_shared'
+  | 'invite_shared'
+  | 'referral_claimed';
 
 export function track(event: AnalyticsEvent, properties?: Record<string, string | number | boolean>) {
   posthog?.capture(event, properties);

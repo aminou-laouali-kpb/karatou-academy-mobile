@@ -175,11 +175,21 @@ describe('dégradés et vidéo', () => {
   });
 
   it('dit si la vidéo est vraiment dans la langue', () => {
-    const same = { fr: 'u1', en: 'u1', ha: 'u1' };
+    const u1 = 'https://www.youtube.com/embed/x6-rsUQzkHw';
+    const u2 = 'https://www.youtube.com/embed/vIyMyoWzx5o';
+    const same = { fr: u1, en: u1, ha: u1 };
     expect(videoLanguage(same, 'ha')).toBe('fr');
-    expect(videoLanguage({ fr: 'u1', en: 'u2' }, 'en')).toBe('en');
+    expect(videoLanguage({ fr: u1, en: u2 }, 'en')).toBe('en');
     expect(videoLanguage(same, 'fr')).toBe('fr');
     expect(videoLanguage(null, 'fr')).toBeNull();
+  });
+
+  it('compare les vidéos par identifiant et ignore un lien illisible', () => {
+    const embed = 'https://www.youtube.com/embed/x6-rsUQzkHw';
+    // Même vidéo sous deux formes de lien : ce n'est pas une version haoussa.
+    expect(videoLanguage({ fr: embed, ha: 'https://youtu.be/x6-rsUQzkHw' }, 'ha')).toBe('fr');
+    expect(videoLanguage({ fr: '', ha: 'bientôt' }, 'ha')).toBeNull();
+    expect(videoLanguage({ fr: '', ha: embed }, 'ha')).toBe('ha');
   });
 });
 

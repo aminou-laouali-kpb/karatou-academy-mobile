@@ -16,6 +16,8 @@ import { startAuthListener, useAuth } from '@/features/auth/store';
 import { useSyncLearningPrefs } from '@/features/gamification/api';
 import { startOfflineQueue } from '@/features/lesson/queue';
 import { useSyncPreferredLanguage } from '@/features/profile/api';
+import { usePushRegistration } from '@/features/notifications/hooks';
+import { useOtaUpdates } from '@/features/updates/hooks';
 import { useReminders, useReminderTaps } from '@/features/reminders/hooks';
 import { posthog } from '@/lib/analytics';
 import '@/lib/network';
@@ -49,6 +51,8 @@ function RootStack() {
   useSyncLearningPrefs();
   useReminders();
   useReminderTaps();
+  usePushRegistration();
+  useOtaUpdates();
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!signedIn}>
@@ -59,6 +63,7 @@ function RootStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="module/[slug]" />
+        <Stack.Screen name="track/[slug]" />
         <Stack.Screen name="downloads" />
         <Stack.Screen name="streak" />
         <Stack.Screen name="badges" />

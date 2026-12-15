@@ -410,6 +410,47 @@ export type Database = {
         }
         Relationships: []
       }
+      karatou_course_requests: {
+        Row: {
+          created_at: string
+          id: number
+          language: string | null
+          notified_at: string | null
+          source: string
+          topic: string | null
+          track_item_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          language?: string | null
+          notified_at?: string | null
+          source: string
+          topic?: string | null
+          track_item_id?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          language?: string | null
+          notified_at?: string | null
+          source?: string
+          topic?: string | null
+          track_item_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "karatou_course_requests_track_item_id_fkey"
+            columns: ["track_item_id"]
+            isOneToOne: false
+            referencedRelation: "karatou_track_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       karatou_courses: {
         Row: {
           created_at: string
@@ -811,6 +852,7 @@ export type Database = {
           intro_video: Json
           is_free: boolean
           level: string
+          published_at: string | null
           rating: number
           rubrique_id: string | null
           slug: string
@@ -833,6 +875,7 @@ export type Database = {
           intro_video?: Json
           is_free?: boolean
           level?: string
+          published_at?: string | null
           rating?: number
           rubrique_id?: string | null
           slug: string
@@ -855,6 +898,7 @@ export type Database = {
           intro_video?: Json
           is_free?: boolean
           level?: string
+          published_at?: string | null
           rating?: number
           rubrique_id?: string | null
           slug?: string
@@ -960,6 +1004,76 @@ export type Database = {
           slug?: string
           status?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      karatou_push_tokens: {
+        Row: {
+          created_at: string
+          language: string
+          last_seen_at: string
+          new_courses: boolean
+          platform: string
+          token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          language?: string
+          last_seen_at?: string
+          new_courses?: boolean
+          platform: string
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          language?: string
+          last_seen_at?: string
+          new_courses?: boolean
+          platform?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+        ]
+      }
+      karatou_referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      karatou_referrals: {
+        Row: {
+          created_at: string
+          invitee_id: string
+          referrer_id: string
+          rewarded_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          invitee_id: string
+          referrer_id: string
+          rewarded_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          invitee_id?: string
+          referrer_id?: string
+          rewarded_at?: string | null
         }
         Relationships: []
       }
@@ -1098,6 +1212,129 @@ export type Database = {
             referencedRelation: "karatou_organizations"
             referencedColumns: ["id"]
           },
+        ]
+      }
+      karatou_track_enrollments: {
+        Row: {
+          created_at: string
+          track_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          track_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          track_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "karatou_track_enrollments_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "karatou_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      karatou_track_items: {
+        Row: {
+          created_at: string
+          id: string
+          module_id: string | null
+          planned_title: string
+          planned_translations: Json
+          position: number
+          track_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          module_id?: string | null
+          planned_title: string
+          planned_translations?: Json
+          position: number
+          track_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          module_id?: string | null
+          planned_title?: string
+          planned_translations?: Json
+          position?: number
+          track_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "karatou_track_items_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "karatou_modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "karatou_track_items_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "karatou_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      karatou_tracks: {
+        Row: {
+          color: string
+          created_at: string
+          description: string
+          display_order: number
+          emoji: string
+          goals: string[]
+          id: string
+          slug: string
+          status: string
+          subtitle: string
+          title: string
+          translations: Json
+          updated_at: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          description?: string
+          display_order?: number
+          emoji?: string
+          goals?: string[]
+          id?: string
+          slug: string
+          status?: string
+          subtitle?: string
+          title: string
+          translations?: Json
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          description?: string
+          display_order?: number
+          emoji?: string
+          goals?: string[]
+          id?: string
+          slug?: string
+          status?: string
+          subtitle?: string
+          title?: string
+          translations?: Json
+          updated_at?: string
+        }
+        Relationships: [
         ]
       }
       karatou_user_badges: {
@@ -1958,6 +2195,18 @@ export type Database = {
       }
     }
     Views: {
+      karatou_course_ideas_weekly: {
+        Row: {
+          asked_assistant: number | null
+          idea: string | null
+          languages: string[] | null
+          learners: number | null
+          notify_me: number | null
+          track_slug: string | null
+          week: string | null
+        }
+        Relationships: []
+      }
       certificate_status_view: {
         Row: {
           certificate_uid: string | null
@@ -2034,7 +2283,12 @@ export type Database = {
       }
     }
     Functions: {
+      karatou_assistant_take_quota: {
+        Args: { p_daily_limit?: number }
+        Returns: number
+      }
       karatou_attestation_registry_snapshot: { Args: never; Returns: Json }
+      karatou_claim_referral: { Args: { p_code: string }; Returns: string }
       karatou_create_scholarship: {
         Args: { input_organization_id: string }
         Returns: {
@@ -2085,6 +2339,32 @@ export type Database = {
           user_name: string
         }[]
       }
+      karatou_issue_track_certificate: {
+        Args: { p_track_slug: string }
+        Returns: {
+          expires_at: string
+          id: string
+          issued_at: string
+          module_name: string
+          module_slug: string
+          status: string
+          uid: string
+          user_id: string
+          user_name: string
+        }[]
+      }
+      karatou_log_course_requests: {
+        Args: { p_language: string; p_topics: string[] }
+        Returns: number
+      }
+      karatou_my_referral: {
+        Args: never
+        Returns: {
+          code: string
+          invited: number
+          rewarded: number
+        }[]
+      }
       karatou_org_member_stats: {
         Args: { input_organization_id: string }
         Returns: {
@@ -2120,6 +2400,15 @@ export type Database = {
           scholarship_code: string
         }[]
       }
+      karatou_register_push_token: {
+        Args: {
+          p_language: string
+          p_new_courses?: boolean
+          p_platform: string
+          p_token: string
+        }
+        Returns: undefined
+      }
       karatou_revoke_certificate: {
         Args: { input_uid: string }
         Returns: string
@@ -2137,6 +2426,10 @@ export type Database = {
           status: string
           total: number
         }[]
+      }
+      karatou_unregister_push_token: {
+        Args: { p_token: string }
+        Returns: undefined
       }
       karatou_update_learning_prefs: { Args: { prefs: Json }; Returns: Json }
       karatou_verify_certificate: {

@@ -11,23 +11,43 @@ import { supabase } from '@/lib/supabase';
 import { toCatalog, type ModuleRow, type RubriqueRow } from './localize';
 import type { Catalog, ProgressRow } from './types';
 
-const DAY = 24 * 60 * 60 * 1000;
+export { videoLanguage } from './localize';
 
-/** Catalogue publié : léger (sans le corps des leçons), revérifié toutes les heures (un cours ajouté dans Supabase apparaît vite), gardé 30 jours hors ligne. */
+const DAY = 24 * 60 * 60 * 1000;
+const HOUR = DAY / 24;
+
+type CatalogRows = { modules: ModuleRow[]; rubriques: RubriqueRow[] };
+
+/**
+ * Faux pour un catalogue mis en cache avant que les leçons portent leurs vidéos :
+ * il reste affiché (mode avion), mais il est rechargé dès que le réseau le permet.
+ */
+export function knowsLessonVideos(data: Pick<CatalogRows, 'modules'> | undefined): boolean {
+  const lesson = data?.modules.find((m) => m.karatou_courses.length > 0)?.karatou_courses[0];
+  return !lesson || lesson.video_fr !== undefined;
+}
+
+/**
+ * Catalogue publié : léger (sans le corps des leçons, seulement le titre et les liens
+ * vidéo de chaque langue), revérifié toutes les heures (un cours ajouté dans Supabase
+ * apparaît vite), gardé 30 jours hors ligne.
+ */
 export function useCatalog() {
   const { i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   return useQuery({
     // v2 : les leçons portent leurs langues disponibles (cache v1 ignoré, sans toucher aux téléchargements).
     queryKey: ['catalog', 2],
-    staleTime: DAY / 24,
+    // Même clé qu'avant l'ajout des vidéos : l'ancien cache sert encore en mode avion,
+    // mais il est périmé d'office tant qu'il ne dit pas quelles vidéos existent.
+    staleTime: (query) => (knowsLessonVideos(query.state.data as CatalogRows | undefined) ? HOUR : 0),
     gcTime: 30 * DAY,
-    queryFn: async () => {
+    queryFn: async (): Promise<CatalogRows> => {
       const [modules, rubriques] = await Promise.all([
         supabase
           .from('karatou_modules')
           .select(
-            'id, slug, rubrique_id, title, subtitle, description, emoji, color, duration, level, is_free, display_order, intro_video, translations, karatou_courses(id, title, description, duration, display_order, status, translations, body_fr:lesson_content->fr->>title, body_en:lesson_content->en->>title, body_ha:lesson_content->ha->>title)',
+            'id, slug, rubrique_id, title, subtitle, description, emoji, color, duration, level, is_free, display_order, published_at, intro_video, translations, karatou_courses(id, title, description, duration, display_order, status, translations, body_fr:lesson_content->fr->>title, body_en:lesson_content->en->>title, body_ha:lesson_content->ha->>title, video_fr:lesson_content->fr->video, video_en:lesson_content->en->video, video_ha:lesson_content->ha->video)',
           )
           .eq('status', 'published')
           .order('display_order'),
@@ -100,38 +120,4 @@ export function mergePending(
     }
   }
   return merged;
-}
-
-/**
- * Langue de la vidéo d'une leçon (pastille de la feuille E07), lue seulement
- * à l'ouverture de la feuille. `null` si la leçon n'a pas encore de corps en base (B1).
- */
-export function useLessonVideoLanguage(courseId: string | null) {
-  const { i18n } = useTranslation();
-  const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
-  return useQuery({
-    queryKey: ['lesson-video', courseId, lang],
-    enabled: Boolean(courseId),
-    staleTime: DAY,
-    gcTime: 30 * DAY,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('karatou_courses')
-        .select(`video:lesson_content->${lang}->video`)
-        .eq('id', courseId!)
-        .maybeSingle();
-      if (error) throw error;
-      return videoLanguage((data as { video?: unknown } | null)?.video, lang);
-    },
-  });
-}
-
-/** Une vidéo identique à la version française compte comme « en français ». */
-export function videoLanguage(video: unknown, lang: 'fr' | 'en' | 'ha'): 'fr' | 'en' | 'ha' | null {
-  if (!video || typeof video !== 'object') return null;
-  const v = video as Record<string, unknown>;
-  const own = typeof v[lang] === 'string' ? (v[lang] as string) : '';
-  const fr = typeof v.fr === 'string' ? (v.fr as string) : '';
-  if (own && (lang === 'fr' || own !== fr)) return lang;
-  return fr ? 'fr' : null;
 }

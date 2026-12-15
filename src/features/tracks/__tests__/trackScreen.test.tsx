@@ -1,0 +1,97 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+
+import TrackScreen from '../../../../app/track/[slug]';
+import i18n from '@/i18n';
+
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
+  useLocalSearchParams: () => ({ slug: 'first' }),
+}));
+jest.mock('react-native-safe-area-context', () => {
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
+});
+jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
+jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+jest.mock('@/features/certificates/api', () => ({
+  useCertificates: () => ({ data: [] }),
+  issueTrackCertificate: jest.fn(),
+}));
+
+const mockFollow = jest.fn();
+const mockNotify = jest.fn();
+let mockFollowed = new Set<string>();
+let mockNotified = new Set<string>();
+
+jest.mock('@/features/tracks/api', () => {
+  const module = (slug: string) => ({ slug, emoji: '📱', title: `Module ${slug}` });
+  const track = {
+    id: 't1',
+    slug: 'first',
+    emoji: '📣',
+    color: 'from-orange-700 to-orange-500',
+    title: 'Digital marketer',
+    subtitle: 'Vendre en ligne',
+    description: '',
+    goals: ['career'],
+    available: 2,
+    done: 1,
+    progress: 0.6,
+    steps: [
+      { id: 's1', position: 1, title: 'Module a', module: module('a'), state: 'done', progress: 1 },
+      { id: 's2', position: 2, title: 'Module b', module: module('b'), state: 'inProgress', progress: 0.2 },
+      { id: 's3', position: 3, title: 'Publicité Facebook', module: null, state: 'comingSoon', progress: 0 },
+    ],
+  };
+  return {
+    useTracks: () => ({ data: [track], isPending: false, isError: false, refetch: jest.fn() }),
+    useFollowedTracks: () => ({ data: mockFollowed }),
+    useFollowTrack: () => ({ mutate: mockFollow }),
+    useNotifyRequests: () => ({ data: mockNotified }),
+    useToggleNotify: () => ({ mutate: mockNotify }),
+  };
+});
+
+beforeAll(() => i18n.changeLanguage('fr'));
+beforeEach(() => {
+  mockFollowed = new Set();
+  mockNotified = new Set();
+  jest.clearAllMocks();
+});
+
+describe('Écran Parcours', () => {
+  it('montre les étapes, ouvre un cours disponible et propose de suivre le parcours', async () => {
+    await render(<TrackScreen />);
+    expect(screen.getByText('Digital marketer')).toBeOnTheScreen();
+    expect(screen.getByText('Bientôt')).toBeOnTheScreen();
+    // L'étape en cours est la prochaine : « Continuer ».
+    expect(screen.getByRole('button', { name: /Étape 2, Module b, En cours · 20 %/ })).toBeOnTheScreen();
+    expect(screen.getByText('Continuer')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId('track-step-2'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/module/[slug]', params: { slug: 'b' } });
+
+    await fireEvent.press(screen.getByTestId('track-follow'));
+    expect(mockFollow).toHaveBeenCalledWith({ trackId: 't1', follow: true });
+    expect(screen.getByText('Termine toutes les étapes pour obtenir le certificat du parcours.')).toBeOnTheScreen();
+  });
+
+  it('« Me prévenir » sur un cours à venir, et l’annule', async () => {
+    await render(<TrackScreen />);
+    const button = screen.getByTestId('track-notify-3');
+    expect(button).toHaveAccessibleName('Me prévenir, Publicité Facebook');
+    await fireEvent.press(button);
+    expect(mockNotify).toHaveBeenCalledWith({ itemId: 's3', on: true });
+  });
+
+  it('parcours suivi et notification déjà demandée', async () => {
+    mockFollowed = new Set(['t1']);
+    mockNotified = new Set(['s3']);
+    await render(<TrackScreen />);
+    expect(screen.getByRole('button', { name: 'Ne plus suivre' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('track-notify-3'));
+    expect(mockNotify).toHaveBeenCalledWith({ itemId: 's3', on: false });
+    expect(screen.getByText('On te préviendra')).toBeOnTheScreen();
+  });
+});

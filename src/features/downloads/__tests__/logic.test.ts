@@ -1,4 +1,4 @@
-import { formatSize, jsonBytes, videoAccess } from '../logic';
+import { formatSize, jsonBytes, videoAccess, videoDataMb } from '../logic';
 
 describe('jsonBytes', () => {
   it('compte les octets UTF-8 du JSON', () => {
@@ -35,5 +35,14 @@ describe('videoAccess', () => {
     expect(videoAccess({ offline: false, wifiOnly: true, connectionType: 'cellular' })).toBe('wifiOnly');
     expect(videoAccess({ offline: false, wifiOnly: true, connectionType: 'unknown' })).toBe('wifiOnly');
     expect(videoAccess({ offline: false, wifiOnly: true, connectionType: null })).toBe('wifiOnly');
+  });
+});
+
+describe('videoDataMb', () => {
+  it('estime les données d’une vidéo selon sa durée', () => {
+    expect(videoDataMb(240)).toEqual({ minutes: 4, low: 8, normal: 20 });
+    expect(videoDataMb(20)).toEqual({ minutes: 1, low: 1, normal: 2 });
+    expect(videoDataMb(0)).toBeNull();
+    expect(videoDataMb(Number.NaN)).toBeNull();
   });
 });

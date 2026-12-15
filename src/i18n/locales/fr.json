@@ -313,12 +313,44 @@
       "productivite": "Productivité",
       "agriculture": "Agriculture"
     },
-    "contentIn": "En {{language}}"
+    "contentIn": "En {{language}}",
+    "sections": {
+      "main": "Cours avec vidéos en {{language}}",
+      "otherLanguages": "Cours disponibles dans d'autres langues",
+      "noVideo": "Cours sans vidéo"
+    },
+    "emptyLanguage": "Pas encore de cours avec vidéos en {{language}}. Voici les autres cours.",
+    "emptyLanguageFiltered": "Aucun cours avec vidéos en {{language}} pour ces filtres. Voici les autres cours.",
+    "emptyFiltered": "Aucun cours ne correspond à ces filtres.",
+    "videoPill": {
+      "in": "Vidéos en {{language}}",
+      "partial_one": "{{count}} vidéo sur {{total}} en {{language}}",
+      "partial_other": "{{count}} vidéos sur {{total}} en {{language}}",
+      "none": "Sans vidéo"
+    },
+    "filters": {
+      "title": "Filtrer les cours",
+      "button": "Filtres",
+      "active_one": "{{count}} filtre actif",
+      "active_other": "{{count}} filtres actifs",
+      "reset": "Réinitialiser",
+      "show_one": "Voir {{count}} cours",
+      "show_other": "Voir {{count}} cours",
+      "videoLanguage": "Langue des vidéos",
+      "allLanguages": "Toutes les langues",
+      "level": "Niveau",
+      "progress": "Avancement",
+      "any": "Tous",
+      "notStarted": "À commencer",
+      "inProgress": "En cours",
+      "done": "Terminés"
+    },
+    "new": "Nouveau"
   },
   "module": {
     "introVideo": "Vidéo d'introduction",
     "playVideo": "Lire la vidéo d'introduction",
-    "videoData": "Utilise des données mobiles. Lecture seulement si tu appuies.",
+    "videoData": "Environ {{low}} à {{normal}} Mo par minute de vidéo. Rien n'est chargé avant que tu appuies.",
     "videoLang": "Vidéo en {{language}}",
     "path": "Ton parcours",
     "lessonNumber": "Leçon {{number}}",
@@ -332,7 +364,8 @@
       "current": "en cours",
       "available": "disponible",
       "locked": "verrouillée"
-    }
+    },
+    "videoCost": "Cette vidéo dure {{minutes}} min : environ {{low}} à {{normal}} Mo. Pour en dépenser moins, choisis une qualité basse dans ⚙ du lecteur."
   },
   "lessonSheet": {
     "xp": "+{{count}} XP",
@@ -405,7 +438,14 @@
     "definitionLinked": "{{definition}}, associée à {{term}}",
     "correctAnswer": "La bonne réponse",
     "revealedShownTitle": "Voici la bonne réponse",
-    "definitionsFor": "Définitions · pour « {{term}} »"
+    "definitionsFor": "Définitions · pour « {{term}} »",
+    "listen": {
+      "start": "Écouter",
+      "on": "Écoute en cours",
+      "stop": "Arrêter l'écoute",
+      "hint": "Lit l'étape à voix haute, puis les suivantes, avec la voix du téléphone. Aucune donnée utilisée.",
+      "noVoice": "Ton téléphone n'a pas de voix en {{language}}. Tu peux en ajouter une dans les réglages « Synthèse vocale » du téléphone."
+    }
   },
   "lessonComplete": {
     "title": "Leçon terminée !",
@@ -577,7 +617,8 @@
       "error": "Impossible de créer le PDF. Réessaie dans un instant.",
       "scanToVerify": "Scanne pour vérifier",
       "tagline": "Apprendre, pratiquer, réussir"
-    }
+    },
+    "completedTrack": "a terminé avec succès le parcours"
   },
   "league": {
     "weekTab": "Ligue de la semaine",
@@ -647,7 +688,8 @@
     },
     "daily": {
       "title": "C'est l'heure d'apprendre",
-      "body": "Quelques minutes suffisent pour avancer aujourd'hui."
+      "body": "Quelques minutes suffisent pour avancer aujourd'hui.",
+      "next": "Prochaine leçon : {{title}}. Quelques minutes suffisent."
     },
     "streak": {
       "title": "Ta série est en danger",
@@ -657,6 +699,89 @@
     "comeback": {
       "title": "Ton parcours t'attend",
       "body": "Reprends là où tu t'étais arrêté : quelques minutes suffisent."
+    },
+    "custom": "Autre heure",
+    "customAt": "À {{time}}",
+    "hourLater": "Une heure plus tard",
+    "hourEarlier": "Une heure plus tôt",
+    "minutesLater": "5 minutes plus tard",
+    "minutesEarlier": "5 minutes plus tôt"
+  },
+  "tracks": {
+    "tabCourses": "Cours",
+    "tabTracks": "Parcours",
+    "listIntro": "Un parcours, c'est une suite de cours vers un métier. Les cours à venir s'ajoutent au fur et à mesure.",
+    "forYou": "Pour ton objectif",
+    "availableCount_one": "{{count}} cours disponible sur {{total}}",
+    "availableCount_other": "{{count}} cours disponibles sur {{total}}",
+    "doneCount": "{{done}} sur {{available}} terminés",
+    "follow": "Suivre ce parcours",
+    "following": "Parcours suivi",
+    "unfollow": "Ne plus suivre",
+    "followHint": "Il apparaîtra sur l'accueil, avec ta prochaine étape.",
+    "steps": "Étapes du parcours",
+    "step": "Étape {{n}}",
+    "comingSoon": "Bientôt",
+    "notifyMe": "Me prévenir",
+    "notifyOn": "On te préviendra",
+    "notifyHint": "Ce cours est en préparation. Appuie sur « Me prévenir » : tu recevras une notification à sa sortie.",
+    "stateDone": "Terminé",
+    "stateInProgress": "En cours · {{percent}} %",
+    "stateTodo": "À commencer",
+    "start": "Commencer",
+    "resume": "Continuer",
+    "homeTitle": "Mon parcours",
+    "homeNext": "Prochaine étape : {{title}}",
+    "homeSuggest": "Un parcours pour toi",
+    "homeSuggestHint": "Des cours dans l'ordre, jusqu'à ton objectif.",
+    "seeTrack": "Voir le parcours",
+    "allDone": "Tous les cours disponibles sont terminés. Bravo !",
+    "notFound": "Ce parcours est introuvable.",
+    "empty": "Aucun parcours pour l'instant.",
+    "certificate": {
+      "title": "Certificat du parcours",
+      "locked": "Termine toutes les étapes pour obtenir le certificat du parcours.",
+      "waiting": "Bravo ! Le certificat arrivera quand les cours à venir seront publiés et terminés.",
+      "ready": "Toutes les étapes sont terminées : ton certificat t’attend.",
+      "earned": "Tu as obtenu le certificat de ce parcours.",
+      "claim": "Obtenir mon certificat"
+    }
+  },
+  "notifications": {
+    "newCourses": "Nouveaux cours",
+    "newCoursesHint": "Une notification quand un cours sort, et quand un cours que tu attends est disponible.",
+    "coursesChannel": "Nouveaux cours"
+  },
+  "whatsNew": {
+    "title": "Quoi de neuf",
+    "count_one": "{{count}} nouveau cours depuis ta dernière visite.",
+    "count_other": "{{count}} nouveaux cours depuis ta dernière visite.",
+    "dismiss": "Masquer les nouveautés",
+    "seeAll": "Voir tous les cours"
+  },
+  "share": {
+    "course": "Partager ce cours sur WhatsApp",
+    "courseMessage": "J'apprends « {{title}} » sur Karatou Academy, c'est gratuit et en vidéos courtes. Viens avec moi : {{url}}",
+    "invite": "Inviter un proche sur WhatsApp",
+    "inviteMessage": "J'apprends sur Karatou Academy : des cours courts en français, anglais et haoussa, avec certificat. Inscris-toi ici : {{url}}"
+  },
+  "referral": {
+    "title": "Inviter un proche",
+    "hint": "Envoie ton code à un proche. Quand il termine sa première leçon, tu gagnes 50 XP et lui 20 XP.",
+    "yourCode": "Ton code d’invitation",
+    "codeLabel": "Ton code d’invitation : {{code}}",
+    "stats_one": "{{count}} proche inscrit avec ton code · {{rewarded}} a fini sa 1re leçon",
+    "stats_other": "{{count}} proches inscrits avec ton code · {{rewarded}} ont fini leur 1re leçon",
+    "message": "J'apprends sur Karatou Academy : des cours courts en français, anglais et haoussa, avec certificat. Inscris-toi ici : {{url}} puis entre mon code {{code}} dans Profil › Inviter un proche. Tu gagnes 20 XP à ta première leçon !",
+    "claimTitle": "Tu as reçu un code ?",
+    "claimLabel": "Code d’invitation (6 caractères)",
+    "claim": "Valider le code",
+    "result": {
+      "ok": "Code validé ! Tu gagnes 20 XP à la fin de ta première leçon.",
+      "already": "Tu as déjà utilisé un code d’invitation.",
+      "invalid": "Ce code n’existe pas. Vérifie les 6 caractères.",
+      "self": "C’est ton propre code : envoie-le plutôt à un proche.",
+      "too_late": "Le code se saisit dans les 14 jours après l’inscription."
     }
   }
 }

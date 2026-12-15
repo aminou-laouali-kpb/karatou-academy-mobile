@@ -313,12 +313,44 @@
       "productivite": "Ƙwazon Aiki",
       "agriculture": "Noma"
     },
-    "contentIn": "Da {{language}}"
+    "contentIn": "Da {{language}}",
+    "sections": {
+      "main": "Darussa masu bidiyo da {{language}}",
+      "otherLanguages": "Darussan da ke cikin wasu harsuna",
+      "noVideo": "Darussa marasa bidiyo"
+    },
+    "emptyLanguage": "Babu darussa masu bidiyo da {{language}} tukuna. Ga sauran darussan.",
+    "emptyLanguageFiltered": "Babu darussa masu bidiyo da {{language}} da suka dace da zaɓinka. Ga sauran darussan.",
+    "emptyFiltered": "Babu darasin da ya dace da zaɓinka.",
+    "videoPill": {
+      "in": "Bidiyo da {{language}}",
+      "partial_one": "Bidiyo {{count}} cikin {{total}} da {{language}}",
+      "partial_other": "Bidiyo {{count}} cikin {{total}} da {{language}}",
+      "none": "Babu bidiyo"
+    },
+    "filters": {
+      "title": "Tace darussa",
+      "button": "Tace",
+      "active_one": "Tacewa {{count}} na aiki",
+      "active_other": "Tacewa {{count}} na aiki",
+      "reset": "Sake saitawa",
+      "show_one": "Duba darasi {{count}}",
+      "show_other": "Duba darussa {{count}}",
+      "videoLanguage": "Harshen bidiyo",
+      "allLanguages": "Duk harsuna",
+      "level": "Mataki",
+      "progress": "Inda ka kai",
+      "any": "Duka",
+      "notStarted": "Ba a fara ba",
+      "inProgress": "Ana kan yi",
+      "done": "An kammala"
+    },
+    "new": "Sabo"
   },
   "module": {
     "introVideo": "Bidiyon gabatarwa",
     "playVideo": "Kunna bidiyon gabatarwa",
-    "videoData": "Yana amfani da data. Yana kunnuwa ne kawai idan ka taɓa.",
+    "videoData": "Kusan MB {{low}} zuwa {{normal}} a kowane minti na bidiyo. Babu abin da ke lodawa sai ka taɓa.",
     "videoLang": "Bidiyo da {{language}}",
     "path": "Hanyar karatunka",
     "lessonNumber": "Darasi na {{number}}",
@@ -332,7 +364,8 @@
       "current": "ana yi",
       "available": "akwai",
       "locked": "a kulle"
-    }
+    },
+    "videoCost": "Wannan bidiyo minti {{minutes}} ne: kusan MB {{low}} zuwa {{normal}}. Don rage amfani, zaɓi ƙaramin inganci a ⚙ na mai kunnawa."
   },
   "lessonSheet": {
     "xp": "+{{count}} XP",
@@ -405,7 +438,14 @@
     "definitionLinked": "{{definition}}, an haɗa da {{term}}",
     "correctAnswer": "Amsar da ta dace",
     "revealedShownTitle": "Ga amsar da ta dace",
-    "definitionsFor": "Ma'anoni · don « {{term}} »"
+    "definitionsFor": "Ma'anoni · don « {{term}} »",
+    "listen": {
+      "start": "Saurara",
+      "on": "Ana sauraro",
+      "stop": "Daina sauraro",
+      "hint": "Yana karanta wannan mataki da ƙarfi, sannan na gaba, da muryar wayarka. Ba ya amfani da data.",
+      "noVoice": "Wayarka ba ta da murya a {{language}}. Za ka iya ƙara ɗaya a saitunan karatun murya na wayarka."
+    }
   },
   "lessonComplete": {
     "title": "An kammala darasin!",
@@ -577,7 +617,8 @@
       "error": "Ba a iya ƙirƙirar PDF ba. Sake gwadawa nan ba da jimawa ba.",
       "scanToVerify": "Duba don tabbatarwa",
       "tagline": "Koyo, aiki, nasara"
-    }
+    },
+    "completedTrack": "ya kammala hanyar koyo cikin nasara"
   },
   "league": {
     "weekTab": "Gasar wannan mako",
@@ -647,7 +688,8 @@
     },
     "daily": {
       "title": "Lokacin koyo ya yi",
-      "body": "Mintuna kaɗan sun isa don ci gaba yau."
+      "body": "Mintuna kaɗan sun isa don ci gaba yau.",
+      "next": "Darasi na gaba: {{title}}. Mintuna kaɗan sun isa."
     },
     "streak": {
       "title": "Jerinka yana cikin haɗari",
@@ -657,6 +699,89 @@
     "comeback": {
       "title": "Hanyar karatunka tana jiranka",
       "body": "Ci gaba daga inda ka tsaya: mintuna kaɗan sun isa."
+    },
+    "custom": "Wani lokaci",
+    "customAt": "Da ƙarfe {{time}}",
+    "hourLater": "Awa ɗaya daga baya",
+    "hourEarlier": "Awa ɗaya kafin",
+    "minutesLater": "Minti 5 daga baya",
+    "minutesEarlier": "Minti 5 kafin"
+  },
+  "tracks": {
+    "tabCourses": "Darussa",
+    "tabTracks": "Hanyoyi",
+    "listIntro": "Hanya jerin darussa ne da ke kai ka ga wata sana'a. Ana ƙara sababbin darussa yayin da aka shirya su.",
+    "forYou": "Don burinka",
+    "availableCount_one": "Darasi {{count}} a shirye cikin {{total}}",
+    "availableCount_other": "Darussa {{count}} a shirye cikin {{total}}",
+    "doneCount": "An kammala {{done}} cikin {{available}}",
+    "follow": "Bi wannan hanya",
+    "following": "Kana bin hanyar",
+    "unfollow": "Daina bi",
+    "followHint": "Za ta bayyana a shafin farko, tare da matakinka na gaba.",
+    "steps": "Matakan hanyar",
+    "step": "Mataki na {{n}}",
+    "comingSoon": "Nan ba da jimawa ba",
+    "notifyMe": "Sanar da ni",
+    "notifyOn": "Za mu sanar da kai",
+    "notifyHint": "Ana shirya wannan darasi. Danna « Sanar da ni » za ka sami sanarwa idan ya fito.",
+    "stateDone": "An kammala",
+    "stateInProgress": "Ana kan yi · {{percent}} %",
+    "stateTodo": "Ba a fara ba",
+    "start": "Fara",
+    "resume": "Ci gaba",
+    "homeTitle": "Hanyata",
+    "homeNext": "Mataki na gaba: {{title}}",
+    "homeSuggest": "Hanya dominka",
+    "homeSuggestHint": "Darussa bi da bi, har zuwa burinka.",
+    "seeTrack": "Duba hanyar",
+    "allDone": "An kammala duk darussan da ke a shirye. Madalla!",
+    "notFound": "Ba a sami wannan hanya ba.",
+    "empty": "Babu hanya tukuna.",
+    "certificate": {
+      "title": "Takardar shaidar hanyar koyo",
+      "locked": "Gama duk matakai don samun takardar shaidar hanyar koyo.",
+      "waiting": "Madalla! Takardar shaida za ta zo idan an buga darussan da ke tafe kuma ka gama su.",
+      "ready": "Ka gama duk matakai: takardar shaidarka na jiranka.",
+      "earned": "Ka sami takardar shaidar wannan hanyar koyo.",
+      "claim": "Karɓi takardar shaidata"
+    }
+  },
+  "notifications": {
+    "newCourses": "Sababbin darussa",
+    "newCoursesHint": "Sanarwa idan sabon darasi ya fito, da kuma idan darasin da kake jira ya samu.",
+    "coursesChannel": "Sababbin darussa"
+  },
+  "whatsNew": {
+    "title": "Me ya sabunta",
+    "count_one": "Sabon darasi {{count}} tun ziyararka ta ƙarshe.",
+    "count_other": "Sababbin darussa {{count}} tun ziyararka ta ƙarshe.",
+    "dismiss": "Ɓoye sabbin abubuwa",
+    "seeAll": "Duba duk darussa"
+  },
+  "share": {
+    "course": "Raba wannan darasi a WhatsApp",
+    "courseMessage": "Ina koyon \"{{title}}\" a Karatou Academy, kyauta ne kuma da gajerun bidiyo. Zo mu koya tare: {{url}}",
+    "invite": "Gayyaci aboki a WhatsApp",
+    "inviteMessage": "Ina koyo a Karatou Academy: gajerun darussa da Faransanci, Turanci da Hausa, tare da takardar shaida. Yi rajista a nan: {{url}}"
+  },
+  "referral": {
+    "title": "Gayyaci aboki",
+    "hint": "Aika lambarka ga aboki. Idan ya gama darasinsa na farko, za ka sami XP 50, shi kuma XP 20.",
+    "yourCode": "Lambar gayyatarka",
+    "codeLabel": "Lambar gayyatarka: {{code}}",
+    "stats_one": "Aboki {{count}} ya yi rajista da lambarka · {{rewarded}} ya gama darasi na farko",
+    "stats_other": "Abokai {{count}} sun yi rajista da lambarka · {{rewarded}} sun gama darasi na farko",
+    "message": "Ina koyo a Karatou Academy: gajerun darussa da Faransanci, Turanci da Hausa, tare da takardar shaida. Yi rajista a nan: {{url}} sannan ka shigar da lambata {{code}} a Bayanan kai › Gayyaci aboki. Za ka sami XP 20 da darasinka na farko!",
+    "claimTitle": "Ka sami lamba?",
+    "claimLabel": "Lambar gayyata (haruffa 6)",
+    "claim": "Tabbatar da lambar",
+    "result": {
+      "ok": "An tabbatar da lambar! Za ka sami XP 20 idan ka gama darasinka na farko.",
+      "already": "Ka riga ka yi amfani da lambar gayyata.",
+      "invalid": "Babu wannan lambar. Duba haruffa 6.",
+      "self": "Wannan lambarka ce: aika ta ga aboki.",
+      "too_late": "Ana shigar da lambar cikin kwanaki 14 bayan rajista."
     }
   }
 }

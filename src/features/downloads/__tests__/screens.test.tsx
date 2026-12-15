@@ -35,7 +35,7 @@ const module = {
   slug: 'ia',
   title: 'Les bases de l’IA',
   emoji: '🤖',
-  lessons: [{ id: 'l1', title: 'L1', description: '', duration: '5 min', languages: null }],
+  lessons: [{ id: 'l1', title: 'L1', description: '', duration: '5 min', languages: null, videos: null }],
 };
 
 function wrap(ui: ReactNode, qc = new QueryClient()) {
@@ -104,6 +104,7 @@ describe('IntroVideo et le réglage Wi-Fi', () => {
   it('se lance sur données mobiles sans le réglage', async () => {
     await render(<IntroVideo url={url} videoLang="fr" userLang="fr" />);
     expect(screen.getByRole('button', { name: "Lire la vidéo d'introduction" })).toBeEnabled();
+    expect(screen.getByText(/Environ 2 à 5 Mo par minute de vidéo/)).toBeOnTheScreen();
   });
 
   it('sur données mobiles avec le réglage : avertit et ne charge le lecteur qu’après « Lire quand même »', async () => {

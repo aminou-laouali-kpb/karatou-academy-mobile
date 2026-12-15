@@ -7,3 +7,4 @@ export * from './draft';
 export * from './attempt';
 export * from './review';
 export * from './authoredSteps';
+export * from './speech';

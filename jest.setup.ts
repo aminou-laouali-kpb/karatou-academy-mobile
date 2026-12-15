@@ -59,3 +59,16 @@ jest.mock('@gorhom/bottom-sheet', () => require('@gorhom/bottom-sheet/mock'));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+
+// Voix du téléphone (« Écouter la leçon ») : pas de module natif sous Jest.
+jest.mock('expo-speech', () => ({
+  speak: jest.fn(),
+  stop: jest.fn(() => Promise.resolve()),
+  getAvailableVoicesAsync: jest.fn(() => Promise.resolve([])),
+}));
+
+// Lecture des leçons enregistrées : pas de module natif sous Jest.
+jest.mock('expo-audio', () => ({
+  createAudioPlayer: jest.fn(() => ({ addListener: jest.fn(), play: jest.fn(), remove: jest.fn() })),
+  setAudioModeAsync: jest.fn(() => Promise.resolve()),
+}));

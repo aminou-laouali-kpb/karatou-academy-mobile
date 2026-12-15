@@ -86,6 +86,12 @@ export default function ProfileScreen() {
             onPress={() => router.push('/settings/profile')}
           />
           <Button
+            testID="profile-invite"
+            variant="secondary"
+            label={t('share.invite')}
+            onPress={() => router.push('/settings/invite')}
+          />
+          <Button
             testID="profile-settings"
             variant="secondary"
             label={t('settings.title')}

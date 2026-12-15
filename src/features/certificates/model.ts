@@ -21,6 +21,11 @@ export const VERIFY_BASE_URL = 'https://verify.karatou.academy';
 
 export const verifyUrl = (uid: string) => `${VERIFY_BASE_URL}/verify/${encodeURIComponent(uid)}`;
 
+/** Préfixe des certificats de parcours dans `module_slug` (`track:<slug>`). */
+export const TRACK_PREFIX = 'track:';
+export const isTrackCertificate = (c: Pick<Certificate, 'moduleSlug'>) => c.moduleSlug.startsWith(TRACK_PREFIX);
+export const trackCertificateKey = (trackSlug: string) => `${TRACK_PREFIX}${trackSlug}`;
+
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /** Un certificat actif dont la date est passée est affiché comme expiré. */

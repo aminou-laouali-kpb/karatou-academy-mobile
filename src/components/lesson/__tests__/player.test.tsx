@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import i18n from '@/i18n';
@@ -30,7 +31,9 @@ const body = { title: 'Démo' } as LessonContent;
 
 async function play(steps: Step[], id: string) {
   await render(
-    <Player moduleSlug="dev" courseId={id} lang="fr" body={body} bodyLang="fr" steps={steps} stepsAsIs preview />,
+    <QueryClientProvider client={new QueryClient()}>
+      <Player moduleSlug="dev" courseId={id} lang="fr" body={body} bodyLang="fr" steps={steps} stepsAsIs preview />
+    </QueryClientProvider>,
   );
 }
 

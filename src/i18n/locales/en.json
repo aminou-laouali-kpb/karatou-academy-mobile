@@ -313,12 +313,44 @@
       "productivite": "Productivity",
       "agriculture": "Agriculture"
     },
-    "contentIn": "In {{language}}"
+    "contentIn": "In {{language}}",
+    "sections": {
+      "main": "Courses with videos in {{language}}",
+      "otherLanguages": "Courses available in other languages",
+      "noVideo": "Courses without video"
+    },
+    "emptyLanguage": "No courses with videos in {{language}} yet. Here are the other courses.",
+    "emptyLanguageFiltered": "No courses with videos in {{language}} for these filters. Here are the other courses.",
+    "emptyFiltered": "No courses match these filters.",
+    "videoPill": {
+      "in": "Videos in {{language}}",
+      "partial_one": "{{count}} of {{total}} videos in {{language}}",
+      "partial_other": "{{count}} of {{total}} videos in {{language}}",
+      "none": "No video"
+    },
+    "filters": {
+      "title": "Filter courses",
+      "button": "Filters",
+      "active_one": "{{count}} active filter",
+      "active_other": "{{count}} active filters",
+      "reset": "Reset",
+      "show_one": "Show {{count}} course",
+      "show_other": "Show {{count}} courses",
+      "videoLanguage": "Video language",
+      "allLanguages": "All languages",
+      "level": "Level",
+      "progress": "Progress",
+      "any": "All",
+      "notStarted": "Not started",
+      "inProgress": "In progress",
+      "done": "Completed"
+    },
+    "new": "New"
   },
   "module": {
     "introVideo": "Intro video",
     "playVideo": "Play the intro video",
-    "videoData": "Uses mobile data. Plays only when you tap.",
+    "videoData": "About {{low}} to {{normal}} MB per minute of video. Nothing loads until you tap.",
     "videoLang": "Video in {{language}}",
     "path": "Your path",
     "lessonNumber": "Lesson {{number}}",
@@ -332,7 +364,8 @@
       "current": "in progress",
       "available": "available",
       "locked": "locked"
-    }
+    },
+    "videoCost": "This video is {{minutes}} min long: about {{low}} to {{normal}} MB. To use less, pick a lower quality in the player's ⚙."
   },
   "lessonSheet": {
     "xp": "+{{count}} XP",
@@ -405,7 +438,14 @@
     "definitionLinked": "{{definition}}, matched with {{term}}",
     "correctAnswer": "The right answer",
     "revealedShownTitle": "Here is the right answer",
-    "definitionsFor": "Definitions · for “{{term}}”"
+    "definitionsFor": "Definitions · for “{{term}}”",
+    "listen": {
+      "start": "Listen",
+      "on": "Listening",
+      "stop": "Stop listening",
+      "hint": "Reads this step aloud, then the next ones, with your phone's voice. Uses no data.",
+      "noVoice": "Your phone has no {{language}} voice. You can add one in your phone's text-to-speech settings."
+    }
   },
   "lessonComplete": {
     "title": "Lesson complete!",
@@ -577,7 +617,8 @@
       "error": "Couldn't create the PDF. Please try again in a moment.",
       "scanToVerify": "Scan to verify",
       "tagline": "Learn, practise, succeed"
-    }
+    },
+    "completedTrack": "has successfully completed the track"
   },
   "league": {
     "weekTab": "This week's league",
@@ -647,7 +688,8 @@
     },
     "daily": {
       "title": "Time to learn",
-      "body": "A few minutes are enough to move forward today."
+      "body": "A few minutes are enough to move forward today.",
+      "next": "Next lesson: {{title}}. A few minutes is enough."
     },
     "streak": {
       "title": "Your streak is at risk",
@@ -657,6 +699,89 @@
     "comeback": {
       "title": "Your learning path is waiting",
       "body": "Pick up where you left off: a few minutes is enough."
+    },
+    "custom": "Another time",
+    "customAt": "At {{time}}",
+    "hourLater": "One hour later",
+    "hourEarlier": "One hour earlier",
+    "minutesLater": "5 minutes later",
+    "minutesEarlier": "5 minutes earlier"
+  },
+  "tracks": {
+    "tabCourses": "Courses",
+    "tabTracks": "Tracks",
+    "listIntro": "A track is a series of courses leading to a job. Upcoming courses are added as they are made.",
+    "forYou": "For your goal",
+    "availableCount_one": "{{count}} course available out of {{total}}",
+    "availableCount_other": "{{count}} courses available out of {{total}}",
+    "doneCount": "{{done}} of {{available}} completed",
+    "follow": "Follow this track",
+    "following": "Following",
+    "unfollow": "Stop following",
+    "followHint": "It will show on your home screen, with your next step.",
+    "steps": "Track steps",
+    "step": "Step {{n}}",
+    "comingSoon": "Coming soon",
+    "notifyMe": "Notify me",
+    "notifyOn": "We'll let you know",
+    "notifyHint": "This course is being prepared. Tap “Notify me” and you'll get a notification when it's out.",
+    "stateDone": "Completed",
+    "stateInProgress": "In progress · {{percent}}%",
+    "stateTodo": "Not started",
+    "start": "Start",
+    "resume": "Continue",
+    "homeTitle": "My track",
+    "homeNext": "Next step: {{title}}",
+    "homeSuggest": "A track for you",
+    "homeSuggestHint": "Courses in order, all the way to your goal.",
+    "seeTrack": "See the track",
+    "allDone": "All available courses are completed. Well done!",
+    "notFound": "This track can't be found.",
+    "empty": "No tracks yet.",
+    "certificate": {
+      "title": "Track certificate",
+      "locked": "Finish every step to earn the track certificate.",
+      "waiting": "Well done! The certificate will come once the upcoming courses are published and finished.",
+      "ready": "Every step is done: your certificate is waiting.",
+      "earned": "You have earned this track’s certificate.",
+      "claim": "Get my certificate"
+    }
+  },
+  "notifications": {
+    "newCourses": "New courses",
+    "newCoursesHint": "A notification when a course comes out, and when a course you're waiting for is available.",
+    "coursesChannel": "New courses"
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "count_one": "{{count}} new course since your last visit.",
+    "count_other": "{{count}} new courses since your last visit.",
+    "dismiss": "Hide what’s new",
+    "seeAll": "See all courses"
+  },
+  "share": {
+    "course": "Share this course on WhatsApp",
+    "courseMessage": "I'm learning \"{{title}}\" on Karatou Academy, free and in short videos. Join me: {{url}}",
+    "invite": "Invite a friend on WhatsApp",
+    "inviteMessage": "I'm learning on Karatou Academy: short courses in French, English and Hausa, with a certificate. Sign up here: {{url}}"
+  },
+  "referral": {
+    "title": "Invite a friend",
+    "hint": "Send your code to a friend. When they finish their first lesson, you earn 50 XP and they earn 20 XP.",
+    "yourCode": "Your invite code",
+    "codeLabel": "Your invite code: {{code}}",
+    "stats_one": "{{count}} friend joined with your code · {{rewarded}} finished their 1st lesson",
+    "stats_other": "{{count}} friends joined with your code · {{rewarded}} finished their 1st lesson",
+    "message": "I'm learning on Karatou Academy: short courses in French, English and Hausa, with a certificate. Sign up here: {{url}} then enter my code {{code}} in Profile › Invite a friend. You earn 20 XP with your first lesson!",
+    "claimTitle": "Got a code?",
+    "claimLabel": "Invite code (6 characters)",
+    "claim": "Confirm the code",
+    "result": {
+      "ok": "Code confirmed! You earn 20 XP when you finish your first lesson.",
+      "already": "You have already used an invite code.",
+      "invalid": "This code does not exist. Check the 6 characters.",
+      "self": "This is your own code: send it to a friend instead.",
+      "too_late": "Codes can be entered within 14 days of signing up."
     }
   }
 }

@@ -7,7 +7,7 @@ import { Button, Sheet, Text } from '@/components/ui';
 import { DownloadButton } from '@/features/downloads/components/DownloadButton';
 import { isLanguage } from '@/i18n';
 
-import { useLessonVideoLanguage } from '../api';
+import { lessonVideoLanguage } from '../localize';
 import type { PathNode } from '../path';
 import type { Module } from '../types';
 
@@ -24,7 +24,8 @@ export const LessonSheet = forwardRef<
 >(function LessonSheet({ node, module, onStart }, ref) {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
-  const { data: videoLang } = useLessonVideoLanguage(node && node.state !== 'locked' ? node.lesson.id : null);
+  // Lu dans le catalogue déjà chargé : ouvrir la feuille ne coûte aucune requête.
+  const videoLang = node ? lessonVideoLanguage(node.lesson, lang) : null;
 
   return (
     <Sheet ref={ref}>

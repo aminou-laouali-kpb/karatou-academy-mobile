@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,10 +11,14 @@ import { SyncStatus } from '@/components/SyncStatus';
 import { DailyGoal, QuestList, StatPill, streakColor } from '@/components/gamification';
 import { Button, Card, ProgressBar, Text } from '@/components/ui';
 import { useCatalog, useProgress } from '@/features/catalog/api';
+import { WhatsNewCard } from '@/features/catalog/components/WhatsNewCard';
+import { languageFirst } from '@/features/catalog/filters';
 import { continueTarget, type ContinueTarget } from '@/features/catalog/path';
 import { useLearnerHome } from '@/features/gamification/api';
+import { HomeTrackCard } from '@/features/tracks/components/HomeTrackCard';
 import type { LearnerHome } from '@/features/gamification/model';
 import { useProfile } from '@/features/profile/api';
+import { isLanguage } from '@/i18n';
 import { useIsOffline } from '@/lib/network';
 import { moduleGradient } from '@/theme/moduleGradients';
 import { colors } from '@/theme/tokens';
@@ -23,14 +28,21 @@ import { colors } from '@/theme/tokens';
  * puis l'objectif du jour et les quêtes (RPC `karatou_get_learner_home`).
  */
 export default function HomeScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const { data: profile } = useProfile();
   const catalog = useCatalog();
   const progress = useProgress();
   const offline = useIsOffline();
   const home = useLearnerHome();
   const firstName = profile?.full_name?.split(' ')[0];
-  const target = catalog.data ? continueTarget(catalog.data.modules, progress.data ?? []) : null;
+  // Un module déjà commencé reste prioritaire ; sinon on propose d'abord un cours
+  // dont les vidéos sont dans la langue de l'apprenant.
+  const target = useMemo(
+    () =>
+      catalog.data ? continueTarget(languageFirst(catalog.data.modules, lang), progress.data ?? []) : null,
+    [catalog.data, progress.data, lang],
+  );
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
@@ -82,6 +94,10 @@ export default function HomeScreen() {
             <Text variant="body">{t('home.allDone')}</Text>
           </Card>
         )}
+
+        <WhatsNewCard />
+
+        <HomeTrackCard />
 
         {home.data ? <TodayCard home={home.data} /> : null}
 

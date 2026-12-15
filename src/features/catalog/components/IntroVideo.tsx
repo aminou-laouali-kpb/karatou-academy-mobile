@@ -6,7 +6,7 @@ import { Pressable, useWindowDimensions, View } from 'react-native';
 import YoutubePlayer, { type YoutubeIframeRef } from 'react-native-youtube-iframe';
 
 import { Text } from '@/components/ui';
-import { videoAccess } from '@/features/downloads/logic';
+import { VIDEO_MB_PER_MINUTE, videoAccess, videoDataMb } from '@/features/downloads/logic';
 import { useDownloads } from '@/features/downloads/store';
 import type { Language } from '@/i18n';
 import { isVideoWatched } from '@/lesson-engine';
@@ -62,6 +62,16 @@ export function IntroVideo({
     }, 3000);
     return () => clearInterval(timer);
   }, [playing]);
+  // Durée lue dans le lecteur déjà chargé (aucune donnée en plus) : coût réel de cette vidéo.
+  const [seconds, setSeconds] = useState<number | null>(null);
+  useEffect(() => {
+    if (!playing || seconds !== null) return;
+    void player.current
+      ?.getDuration()
+      .then((d) => setSeconds(d > 0 ? d : null))
+      .catch(() => undefined);
+  }, [playing, seconds]);
+  const cost = seconds === null ? null : videoDataMb(seconds);
   const offline = useIsOffline();
   const wifiOnly = useDownloads((s) => s.videosWifiOnly);
   const { type: connectionType } = useNetInfo();
@@ -99,7 +109,13 @@ export function IntroVideo({
             initialPlayerParams={{ rel: false, modestbranding: true }}
           />
         </View>
-      ) : (
+      ) : null}
+      {open && cost ? (
+        <Text testID="intro-video-cost" variant="meta">
+          {t('module.videoCost', cost)}
+        </Text>
+      ) : null}
+      {open ? null : (
         <Pressable
           testID="intro-video-play"
           accessibilityRole="button"
@@ -127,7 +143,7 @@ export function IntroVideo({
               ? t('common.offline')
               : access === 'wifiOnly'
                 ? t('downloads.videoBlocked')
-                : t('module.videoData')}
+                : t('module.videoData', VIDEO_MB_PER_MINUTE)}
           </Text>
           {access === 'wifiOnly' ? (
             <Text variant="label" className="text-center text-white underline">
