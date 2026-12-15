@@ -1,3 +1,4 @@
+import dje from '../locales/dje.json';
 import en from '../locales/en.json';
 import fr from '../locales/fr.json';
 import ha from '../locales/ha.json';
@@ -39,6 +40,30 @@ describe('parité des traductions (CLAUDE.md, règle 4)', () => {
   it.each(['en', 'ha'])('%s garde les mêmes placeholders que fr', (lang) => {
     const mismatched = reference.filter(
       (k) => placeholders(get(locales[lang]!, k)).join() !== placeholders(get(fr as Tree, k)).join(),
+    );
+    expect(mismatched).toEqual([]);
+  });
+});
+
+/**
+ * Le zarma est en bêta : traduction partielle, le reste retombe en français.
+ * Il ne doit contenir que des clés qui existent en français, sans chaîne vide
+ * et avec les mêmes placeholders.
+ */
+describe('zarma (bêta, traduction partielle)', () => {
+  const keys = flatten(dje as Tree);
+
+  it('n’a que des clés connues du français', () => {
+    expect(keys.filter((k) => !reference.includes(k))).toEqual([]);
+  });
+
+  it('n’a aucune chaîne vide', () => {
+    expect(keys.filter((k) => get(dje as Tree, k).trim() === '')).toEqual([]);
+  });
+
+  it('garde les mêmes placeholders que fr', () => {
+    const mismatched = keys.filter(
+      (k) => placeholders(get(dje as Tree, k)).join() !== placeholders(get(fr as Tree, k)).join(),
     );
     expect(mismatched).toEqual([]);
   });

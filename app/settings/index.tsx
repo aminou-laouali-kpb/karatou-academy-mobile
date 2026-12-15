@@ -88,6 +88,9 @@ export default function SettingsScreen() {
           external
           onPress={() => void WebBrowser.openBrowserAsync(LEGAL.privacy)}
         />
+        <Text variant="meta" testID="settings-powered-by">
+          {t('language.poweredBy')}
+        </Text>
       </View>
     </Screen>
   );

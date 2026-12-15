@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +17,7 @@ import {
   useToggleNotify,
   useTracks,
 } from '@/features/tracks/api';
+import { formatTrackPrice, PremiumSheet } from '@/features/tracks/components/PremiumSheet';
 import { TrackCertificateCard } from '@/features/tracks/components/TrackCertificateCard';
 import { nextStep, type TrackStep } from '@/features/tracks/model';
 import { track as trackEvent } from '@/lib/analytics';
@@ -27,8 +29,10 @@ import { colors } from '@/theme/tokens';
  * les cours à venir proposent « Me prévenir » (notification à leur sortie).
  */
 export default function TrackScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
+  const premiumSheet = useRef<BottomSheetModal>(null);
+  const [premiumStep, setPremiumStep] = useState<TrackStep | null>(null);
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const tracks = useTracks();
   const { data: followed } = useFollowedTracks();
@@ -60,6 +64,13 @@ export default function TrackScreen() {
   const next = nextStep(track);
   const openModule = (step: TrackStep) =>
     step.module && router.push({ pathname: '/module/[slug]', params: { slug: step.module.slug } });
+  // Étape Premium : on annonce l'offre avant d'ouvrir (rien n'est verrouillé pendant la bêta).
+  const onStepPress = (step: TrackStep) => {
+    if (step.access !== 'premium') return openModule(step);
+    setPremiumStep(step);
+    trackEvent('track_premium_seen', { track: track.slug });
+    premiumSheet.current?.present();
+  };
 
   return (
     <View className="flex-1 bg-gray-50">
@@ -98,6 +109,22 @@ export default function TrackScreen() {
                   <Text variant="body" className="text-white/90">
                     {track.subtitle}
                   </Text>
+                ) : null}
+                {track.isPaid ? (
+                  <View testID="track-premium-badge" className="flex-row flex-wrap gap-2 pt-1">
+                    <View className="rounded-full bg-gold-400 px-3 py-1">
+                      <Text variant="label" className="text-gray-900">
+                        {t('tracks.offer.headerBadge')}
+                      </Text>
+                    </View>
+                    {track.price ? (
+                      <View className="rounded-full bg-white/20 px-3 py-1">
+                        <Text variant="label" className="text-white">
+                          {formatTrackPrice(track.price, i18n.language)}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
                 ) : null}
                 <View className="gap-1 pt-2">
                   <ProgressBar value={track.progress} tone="gold" className="bg-white/25" />
@@ -140,11 +167,23 @@ export default function TrackScreen() {
               index={index}
               isNext={step.id === next?.id}
               notifying={notify?.has(step.id) ?? false}
-              onOpen={() => openModule(step)}
+              onOpen={() => onStepPress(step)}
               onNotify={(on) => toggleNotify.mutate({ itemId: step.id, on })}
             />
           </View>
         )}
+      />
+      <PremiumSheet
+        ref={premiumSheet}
+        track={track}
+        onContinue={() => {
+          premiumSheet.current?.dismiss();
+          if (premiumStep) openModule(premiumStep);
+        }}
+        onRedeem={() => {
+          premiumSheet.current?.dismiss();
+          router.push('/settings/scholarship');
+        }}
       />
     </View>
   );
@@ -210,9 +249,12 @@ function StepRow({
       <Text variant="label" className={coming ? 'text-gray-500' : undefined}>
         {step.module ? `${step.module.emoji} ${step.title}` : step.title}
       </Text>
-      <Text variant="meta" className={step.state === 'done' ? 'text-emerald-700' : undefined}>
-        {status}
-      </Text>
+      <View className="flex-row flex-wrap items-center gap-2">
+        <Text variant="meta" className={step.state === 'done' ? 'text-emerald-700' : undefined}>
+          {status}
+        </Text>
+        {step.access !== 'open' ? <AccessPill access={step.access} /> : null}
+      </View>
     </View>
   );
 
@@ -256,7 +298,14 @@ function StepRow({
     <Pressable
       testID={`track-step-${index + 1}`}
       accessibilityRole="button"
-      accessibilityLabel={`${t('tracks.step', { n: index + 1 })}, ${step.title}, ${status}`}
+      accessibilityLabel={[
+        t('tracks.step', { n: index + 1 }),
+        step.title,
+        status,
+        step.access === 'open' ? null : t(`tracks.offer.${step.access}`),
+      ]
+        .filter(Boolean)
+        .join(', ')}
       onPress={onOpen}
     >
       {({ pressed }) => (
@@ -279,5 +328,22 @@ function StepRow({
         </View>
       )}
     </Pressable>
+  );
+}
+
+function AccessPill({ access }: { access: 'free' | 'premium' }) {
+  const { t } = useTranslation();
+  return (
+    <View
+      testID={`access-${access}`}
+      className={cn('rounded-full px-2 py-0.5', access === 'free' ? 'bg-emerald-50' : 'bg-gold-50')}
+    >
+      <Text
+        variant="meta"
+        className={cn('font-body-semibold', access === 'free' ? 'text-emerald-700' : 'text-gray-900')}
+      >
+        {t(`tracks.offer.${access}`)}
+      </Text>
+    </View>
   );
 }

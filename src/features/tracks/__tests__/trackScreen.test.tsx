@@ -23,10 +23,11 @@ const mockFollow = jest.fn();
 const mockNotify = jest.fn();
 let mockFollowed = new Set<string>();
 let mockNotified = new Set<string>();
+let mockPaid = false;
 
 jest.mock('@/features/tracks/api', () => {
   const module = (slug: string) => ({ slug, emoji: '📱', title: `Module ${slug}` });
-  const track = {
+  const base = {
     id: 't1',
     slug: 'first',
     emoji: '📣',
@@ -38,14 +39,20 @@ jest.mock('@/features/tracks/api', () => {
     available: 2,
     done: 1,
     progress: 0.6,
-    steps: [
-      { id: 's1', position: 1, title: 'Module a', module: module('a'), state: 'done', progress: 1 },
-      { id: 's2', position: 2, title: 'Module b', module: module('b'), state: 'inProgress', progress: 0.2 },
-      { id: 's3', position: 3, title: 'Publicité Facebook', module: null, state: 'comingSoon', progress: 0 },
-    ],
   };
+  const steps = (paid: boolean) => [
+    { id: 's1', position: 1, title: 'Module a', module: module('a'), state: 'done', progress: 1, access: paid ? 'free' : 'open' },
+    { id: 's2', position: 2, title: 'Module b', module: module('b'), state: 'inProgress', progress: 0.2, access: paid ? 'premium' : 'open' },
+    { id: 's3', position: 3, title: 'Publicité Facebook', module: null, state: 'comingSoon', progress: 0, access: 'open' },
+  ];
+  const track = () => ({
+    ...base,
+    steps: steps(mockPaid),
+    isPaid: mockPaid,
+    price: mockPaid ? { amount: 5000, currency: 'XOF' } : null,
+  });
   return {
-    useTracks: () => ({ data: [track], isPending: false, isError: false, refetch: jest.fn() }),
+    useTracks: () => ({ data: [track()], isPending: false, isError: false, refetch: jest.fn() }),
     useFollowedTracks: () => ({ data: mockFollowed }),
     useFollowTrack: () => ({ mutate: mockFollow }),
     useNotifyRequests: () => ({ data: mockNotified }),
@@ -57,6 +64,7 @@ beforeAll(() => i18n.changeLanguage('fr'));
 beforeEach(() => {
   mockFollowed = new Set();
   mockNotified = new Set();
+  mockPaid = false;
   jest.clearAllMocks();
 });
 
@@ -93,5 +101,27 @@ describe('Écran Parcours', () => {
     await fireEvent.press(screen.getByTestId('track-notify-3'));
     expect(mockNotify).toHaveBeenCalledWith({ itemId: 's3', on: false });
     expect(screen.getByText('On te préviendra')).toBeOnTheScreen();
+  });
+
+  it('parcours Premium : 1er cours gratuit, la suite annonce l’offre sans rien verrouiller', async () => {
+    mockPaid = true;
+    await render(<TrackScreen />);
+    expect(screen.getByText('Premium · 1er cours offert')).toBeOnTheScreen();
+    expect(screen.getByTestId('access-free')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /Étape 2, Module b, En cours · 20 %, Premium/ })).toBeOnTheScreen();
+
+    // L'étape gratuite s'ouvre directement.
+    await fireEvent.press(screen.getByTestId('track-step-1'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/module/[slug]', params: { slug: 'a' } });
+
+    // L'étape Premium passe par la feuille, puis s'ouvre (bêta) ou mène au code partenaire.
+    jest.clearAllMocks();
+    await fireEvent.press(screen.getByTestId('track-step-2'));
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByText(/^Prix prévu : 5.000 FCFA$/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('premium-continue'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/module/[slug]', params: { slug: 'b' } });
+    await fireEvent.press(screen.getByTestId('premium-redeem'));
+    expect(router.push).toHaveBeenCalledWith('/settings/scholarship');
   });
 });

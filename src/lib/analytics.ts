@@ -38,6 +38,7 @@ export type AnalyticsEvent =
   | 'catalog_section_opened'
   | 'catalog_tab_changed'
   | 'track_opened'
+  | 'track_premium_seen'
   | 'track_followed'
   | 'track_unfollowed'
   | 'track_notify_me'
