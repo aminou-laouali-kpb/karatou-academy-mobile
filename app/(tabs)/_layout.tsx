@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useIsKidsMode } from '@/features/kids/store';
 import { colors, fontFamily } from '@/theme/tokens';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -15,9 +16,10 @@ const TAB_ICONS: Record<string, [IconName, IconName]> = {
   profile: ['person-outline', 'person'],
 };
 
-/** 4 onglets (fiche §4) : Accueil · Apprendre · Ligue · Profil. */
+/** 4 onglets (fiche §4) : Accueil · Apprendre · Ligue · Profil. Pas de Ligue en mode Kids. */
 export default function TabsLayout() {
   const { t } = useTranslation();
+  const kids = useIsKidsMode();
   return (
     <>
       <StatusBar style="dark" />
@@ -35,7 +37,7 @@ export default function TabsLayout() {
       >
         <Tabs.Screen name="home" options={{ title: t('tabs.home') }} />
         <Tabs.Screen name="learn" options={{ title: t('tabs.learn') }} />
-        <Tabs.Screen name="league" options={{ title: t('tabs.league') }} />
+        <Tabs.Screen name="league" options={{ title: t('tabs.league'), href: kids ? null : undefined }} />
         <Tabs.Screen name="profile" options={{ title: t('tabs.profile') }} />
       </Tabs>
     </>

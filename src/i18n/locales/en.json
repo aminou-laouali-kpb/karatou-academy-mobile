@@ -99,6 +99,14 @@
       "title": "Which language do you want to learn in?",
       "hint": "You can change it at any time."
     },
+    "learner": {
+      "title": "Who will be learning?",
+      "hint": "Karatou adapts to the person learning.",
+      "self": "Me",
+      "selfHint": "I'm an adult or a young person over 18.",
+      "child": "A child",
+      "childHint": "Kids mode: no league or leaderboards, no referrals."
+    },
     "goal": {
       "title": "Why do you want to learn?",
       "career": "Find a job or grow my career",
@@ -797,6 +805,27 @@
       "invalid": "This code does not exist. Check the 6 characters.",
       "self": "This is your own code: send it to a friend instead.",
       "too_late": "Codes can be entered within 14 days of signing up."
+    }
+  },
+  "kids": {
+    "title": "Kids mode",
+    "on": "On",
+    "off": "Off",
+    "intro": "Kids mode protects children who learn with Karatou.",
+    "rules": {
+      "noLeague": "No League tab.",
+      "noReferral": "No referrals and no code to share.",
+      "noLeaderboards": "The child does not appear on any leaderboard, not even for other learners."
+    },
+    "deviceOnly": "This setting applies to this phone. On another device, turn Kids mode on again.",
+    "enable": "Turn on Kids mode",
+    "disable": "Leave Kids mode",
+    "leaderboardsLocked": "Locked by Kids mode.",
+    "gate": {
+      "title": "For parents only",
+      "hint": "To leave Kids mode, an adult answers the question.",
+      "question": "What is {{a}} × {{b}}?",
+      "wrong": "That's not the right answer. Try the new question."
     }
   }
 }

@@ -99,6 +99,14 @@
       "title": "Dans quelle langue veux-tu apprendre ?",
       "hint": "Tu pourras changer à tout moment."
     },
+    "learner": {
+      "title": "Qui va apprendre ?",
+      "hint": "Karatou s'adapte à la personne qui apprend.",
+      "self": "Moi",
+      "selfHint": "Je suis un adulte ou un jeune de plus de 18 ans.",
+      "child": "Un enfant",
+      "childHint": "Mode Kids : pas de ligue ni de classement, pas de parrainage."
+    },
     "goal": {
       "title": "Pourquoi veux-tu apprendre ?",
       "career": "Trouver un emploi ou évoluer",
@@ -797,6 +805,27 @@
       "invalid": "Ce code n’existe pas. Vérifie les 6 caractères.",
       "self": "C’est ton propre code : envoie-le plutôt à un proche.",
       "too_late": "Le code se saisit dans les 14 jours après l’inscription."
+    }
+  },
+  "kids": {
+    "title": "Mode Kids",
+    "on": "Activé",
+    "off": "Désactivé",
+    "intro": "Le mode Kids protège les enfants qui apprennent avec Karatou.",
+    "rules": {
+      "noLeague": "Pas d'onglet Ligue.",
+      "noReferral": "Pas de parrainage ni de code à partager.",
+      "noLeaderboards": "L'enfant n'apparaît dans aucun classement, même pour les autres apprenants."
+    },
+    "deviceOnly": "Ce réglage vaut pour ce téléphone. Sur un autre appareil, réactive le mode Kids.",
+    "enable": "Activer le mode Kids",
+    "disable": "Quitter le mode Kids",
+    "leaderboardsLocked": "Verrouillé par le mode Kids.",
+    "gate": {
+      "title": "Réservé aux parents",
+      "hint": "Pour quitter le mode Kids, un adulte répond à la question.",
+      "question": "Combien font {{a}} × {{b}} ?",
+      "wrong": "Ce n'est pas la bonne réponse. Essaie la nouvelle question."
     }
   }
 }

@@ -1,13 +1,21 @@
 import { act } from '@testing-library/react-native';
 
-import { isQuestionStep, nextStep, QUESTION_STEPS, suggestedReminder } from '../options';
+import { isQuestionStep, nextStep, QUESTION_STEPS, questionSteps, suggestedReminder } from '../options';
 import { useOnboarding } from '../store';
 
 describe('enchaînement des questions', () => {
   it('suit l’ordre de la fiche, puis le plan', () => {
-    expect(QUESTION_STEPS).toEqual(['language', 'goal', 'level', 'moment', 'dailyGoal', 'reminder']);
-    expect(nextStep('language')).toBe('goal');
+    expect(QUESTION_STEPS).toEqual(['language', 'learner', 'goal', 'level', 'moment', 'dailyGoal', 'reminder']);
+    expect(nextStep('language')).toBe('learner');
+    expect(nextStep('learner')).toBe('goal');
     expect(nextStep('reminder')).toBe('plan');
+  });
+
+  it('saute la question de l’objectif pour un enfant', () => {
+    expect(questionSteps(true)).not.toContain('goal');
+    expect(questionSteps(true)).toHaveLength(QUESTION_STEPS.length - 1);
+    expect(nextStep('learner', true)).toBe('level');
+    expect(nextStep('reminder', true)).toBe('plan');
   });
 
   it('refuse une étape inconnue', () => {

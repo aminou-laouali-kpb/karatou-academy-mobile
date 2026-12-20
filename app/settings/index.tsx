@@ -7,6 +7,7 @@ import { Pressable, View } from 'react-native';
 import { SettingSwitch } from '@/components/SettingSwitch';
 import { Screen, Text } from '@/components/ui';
 import { useDownloads } from '@/features/downloads/store';
+import { useIsKidsMode } from '@/features/kids/store';
 import { useLeaderboardVisibility, useSetLeaderboardVisibility } from '@/features/gamification/api';
 import { useReminderPrefs } from '@/features/reminders/hooks';
 import { env } from '@/lib/env';
@@ -28,7 +29,9 @@ export default function SettingsScreen() {
   const setVisibility = useSetLeaderboardVisibility();
   const wifiOnly = useDownloads((s) => s.videosWifiOnly);
   const setWifiOnly = useDownloads((s) => s.setVideosWifiOnly);
-  const hidden = visibility.data === false;
+  const kids = useIsKidsMode();
+  // En mode Kids, l'apprenant reste hors des classements : l'interrupteur est verrouillé.
+  const hidden = kids || visibility.data === false;
 
   return (
     <Screen back>
@@ -43,6 +46,12 @@ export default function SettingsScreen() {
           href="/settings/notifications"
         />
         <LinkRow label={t('settings.goal.title')} href="/settings/goal" />
+        <LinkRow
+          testID="settings-kids"
+          label={t('kids.title')}
+          value={kids ? t('kids.on') : t('kids.off')}
+          href="/settings/kids"
+        />
       </View>
 
       <View className="gap-3">
@@ -50,9 +59,15 @@ export default function SettingsScreen() {
         <SettingSwitch
           testID="settings-hide-leaderboards"
           label={t('settings.hideFromLeaderboards')}
-          hint={offline ? t('settings.offlineHint') : t('settings.hideFromLeaderboardsHint')}
+          hint={
+            kids
+              ? t('kids.leaderboardsLocked')
+              : offline
+                ? t('settings.offlineHint')
+                : t('settings.hideFromLeaderboardsHint')
+          }
           value={hidden}
-          disabled={offline || visibility.isLoading || setVisibility.isPending}
+          disabled={kids || offline || visibility.isLoading || setVisibility.isPending}
           onValueChange={(hide) => setVisibility.mutate(!hide)}
         />
         {setVisibility.isError ? (
