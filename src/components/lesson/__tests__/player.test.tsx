@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import i18n from '@/i18n';
 import { useLessonStore } from '@/features/lesson/store';
-import type { LessonContent, Step } from '@/lesson-engine';
+import { parseLessonContent, type LessonContent, type Step } from '@/lesson-engine';
 import { SAMPLE_STEPS } from '@/lesson-engine/samples/steps';
 
 import { Player } from '../LessonPlayer';
@@ -91,5 +91,26 @@ describe('Player : exercices S5', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Descendre « B2 »' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Vérifier' }));
     expect(screen.getByText('Bien joué !', { exact: false })).toBeOnTheScreen();
+  });
+});
+
+describe('Player : vidéo dans la langue du texte seulement', () => {
+  const full = parseLessonContent({ title: 'T', objective: 'O', content: [{ title: 'Carte', body: 'Texte' }] })!;
+  const video = (videoLang: 'fr' | 'ha'): Step => ({ type: 'video', id: 'v', youtubeId: 'OlHLuouQCP8', videoLang });
+  const playedTypes = async (steps: Step[], id: string) => {
+    await render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Player moduleSlug="dev" courseId={id} lang="ha" body={full} bodyLang="ha" steps={steps} preview />
+      </QueryClientProvider>,
+    );
+    return useLessonStore.getState().active?.session.steps.map((step) => step.type) ?? [];
+  };
+
+  it('écarte une vidéo française posée dans les étapes rédigées d’un texte haoussa', async () => {
+    expect(await playedTypes([video('fr'), SAMPLE_STEPS.recap], 'video-fr')).not.toContain('video');
+  });
+
+  it('garde une vidéo haoussa sous un texte haoussa', async () => {
+    expect(await playedTypes([video('ha'), SAMPLE_STEPS.recap], 'video-ha')).toContain('video');
   });
 });

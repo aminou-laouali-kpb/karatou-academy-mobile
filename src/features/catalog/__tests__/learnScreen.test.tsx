@@ -84,12 +84,14 @@ describe('Écran Apprendre : cours dans ma langue d’abord', () => {
     expect(others).toBeCollapsed();
     await fireEvent.press(others);
     expect(shown('fr-seul')).toBe(true);
-    expect(screen.getByText(/Bidiyo da Faransanci/)).toBeOnTheScreen();
+    // Sa vidéo n'existe qu'en français : elle ne sera pas jouée, la carte dit « sans vidéo ».
+    expect(screen.queryByText(/Bidiyo da Faransanci/)).toBeNull();
+    expect(screen.getAllByText(/Babu bidiyo/)).toHaveLength(1);
     expect(track).toHaveBeenCalledWith('catalog_section_opened', { section: 'otherLanguages', language: 'ha' });
 
     await fireEvent.press(screen.getByTestId('catalog-section-noVideo'));
     expect(shown('texte')).toBe(true);
-    expect(screen.getByText(/Babu bidiyo/)).toBeOnTheScreen();
+    expect(screen.getAllByText(/Babu bidiyo/).length).toBeGreaterThan(1);
   });
 
   it('en français, garde les cours en français et replie le reste', async () => {

@@ -329,7 +329,7 @@
     "contentIn": "Da {{language}}",
     "sections": {
       "main": "Darussa masu bidiyo da {{language}}",
-      "otherLanguages": "Darussan da ke cikin wasu harsuna",
+      "otherLanguages": "Darussan da bidiyoyinsu ba duka cikin harshenku suke ba",
       "noVideo": "Darussa marasa bidiyo"
     },
     "emptyLanguage": "Babu darussa masu bidiyo da {{language}} tukuna. Ga sauran darussan.",

@@ -6,23 +6,26 @@ import { ActivityIndicator, FlatList, View } from 'react-native';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Button, Card, Text } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/store';
+import { isLanguage } from '@/i18n';
 import { colors } from '@/theme/tokens';
 
 import { useFollowedTracks, useTracks } from '../api';
-import { tracksForGoal, type Track } from '../model';
+import { tracksForGoal, tracksLanguageFirst, type Track } from '../model';
 import { TrackCard } from './TrackCard';
 
 type Row = { kind: 'heading'; key: string; text: string } | { kind: 'track'; key: string; track: Track };
 
 /** Onglet Apprendre › Parcours : parcours suivis, puis ceux de l'objectif, puis les autres. */
 export function TrackList() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const tracks = useTracks();
   const { data: followed } = useFollowedTracks();
   const goal = useOnboarding((s) => s.answers.goal);
 
   const rows = useMemo((): Row[] => {
-    const all = tracksForGoal(tracks.data ?? [], goal);
+    // Dans chaque groupe : d'abord les parcours dont les vidéos sont dans la langue de l'app.
+    const all = tracksForGoal(tracksLanguageFirst(tracks.data ?? [], lang), goal);
     const mine = all.filter((track) => followed?.has(track.id));
     const rest = all.filter((track) => !followed?.has(track.id));
     const forGoal = goal ? rest.filter((track) => track.goals.includes(goal)) : [];
@@ -37,7 +40,7 @@ export function TrackList() {
     add(forGoal, t('tracks.forYou'));
     add(others, mine.length || forGoal.length ? t('tracks.tabTracks') : undefined);
     return out;
-  }, [tracks.data, followed, goal, t]);
+  }, [tracks.data, followed, goal, lang, t]);
 
   if (tracks.isPending) {
     return (

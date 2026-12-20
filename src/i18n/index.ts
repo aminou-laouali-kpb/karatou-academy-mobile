@@ -36,12 +36,12 @@ export function isBetaLanguage(value: unknown): value is BetaLanguage {
   return typeof value === 'string' && (BETA_LANGUAGES as readonly string[]).includes(value);
 }
 
-/** Langue enregistrée, sinon langue du téléphone si gérée, sinon français. */
+/** Langue enregistrée, sinon langue du téléphone si gérée (zarma compris), sinon français. */
 export function detectInitialLanguage(): UiLanguage {
   const saved = storage.getString(STORAGE_KEY);
   if (isUiLanguage(saved)) return saved;
   const deviceLang = getLocales()[0]?.languageCode;
-  return isLanguage(deviceLang) ? deviceLang : 'fr';
+  return isUiLanguage(deviceLang) ? deviceLang : 'fr';
 }
 
 export const resources = {

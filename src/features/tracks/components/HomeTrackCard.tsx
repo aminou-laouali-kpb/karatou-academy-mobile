@@ -6,17 +6,19 @@ import { Pressable, View } from 'react-native';
 
 import { Card, ProgressBar, Text } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/store';
+import { isLanguage } from '@/i18n';
 import { colors } from '@/theme/tokens';
 
 import { useFollowedTracks, useTracks } from '../api';
-import { followedTrack, nextStep, tracksForGoal } from '../model';
+import { followedTrack, nextStep, tracksForGoal, tracksLanguageFirst } from '../model';
 
 /**
  * Accueil : le parcours suivi et sa prochaine étape ; sans parcours suivi, un parcours
  * proposé selon l'objectif choisi à l'inscription. Rien tant que les données manquent.
  */
 export function HomeTrackCard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const tracks = useTracks();
   const { data: followed } = useFollowedTracks();
   const goal = useOnboarding((s) => s.answers.goal);
@@ -26,8 +28,9 @@ export function HomeTrackCard() {
     const current = followed ? followedTrack(list, followed) : null;
     if (current) return { track: current, mine: true };
     if (followed && followed.size > 0) return { track: null, mine: true };
-    return { track: tracksForGoal(list, goal)[0] ?? null, mine: false };
-  }, [tracks.data, followed, goal]);
+    // Proposition : d'abord un parcours dans la langue de l'app, puis celui de l'objectif.
+    return { track: tracksLanguageFirst(tracksForGoal(list, goal), lang)[0] ?? null, mine: false };
+  }, [tracks.data, followed, goal, lang]);
 
   if (!track) return null;
   const next = nextStep(track);

@@ -86,9 +86,9 @@ function lessonLanguages(row: CourseRow): Language[] | null {
 }
 
 /**
- * Langue réelle de la vidéo d'un corps de leçon écrit en `lang` : la sienne si elle
- * existe, sinon le français (comme le lecteur). Une vidéo identique à la version
- * française compte comme « en français ». `null` = pas de vidéo lisible.
+ * Vidéo jouée sous un corps de leçon écrit en `lang` : celle de cette langue, ou rien
+ * (comme le lecteur : jamais la vidéo française sous un texte haoussa ou anglais). Une
+ * vidéo identique à la version française est la vidéo française. `null` = pas de vidéo.
  */
 export function videoLanguage(video: unknown, lang: Language): Language | null {
   if (!video || typeof video !== 'object') return null;
@@ -96,8 +96,7 @@ export function videoLanguage(video: unknown, lang: Language): Language | null {
   const idOf = (key: Language) => (typeof urls[key] === 'string' ? youtubeIdOf(urls[key]) : null);
   const own = idOf(lang);
   const fr = idOf('fr');
-  if (own && (lang === 'fr' || own !== fr)) return lang;
-  return fr ? 'fr' : null;
+  return own && (lang === 'fr' || own !== fr) ? lang : null;
 }
 
 /**
@@ -225,12 +224,16 @@ export function levelKey(level: string): LevelKey | null {
   return null;
 }
 
-/** Vidéo d'intro dans la langue, sinon en français (avec l'info du repli). */
+/**
+ * Vidéo d'intro du module dans la langue de l'apprenant, ou rien : jamais la vidéo
+ * française devant un module affiché en haoussa ou en anglais.
+ */
 export function introVideoFor(module: Module, lang: Language): { url: string; lang: Language } | null {
   const own = module.introVideo[lang];
-  if (own) return { url: own, lang };
-  const fr = module.introVideo.fr;
-  return fr ? { url: fr, lang: 'fr' } : null;
+  if (!own) return null;
+  const french = module.introVideo.fr;
+  if (lang !== 'fr' && french && youtubeIdOf(own) === youtubeIdOf(french)) return null;
+  return { url: own, lang };
 }
 
 /** Identifiant YouTube d'une URL embed, watch ou youtu.be. */

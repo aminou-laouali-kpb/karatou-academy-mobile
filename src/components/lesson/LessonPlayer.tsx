@@ -118,7 +118,10 @@ export function Player({
       : stepsAsIs
         ? authoredSteps
         : mergeAuthoredSteps(derive(), authoredSteps, { offline });
-    const steps = played.filter((step) => RENDERABLE.has(step.type));
+    // Même règle pour une vidéo posée dans des étapes rédigées : jamais dans une autre
+    // langue que le texte (l'écran de démo, `stepsAsIs`, montre ses étapes telles quelles).
+    const foreignVideo = (step: Step) => step.type === 'video' && !stepsAsIs && step.videoLang !== bodyLang;
+    const steps = played.filter((step) => RENDERABLE.has(step.type) && !foreignVideo(step));
     const fresh = startSession(steps, Date.now());
     setActive({ key, session: { ...fresh, index: Math.min(startAt, Math.max(0, steps.length - 1)) } });
     // Démarrage unique par leçon : la connexion ou le catalogue qui changent ensuite ne relancent rien.

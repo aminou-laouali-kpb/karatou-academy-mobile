@@ -139,15 +139,31 @@ describe('lessonToSteps', () => {
     expect(steps.filter((s) => s.type === 'mcq')).toHaveLength(body.quiz.length);
   });
 
-  it('saute la vidéo hors ligne et replie sur la vidéo française', () => {
-    const body = { ...lesson('ha'), video: { fr: 'https://youtu.be/OlHLuouQCP8', en: '', ha: '' } };
-    expect(lessonToSteps(body, { lang: 'ha', offline: true }).some((s) => s.type === 'video')).toBe(false);
-    expect(lessonToSteps(body, { lang: 'ha' })[1]).toEqual({
+  it('saute la vidéo hors ligne, et ne joue jamais la vidéo française sous un texte haoussa', () => {
+    const french = 'https://youtu.be/OlHLuouQCP8';
+    const body = { ...lesson('ha'), video: { fr: french, en: '', ha: '' } };
+    const hasVideo = (value: typeof body, lang: 'fr' | 'en' | 'ha', offline = false) =>
+      lessonToSteps(value, { lang, offline }).some((s) => s.type === 'video');
+    expect(hasVideo(body, 'ha', true)).toBe(false);
+    // Vidéo en français seulement : aucune vidéo sous le texte haoussa ou anglais.
+    expect(hasVideo(body, 'ha')).toBe(false);
+    expect(hasVideo(body, 'en')).toBe(false);
+    expect(lessonToSteps(body, { lang: 'fr' })[1]).toEqual({
       type: 'video',
       id: 'video',
       youtubeId: 'OlHLuouQCP8',
       videoLang: 'fr',
     });
+    // Une vraie vidéo haoussa est jouée ; une copie de la vidéo française ne l'est pas.
+    const own = { ...body, video: { fr: french, en: '', ha: 'https://youtu.be/wo4LRaOnBtI' } };
+    expect(lessonToSteps(own, { lang: 'ha' })[1]).toEqual({
+      type: 'video',
+      id: 'video',
+      youtubeId: 'wo4LRaOnBtI',
+      videoLang: 'ha',
+    });
+    const copy = { ...body, video: { fr: french, en: '', ha: 'https://www.youtube.com/embed/OlHLuouQCP8' } };
+    expect(hasVideo(copy, 'ha')).toBe(false);
     const none = { ...body, video: { fr: '', en: '', ha: '' } };
     expect(lessonToSteps(none, { lang: 'ha' }).some((s) => s.type === 'video')).toBe(false);
   });

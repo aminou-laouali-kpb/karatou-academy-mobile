@@ -1,3 +1,4 @@
+import { moduleVideos } from '@/features/catalog/filters';
 import { buildPath, completedSet } from '@/features/catalog/path';
 import type { Module, ProgressRow } from '@/features/catalog/types';
 import type { Language } from '@/i18n';
@@ -172,6 +173,25 @@ export function nextStep(track: Track): TrackStep | null {
   return (
     track.steps.find((s) => s.state === 'inProgress') ?? track.steps.find((s) => s.state === 'todo') ?? null
   );
+}
+
+/**
+ * Parcours rangés pour proposer d'abord ceux de la langue de l'apprenant : ceux dont
+ * les cours ont toutes leurs vidéos dans sa langue, puis ceux où une partie seulement,
+ * puis ceux qui n'en ont aucune. L'ordre du catalogue est gardé dans chaque groupe.
+ */
+export function tracksLanguageFirst(tracks: Track[], lang: Language): Track[] {
+  const rank = (track: Track) => {
+    const statuses = track.steps.flatMap((step) => (step.module ? [moduleVideos(step.module, lang).status] : []));
+    // Ancien cache : on ne sait pas, le parcours n'est jamais reculé.
+    if (statuses.includes('unknown')) return 0;
+    if (!statuses.includes('own')) return 2;
+    return statuses.includes('other') ? 1 : 0;
+  };
+  return tracks
+    .map((track, index) => ({ track, index, rank: rank(track) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map((entry) => entry.track);
 }
 
 /** Parcours qui correspondent à l'objectif choisi à l'inscription, puis les autres. */

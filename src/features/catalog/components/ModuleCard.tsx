@@ -60,9 +60,8 @@ export function ModuleCard({
               total: videos.total,
               language: t(`languageName.${expected}`),
             })}`
-          : videos.otherLanguage && videos.otherLanguage !== contentLang
-            ? `🎬 ${t('catalog.videoPill.in', { language: t(`languageName.${videos.otherLanguage}`) })}`
-            : null;
+          : // Vidéos dans une autre langue seulement : elles ne sont pas jouées sous ce texte.
+            `📖 ${t('catalog.videoPill.none')}`;
 
   return (
     <Pressable

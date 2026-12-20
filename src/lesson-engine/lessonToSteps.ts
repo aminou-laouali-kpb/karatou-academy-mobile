@@ -88,10 +88,13 @@ export function lessonToSteps(lesson: LessonContent, options: LessonToStepsOptio
   });
 
   if (!options.offline) {
+    // Une vidéo n'est jouée que dans la langue du texte : jamais la vidéo française sous
+    // un texte haoussa ou anglais. Une vidéo identique à la française est la française.
     const own = youtubeIdOf(lesson.video[lang] ?? '');
-    const fallback = youtubeIdOf(lesson.video.fr ?? '');
-    if (own) steps.push({ type: 'video', id: 'video', youtubeId: own, videoLang: lang });
-    else if (fallback) steps.push({ type: 'video', id: 'video', youtubeId: fallback, videoLang: 'fr' });
+    const french = youtubeIdOf(lesson.video.fr ?? '');
+    if (own && (lang === 'fr' || own !== french)) {
+      steps.push({ type: 'video', id: 'video', youtubeId: own, videoLang: lang });
+    }
   }
 
   const quiz = lesson.quiz.map((question, index) => ({
