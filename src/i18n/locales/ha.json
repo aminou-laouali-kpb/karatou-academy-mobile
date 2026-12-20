@@ -99,6 +99,14 @@
       "title": "Da wane harshe kake son koyo?",
       "hint": "Za ka iya canzawa a kowane lokaci."
     },
+    "learner": {
+      "title": "Wa zai koyo?",
+      "hint": "Karatou yana daidaita kansa da wanda ke koyo.",
+      "self": "Ni",
+      "selfHint": "Ni babba ne ko matashi da ya haura shekara 18.",
+      "child": "Yaro",
+      "childHint": "Yanayin Kids: babu gasa ko jerin gwanaye, babu gayyata."
+    },
     "goal": {
       "title": "Me ya sa kake son koyo?",
       "career": "Samun aiki ko ci gaba a aiki",
@@ -797,6 +805,27 @@
       "invalid": "Babu wannan lambar. Duba haruffa 6.",
       "self": "Wannan lambarka ce: aika ta ga aboki.",
       "too_late": "Ana shigar da lambar cikin kwanaki 14 bayan rajista."
+    }
+  },
+  "kids": {
+    "title": "Yanayin Kids",
+    "on": "A kunne",
+    "off": "A kashe",
+    "intro": "Yanayin Kids yana kare yaran da ke koyo da Karatou.",
+    "rules": {
+      "noLeague": "Babu shafin Gasa.",
+      "noReferral": "Babu gayyata, babu lambar da za a raba.",
+      "noLeaderboards": "Yaron ba ya bayyana a kowane jerin gwanaye, ko ga sauran masu koyo."
+    },
+    "deviceOnly": "Wannan saitin na wannan wayar ne kawai. A wata na’ura, sake kunna yanayin Kids.",
+    "enable": "Kunna yanayin Kids",
+    "disable": "Fita daga yanayin Kids",
+    "leaderboardsLocked": "Yanayin Kids ya kulle shi.",
+    "gate": {
+      "title": "Na iyaye kawai",
+      "hint": "Don fita daga yanayin Kids, babban mutum ya amsa tambayar.",
+      "question": "Nawa ne {{a}} × {{b}}?",
+      "wrong": "Ba wannan ce amsar ba. Gwada sabuwar tambayar."
     }
   }
 }

@@ -12,6 +12,7 @@ import { webAdminPath } from '@/features/auth/roles';
 import { signOut } from '@/features/auth/service';
 import { useAuth } from '@/features/auth/store';
 import { useLearnerHome } from '@/features/gamification/api';
+import { useIsKidsMode } from '@/features/kids/store';
 import { levelProgress, type LearnerHome } from '@/features/gamification/model';
 import { useProfile } from '@/features/profile/api';
 import { isLanguage } from '@/i18n';
@@ -25,6 +26,7 @@ export default function ProfileScreen() {
   const email = useAuth((s) => s.session?.user.email);
   const { data: profile, isLoading, isError, refetch } = useProfile();
   const home = useLearnerHome();
+  const kids = useIsKidsMode();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const adminPath = webAdminPath(role);
   const name = profile?.full_name || t('profile.noName');
@@ -85,12 +87,14 @@ export default function ProfileScreen() {
             label={t('profile.edit')}
             onPress={() => router.push('/settings/profile')}
           />
-          <Button
-            testID="profile-invite"
-            variant="secondary"
-            label={t('share.invite')}
-            onPress={() => router.push('/settings/invite')}
-          />
+          {kids ? null : (
+            <Button
+              testID="profile-invite"
+              variant="secondary"
+              label={t('share.invite')}
+              onPress={() => router.push('/settings/invite')}
+            />
+          )}
           <Button
             testID="profile-settings"
             variant="secondary"

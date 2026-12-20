@@ -19,9 +19,9 @@ name: onboarding
     id: "option-fr"
 - tapOn:
     id: "question-continue"
-# Objectif, niveau, moment, objectif quotidien : la première option.
+# Apprenant (moi), objectif, niveau, moment, objectif quotidien : la première option.
 - repeat:
-    times: 4
+    times: 5
     commands:
       - tapOn:
           id: "option-.*"

@@ -3,9 +3,11 @@ import { persist } from 'zustand/middleware';
 
 import { mmkvJSONStorage } from '@/lib/persistStorage';
 
-import type { DailyGoalXp, Goal, Level, Moment, ReminderTime } from './options';
+import type { DailyGoalXp, Goal, Learner, Level, Moment, ReminderTime } from './options';
 
 export type OnboardingAnswers = {
+  /** `child` active le mode Kids (store `kids`). */
+  learner?: Learner;
   goal?: Goal;
   level?: Level;
   moment?: Moment;

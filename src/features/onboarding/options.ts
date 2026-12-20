@@ -13,7 +13,10 @@ export const DAILY_GOALS = [
 ] as const;
 /** Heures de rappel proposées ; `null` = pas de rappel. */
 export const REMINDER_TIMES = ['07:00', '12:30', '19:00', '21:00'] as const;
+/** Qui va apprendre : l'adulte lui-même, ou un enfant (mode Kids). */
+export const LEARNERS = ['self', 'child'] as const;
 
+export type Learner = (typeof LEARNERS)[number];
 export type Goal = (typeof GOALS)[number];
 export type Level = (typeof LEVELS)[number];
 export type Moment = (typeof MOMENTS)[number];
@@ -21,17 +24,23 @@ export type DailyGoalXp = (typeof DAILY_GOALS)[number]['xp'];
 export type ReminderTime = (typeof REMINDER_TIMES)[number];
 
 /** Ordre des écrans de questions. La langue est la 1ʳᵉ question. */
-export const QUESTION_STEPS = ['language', 'goal', 'level', 'moment', 'dailyGoal', 'reminder'] as const;
+export const QUESTION_STEPS = ['language', 'learner', 'goal', 'level', 'moment', 'dailyGoal', 'reminder'] as const;
 export type QuestionStep = (typeof QUESTION_STEPS)[number];
+
+/** Pour un enfant, la question de l'objectif (emploi, études, commerce…) est sautée. */
+export function questionSteps(kids: boolean): readonly QuestionStep[] {
+  return kids ? QUESTION_STEPS.filter((step) => step !== 'goal') : QUESTION_STEPS;
+}
 
 export function isQuestionStep(value: unknown): value is QuestionStep {
   return typeof value === 'string' && (QUESTION_STEPS as readonly string[]).includes(value);
 }
 
 /** Écran suivant : la question suivante, ou le plan d'apprentissage après la dernière. */
-export function nextStep(step: QuestionStep): QuestionStep | 'plan' {
-  const index = QUESTION_STEPS.indexOf(step);
-  return QUESTION_STEPS[index + 1] ?? 'plan';
+export function nextStep(step: QuestionStep, kids = false): QuestionStep | 'plan' {
+  const steps = questionSteps(kids);
+  const index = steps.indexOf(step);
+  return steps[index + 1] ?? 'plan';
 }
 
 /** Heure de rappel suggérée selon le moment choisi. */

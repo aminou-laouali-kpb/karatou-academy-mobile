@@ -1,9 +1,11 @@
+import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Button, Card, Screen, Text, TextField } from '@/components/ui';
 import { useAuth } from '@/features/auth/store';
+import { useIsKidsMode } from '@/features/kids/store';
 import { useMountTime } from '@/features/catalog/whatsNew';
 import { useClaimReferral, useMyReferral } from '@/features/referral/api';
 import { CODE_LENGTH, canClaim, normalizeReferralCode } from '@/features/referral/model';
@@ -17,6 +19,12 @@ import { colors } from '@/theme/tokens';
  * 14 jours) la saisie du code reçu. L'XP est donné par la base, jamais par l'app.
  */
 export default function InviteScreen() {
+  // Mode Kids : pas de parrainage (le bouton est masqué ; ceci couvre les liens profonds).
+  if (useIsKidsMode()) return <Redirect href="/profile" />;
+  return <Invite />;
+}
+
+function Invite() {
   const { t } = useTranslation();
   const offline = useIsOffline();
   const now = useMountTime();

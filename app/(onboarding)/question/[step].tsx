@@ -8,15 +8,18 @@ import {
   DAILY_GOALS,
   GOALS,
   isQuestionStep,
+  LEARNERS,
   LEVELS,
   MOMENTS,
   nextStep,
-  QUESTION_STEPS,
+  questionSteps,
   REMINDER_TIMES,
   suggestedReminder,
   type QuestionStep,
 } from '@/features/onboarding/options';
 import { useOnboarding } from '@/features/onboarding/store';
+import { useKidsMode } from '@/features/kids/store';
+import { track } from '@/lib/analytics';
 import { isBetaLanguage, setLanguage, UI_LANGUAGES, type UiLanguage } from '@/i18n';
 
 /** Code de langue plutôt qu'un drapeau : le hausa se parle au Niger comme au Nigeria. */
@@ -32,6 +35,7 @@ function LanguageBadge({ lang }: { lang: UiLanguage }) {
 
 const GOAL_EMOJI = { career: '💼', studies: '🎓', business: '🏪', daily: '📱', curiosity: '✨' } as const;
 const LEVEL_EMOJI = { beginner: '🌱', basics: '🌿', confident: '🌳' } as const;
+const LEARNER_EMOJI = { self: '🙋', child: '🧒' } as const;
 const MOMENT_EMOJI = { morning: '🌅', midday: '☀️', evening: '🌇', night: '🌙' } as const;
 
 /** E02 : une question par écran, barre de progression en haut. */
@@ -45,10 +49,22 @@ function Question({ step }: { step: QuestionStep }) {
   const { t, i18n } = useTranslation();
   const answers = useOnboarding((s) => s.answers);
   const setAnswer = useOnboarding((s) => s.setAnswer);
-  const index = QUESTION_STEPS.indexOf(step);
+  const kids = useKidsMode((s) => s.enabled);
+  const setKids = useKidsMode((s) => s.setEnabled);
+  const steps = questionSteps(kids);
+  const index = Math.max(0, steps.indexOf(step));
+
+  const chooseLearner = (learner: (typeof LEARNERS)[number]) => {
+    setAnswer('learner', learner);
+    if ((learner === 'child') !== kids) {
+      setKids(learner === 'child');
+      track(learner === 'child' ? 'kids_mode_enabled' : 'kids_mode_disabled', { source: 'onboarding' });
+    }
+  };
 
   const answered =
     step === 'language' ||
+    (step === 'learner' && answers.learner !== undefined) ||
     (step === 'goal' && answers.goal !== undefined) ||
     (step === 'level' && answers.level !== undefined) ||
     (step === 'moment' && answers.moment !== undefined) ||
@@ -56,7 +72,7 @@ function Question({ step }: { step: QuestionStep }) {
     (step === 'reminder' && answers.reminderTime !== undefined);
 
   const goNext = () => {
-    const next = nextStep(step);
+    const next = nextStep(step, kids);
     if (next === 'plan') router.push('/plan');
     else router.push({ pathname: '/question/[step]', params: { step: next } });
   };
@@ -73,9 +89,9 @@ function Question({ step }: { step: QuestionStep }) {
       back
       header={
         <SegmentedProgressBar
-          total={QUESTION_STEPS.length}
+          total={steps.length}
           completed={index + 1}
-          accessibilityLabel={t('common.stepOf', { current: index + 1, total: QUESTION_STEPS.length })}
+          accessibilityLabel={t('common.stepOf', { current: index + 1, total: steps.length })}
         />
       }
       footer={<Button testID="question-continue" label={t('common.continue')} disabled={!answered} onPress={goNext} />}
@@ -85,6 +101,11 @@ function Question({ step }: { step: QuestionStep }) {
         {step === 'language' && (
           <Text variant="body" className="text-gray-500">
             {t('onboarding.language.hint')}
+          </Text>
+        )}
+        {step === 'learner' && (
+          <Text variant="body" className="text-gray-500">
+            {t('onboarding.learner.hint')}
           </Text>
         )}
         {step === 'dailyGoal' && (
@@ -118,6 +139,19 @@ function Question({ step }: { step: QuestionStep }) {
             {t('language.poweredBy')}
           </Text>
         )}
+
+        {step === 'learner' &&
+          LEARNERS.map((learner) => (
+            <OptionCard
+              key={learner}
+              testID={`option-${learner}`}
+              label={t(`onboarding.learner.${learner}`)}
+              description={t(`onboarding.learner.${learner}Hint`)}
+              leading={<Text variant="h2">{LEARNER_EMOJI[learner]}</Text>}
+              selected={answers.learner === learner}
+              onPress={() => chooseLearner(learner)}
+            />
+          ))}
 
         {step === 'goal' &&
           GOALS.map((goal) => (

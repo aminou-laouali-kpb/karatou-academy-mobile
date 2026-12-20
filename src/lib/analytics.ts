@@ -44,7 +44,9 @@ export type AnalyticsEvent =
   | 'track_notify_me'
   | 'course_shared'
   | 'invite_shared'
-  | 'referral_claimed';
+  | 'referral_claimed'
+  | 'kids_mode_enabled'
+  | 'kids_mode_disabled';
 
 export function track(event: AnalyticsEvent, properties?: Record<string, string | number | boolean>) {
   posthog?.capture(event, properties);

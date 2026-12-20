@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, ScrollView, View } from 'react-native';
@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar, Button, Card, Chip, ProgressBar, Text, cn } from '@/components/ui';
 import { useLearnerHome } from '@/features/gamification/api';
+import { useIsKidsMode } from '@/features/kids/store';
 import { useLeague, useMyOrganizations, useOrgLeaderboard } from '@/features/league/api';
 import { LEAGUE_UNLOCK_LESSONS, type LeagueMember, tierKey, timeLeft } from '@/features/league/model';
 import { track } from '@/lib/analytics';
@@ -25,6 +26,12 @@ type Board = { body: ReactNode; members: LeagueMember[]; zones: boolean };
  * membres) : seules les lignes visibles sont montées, ce qui ménage les Android d'entrée de gamme.
  */
 export default function LeagueScreen() {
+  // Mode Kids : pas de ligue (l'onglet est masqué ; ceci couvre les liens profonds).
+  if (useIsKidsMode()) return <Redirect href="/home" />;
+  return <LeagueBoard />;
+}
+
+function LeagueBoard() {
   const { t } = useTranslation();
   const league = useLeague();
   const orgs = useMyOrganizations();
