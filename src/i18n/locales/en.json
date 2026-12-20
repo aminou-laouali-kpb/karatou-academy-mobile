@@ -827,5 +827,14 @@
       "question": "What is {{a}} × {{b}}?",
       "wrong": "That's not the right answer. Try the new question."
     }
+  },
+  "zarmaPilot": {
+    "badge": "Pilot",
+    "title": "First lesson in Zarma",
+    "body": "Spot a scam call, read by a Namu AI voice. First version: tell us what to fix.",
+    "cta": "Open the lesson",
+    "doneTitle": "Lesson finished!",
+    "doneBody": "This is a pilot lesson: it does not count towards your progress or your XP yet.",
+    "back": "Back to courses"
   }
 }

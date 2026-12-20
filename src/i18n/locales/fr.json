@@ -827,5 +827,14 @@
       "question": "Combien font {{a}} × {{b}} ?",
       "wrong": "Ce n'est pas la bonne réponse. Essaie la nouvelle question."
     }
+  },
+  "zarmaPilot": {
+    "badge": "Pilote",
+    "title": "Première leçon en zarma",
+    "body": "Reconnaître un appel frauduleux, lue par une voix Namu AI. Première version : dis-nous ce qu’il faut corriger.",
+    "cta": "Ouvrir la leçon",
+    "doneTitle": "Leçon terminée !",
+    "doneBody": "C’est une leçon pilote : elle ne compte pas encore dans ta progression ni dans tes XP.",
+    "back": "Retour aux cours"
   }
 }

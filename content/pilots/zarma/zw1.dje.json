@@ -1,0 +1,85 @@
+{
+  "id": "zw1",
+  "lessonNumber": 1,
+  "title": "Zamba ceyaŋ alaamey",
+  "objective": "Cawyaŋo wo bananta, ni ga hin ka bay alaama hinza kaŋ ga cabe kaŋ ceyaŋ wala mesaj fo zamba no, za ni mana nooru samba wala ni mana ni gundu lambaa ci.",
+  "video": { "fr": "", "en": "", "ha": "" },
+  "content": [
+    {
+      "title": "Zambantey ga ba ni nooro",
+      "body": "Zambantey ga ni ce telefon ra, wala i ga mesaj samba ni se. I ga hin ka ne i ga goy telefon kompaɲo se, wala banko se. I ga hin ka ne mo kaŋ ni dumi fo no.\n\nI muraado ga ti afolloŋ waati kulu: ni ma nooru samba i se, wala ni ma ni gundu lambaa ci i se. Da i du ni gundu lambaa, i ga hin ka ni konto nooro kulu sambu."
+    },
+    {
+      "title": "Alaama laalo hinza",
+      "body": "Alaama sintina: cahãyaŋ. I ga ne: « Waasu, sohõ-sohõ! » hala ni ma si du waati ka miila.\n\nAlaama hinkanta: nooyaŋ kaŋ ni mana ŋwaaray. « Ni du 500 000 FCFA! » Amma i ga ne ni ma nooru samba jina, za ni mana a ta.\n\nAlaama hinzanta: i ga ni hã ni gundu lambaa. Ma si a ci boro kulu se abada, baa boro kaŋ ne nga ga goy kompaɲi fo se."
+    },
+    {
+      "title": "Kay, telefono daabu, guna",
+      "body": "Kay ka miila. Ma si hay kulu samba ceyaŋo waate.\n\nTelefono daabu. Woodin banda, ni bumbo ma ni telefon kompaɲo lamba cimi-cimo ce, manti lambaa kaŋ bora din na ni no.\n\nDa boro fo ne nga ya ni dumi fo no, ma a ce lamba zeena kaŋ ni ga bay boŋ, wala ma ni dumi fo hã."
+    }
+  ],
+  "example": {
+    "title": "Ceyaŋo kaŋ Malam Sani du",
+    "challenge": "Malam Sani ga bankaaray neera Katako habo ra, Ɲamay. Boro fo na a ce ka ne: « Ay ga goy telefon kompaɲo se. I na 50 000 FCFA samba ni se da taali. Ma i yeti sohõ-sohõ, da manti yaadin i ga ni lambaa dumbu. » Ifo no Malam Sani ga hima ka te?",
+    "solution": "Malam Sani mana hay kulu samba. Nga bumbo na nga konto guna nga telefono ra: nooru kulu mana kaa. A na telefono daabu, gaa a na kompaɲo lamba cimi-cimo ce. I ci a se kaŋ zamba no.",
+    "impact": "A mana baa dala fo mursu. A ci habo neerakoy cindey mo se."
+  },
+  "practice": {
+    "title": "Ni telefono soola hunkuna",
+    "instructions": [
+      "Ni telefon kompaɲo lamba cimi-cimo ceeci, ka a jisi ni telefono ra.",
+      "Mesajey kaŋ ni du habo wo ra, ye ka i caw. I ra afo gonda alaama hinza din ra afo?",
+      "Alaama hinza din feeri ni fu boro fo se."
+    ],
+    "observation": "Da lamba cimi-cimo go ni telefono ra, ni si zambanta lambaa ce."
+  },
+  "quiz": [
+    {
+      "question": "Ifo no zambantey ga ceeci?",
+      "options": [
+        { "key": "A", "text": "I ma saaware no ni se yaamo" },
+        { "key": "B", "text": "Ni nooro wala ni gundu lambaa" },
+        { "key": "C", "text": "I ma ni telefono hanse" }
+      ],
+      "answer": "B",
+      "explanation": "Hay kulu kaŋ i ci, i muraado ga ti i ma du ni nooro wala ni gundu lambaa."
+    },
+    {
+      "question": "Mesaj fo ne: « Ni du nooyaŋ! Ma 5 000 FCFA samba hala ni ma a ta. » Alaama woofo no?",
+      "options": [
+        { "key": "A", "text": "Nooyaŋ kaŋ ni mana ŋwaaray" },
+        { "key": "B", "text": "Kompaɲi fo mesaj cimi-cimo" },
+        { "key": "C", "text": "Ni dumi fo mesajo" }
+      ],
+      "answer": "A",
+      "explanation": "Ni mana hay kulu ŋwaaray, amma i ne ni ma bana jina za ni mana ta: zamba alaama no."
+    },
+    {
+      "question": "Boro fo ne nga ga goy telefon kompaɲo se. A na ni hã ni gundu lambaa. Ifo no ni ga te?",
+      "options": [
+        { "key": "A", "text": "Ni ga a ci a se da waasi, hala i ma si ni lambaa dumbu" },
+        { "key": "B", "text": "Ni ga a samba a se mesaj ra" },
+        { "key": "C", "text": "Ni ga wangu, ni ga telefono daabu, ni ga kompaɲo lamba cimi-cimo ce" }
+      ],
+      "answer": "C",
+      "explanation": "Ni gundu lambaa, ni hinne wane no. Ni bumbo ma guna da lamba cimi-cimo, manti da bora kaŋ na ni ce wano."
+    },
+    {
+      "question": "Ifo no zambantey ga te ka bisa, hala ni ma si miila?",
+      "options": [
+        { "key": "A", "text": "Cahãyaŋ" },
+        { "key": "B", "text": "Suuru" },
+        { "key": "C", "text": "I ga ne ni ma ye ka i ce suba" }
+      ],
+      "answer": "A",
+      "explanation": "I ga ni cahãndi hala ni ma goy da waasi. Da boro go ga ni cahãndi, kay ka miila."
+    }
+  ],
+  "glossary": [
+    { "term": "Zamba", "definition": "Tangari kaŋ boro ga te hala a ma du boro fo nooro wala a gundey." },
+    { "term": "Gundu lamba (PIN)", "definition": "Lambaa kaŋ ga ni konto fiti; ni hinne no ga hima ka a bay." },
+    { "term": "Lamba cimi-cimo", "definition": "Kompaɲo lambaa, kaŋ go hantumante a sito wala a karto boŋ." },
+    { "term": "Cahãyaŋ", "definition": "I ga ni cahãndi hala ni ma goy bila nda miila." }
+  ],
+  "reflection": "Ni dumey wala ni corey ra, boro fo du ceyaŋ wo dumi ce fo, wala? Ifo no ni ga ci a se sohõ?"
+}

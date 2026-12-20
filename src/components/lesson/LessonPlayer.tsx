@@ -21,7 +21,7 @@ import { useAuth } from '@/features/auth/store';
 import { useCatalog, useProgress } from '@/features/catalog/api';
 import { finishLesson } from '@/features/lesson/finish';
 import { lessonKey, useLessonStore } from '@/features/lesson/store';
-import type { Language } from '@/i18n';
+import type { Language, UiLanguage } from '@/i18n';
 import {
   advance,
   answerLabel,
@@ -64,6 +64,8 @@ export function Player({
   stepsAsIs = false,
   preview = false,
   startAt = 0,
+  speechLang,
+  onFinished,
 }: {
   moduleSlug: string;
   courseId: string;
@@ -82,6 +84,16 @@ export function Player({
   preview?: boolean;
   /** Écran dev : démarre directement à cette étape. */
   startAt?: number;
+  /**
+   * Langue lue par « Écouter », quand elle n'est pas une langue de la base : la leçon
+   * pilote en zarma (bêta). Par défaut, la langue du corps.
+   */
+  speechLang?: UiLanguage;
+  /**
+   * Leçon pilote : appelé à la fin, à la place de l'écran de fin de leçon. Rien n'est
+   * compté (ni XP ni progression).
+   */
+  onFinished?: () => void;
 }) {
   const { t } = useTranslation();
   const offline = useIsOffline();
@@ -136,6 +148,11 @@ export function Player({
   }, [close]);
 
   const finish = (done: Session) => {
+    if (onFinished) {
+      setActive(null);
+      onFinished();
+      return;
+    }
     if (!userId && !preview) return;
     const alreadyDone = (progress.data ?? []).some(
       (r) => r.moduleSlug === moduleSlug && r.courseId === courseId,
@@ -196,7 +213,7 @@ export function Player({
         key={`${session.index}-${step.id}`}
         session={session}
         lang={lang}
-        speechLang={bodyLang}
+        speechLang={speechLang ?? bodyLang}
         courseId={courseId}
         notice={
           step.type === 'intro' && bodyLang !== lang
@@ -234,7 +251,7 @@ export function StepView({
   session: Session;
   lang: Language;
   /** Langue du contenu, pour « Écouter » ; sans elle, pas de bouton (révision). */
-  speechLang?: Language;
+  speechLang?: UiLanguage;
   /** Pour les leçons enregistrées d'avance (haoussa). */
   courseId?: string;
   notice?: string;

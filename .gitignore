@@ -48,3 +48,6 @@ coverage/
 # Captures des scénarios Maestro
 e2e-artifacts/
 supabase/.temp/
+
+# Enregistrements de la leçon pilote en zarma (voix Namu AI) : mis en ligne, pas versionnés
+docs/contenu/zarma/audio/

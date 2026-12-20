@@ -18,6 +18,8 @@ import {
 import { ModuleCard } from '@/features/catalog/components/ModuleCard';
 import { availableLevels, filterCatalog, type CatalogSection } from '@/features/catalog/filters';
 import { buildPath, completedSet } from '@/features/catalog/path';
+import { ZarmaPilotCard } from '@/features/pilot/components/ZarmaPilotCard';
+import { showsZarmaPilot } from '@/features/pilot/zarma';
 import { TrackList } from '@/features/tracks/components/TrackList';
 import type { Module, ProgressRow } from '@/features/catalog/types';
 import { isLanguage } from '@/i18n';
@@ -243,7 +245,12 @@ export default function LearnScreen() {
           initialNumToRender={6}
           maxToRenderPerBatch={6}
           windowSize={7}
-          ListHeaderComponent={<OfflineBanner />}
+          ListHeaderComponent={
+            <View className="gap-4">
+              <OfflineBanner />
+              {showsZarmaPilot(i18n.language) ? <ZarmaPilotCard /> : null}
+            </View>
+          }
           ListEmptyComponent={
             <View className="gap-4 pt-10">
               <Text variant="body" className="text-center text-gray-500">

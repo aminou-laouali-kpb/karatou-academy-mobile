@@ -7,17 +7,18 @@ import { Text } from '@/components/ui';
 import { cn } from '@/components/ui/cn';
 import { useListen, useListenStore } from '@/features/lesson/listen';
 import { useAudioManifest, recordedUrls, RECORDED_LANGUAGES } from '@/features/lesson/recorded';
-import type { Language } from '@/i18n';
+import type { UiLanguage } from '@/i18n';
+import dje from '@/i18n/locales/dje.json';
 import en from '@/i18n/locales/en.json';
 import fr from '@/i18n/locales/fr.json';
 import ha from '@/i18n/locales/ha.json';
 import { speechLabelsFrom, stepSpeech, type Phase, type SpeechLabels, type Step } from '@/lesson-engine';
 import { colors } from '@/theme/tokens';
 
-const LOCALES = { fr, en, ha } as const;
+const LOCALES = { fr, en, ha, dje } as const;
 
 /** Mots lus autour du contenu, dans la langue de la leçon (pas celle de l'interface). */
-export const speechLabels = (lang: Language): SpeechLabels => speechLabelsFrom(LOCALES[lang].lesson);
+export const speechLabels = (lang: UiLanguage): SpeechLabels => speechLabelsFrom(LOCALES[lang].lesson);
 
 /**
  * « Écouter » : lit l'étape avec la voix du téléphone (aucune donnée, hors ligne), ou
@@ -35,8 +36,8 @@ export function ListenButton({
   phase: Phase;
   revealed?: boolean;
   /** Langue du contenu de la leçon. */
-  lang: Language;
-  /** Pour trouver les enregistrements de la leçon (haoussa). */
+  lang: UiLanguage;
+  /** Pour trouver les enregistrements de la leçon (haoussa, pilote zarma). */
   courseId?: string;
 }) {
   const { t } = useTranslation();

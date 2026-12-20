@@ -3,7 +3,7 @@ import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useRef } from 'react';
 import { create } from 'zustand';
 
-import type { Language } from '@/i18n';
+import { isLanguage, type Language, type UiLanguage } from '@/i18n';
 import { speechChunks } from '@/lesson-engine';
 
 export type ListenStatus = 'idle' | 'speaking' | 'noVoice';
@@ -35,7 +35,9 @@ export const useListenStore = create<ListenState>()((set) => ({
  * Le téléphone a-t-il une voix dans cette langue ? `null` quand il ne sait pas dire
  * (liste vide sur certains Android) : on tente alors la lecture.
  */
-export function hasVoiceFor(voices: { language: string }[], lang: Language): boolean | null {
+export function hasVoiceFor(voices: { language: string }[], lang: UiLanguage): boolean | null {
+  // Zarma (bêta) : aucun téléphone n'a de voix, on ne tente jamais la lecture.
+  if (!isLanguage(lang)) return false;
   if (voices.length === 0) return null;
   return voices.some((v) => v.language.toLowerCase().replace('_', '-').split('-')[0] === lang);
 }
@@ -81,7 +83,7 @@ export function useListen({
   text: string | null;
   urls: string[] | null;
   waiting?: boolean;
-  lang: Language;
+  lang: UiLanguage;
 }) {
   const on = useListenStore((s) => s.on);
   const setOn = useListenStore((s) => s.setOn);
@@ -117,17 +119,18 @@ export function useListen({
       if (!value) return;
       const voices = await Speech.getAvailableVoicesAsync().catch(() => []);
       if (id !== run.current) return;
-      if (hasVoiceFor(voices, lang) === false) {
+      if (!isLanguage(lang) || hasVoiceFor(voices, lang) === false) {
         setOn(false);
         setStatus('noVoice');
         return;
       }
+      const language = LOCALE[lang];
       setStatus('speaking');
       const chunks = speechChunks(value);
       chunks.forEach((chunk, i) => {
         const last = i === chunks.length - 1;
         Speech.speak(chunk, {
-          language: LOCALE[lang],
+          language,
           rate: SPEECH_RATE,
           onDone: last ? idle : undefined,
           onStopped: idle,

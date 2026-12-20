@@ -46,7 +46,9 @@ export type AnalyticsEvent =
   | 'invite_shared'
   | 'referral_claimed'
   | 'kids_mode_enabled'
-  | 'kids_mode_disabled';
+  | 'kids_mode_disabled'
+  | 'zarma_pilot_opened'
+  | 'zarma_pilot_completed';
 
 export function track(event: AnalyticsEvent, properties?: Record<string, string | number | boolean>) {
   posthog?.capture(event, properties);
