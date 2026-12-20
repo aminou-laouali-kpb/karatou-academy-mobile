@@ -42,6 +42,8 @@ describe('Écouter la leçon', () => {
     expect(hasVoiceFor([], 'ha')).toBeNull();
     expect(hasVoiceFor([{ language: 'fr-FR' }, { language: 'en_US' }], 'en')).toBe(true);
     expect(hasVoiceFor([{ language: 'fr-FR' }], 'ha')).toBe(false);
+    // Zarma (bêta) : jamais de voix du téléphone, même quand la liste est vide.
+    expect(hasVoiceFor([], 'dje')).toBe(false);
   });
 
   it('lit l’étape en français, plus lentement, et reste allumé pour la suite', async () => {
@@ -112,6 +114,27 @@ describe('Écouter la leçon', () => {
     expect(player.mock.calls[0][0]).toEqual({ uri: expect.stringContaining(`/ha/clips/${audioKey(block)}.mp3`) });
     expect(speak).not.toHaveBeenCalled();
     expect(screen.queryByTestId('lesson-listen-novoice')).toBeNull();
+  });
+
+  it('zarma pilote enregistré : joue la voix Namu rangée sous dje/', async () => {
+    const block = 'Les données. Une IA apprend.';
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ version: 1, clips: { [audioKey(block)]: 1234 } }) });
+    await render(<ListenButton step={explain} phase="answering" lang="dje" courseId="zw1" />);
+    await fireEvent.press(screen.getByRole('switch'));
+    await waitFor(() => expect(player).toHaveBeenCalledTimes(1));
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://exemple.supabase.co/storage/v1/object/public/lesson-audio/dje/courses/zw1.json',
+    );
+    expect(player.mock.calls[0][0]).toEqual({ uri: expect.stringContaining(`/dje/clips/${audioKey(block)}.mp3`) });
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it('zarma sans enregistrement : le téléphone ne lit jamais le zarma avec une autre voix', async () => {
+    await render(<ListenButton step={explain} phase="answering" lang="dje" courseId="zw1" />);
+    await fireEvent.press(screen.getByRole('switch'));
+    await waitFor(() => expect(screen.getByTestId('lesson-listen-novoice')).toBeTruthy());
+    expect(speak).not.toHaveBeenCalled();
+    expect(player).not.toHaveBeenCalled();
   });
 
   it('pas d’enregistrement ni de liste à demander en français', async () => {

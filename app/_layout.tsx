@@ -76,6 +76,7 @@ function RootStack() {
           name="lesson/[moduleSlug]/[courseId]"
           options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
         />
+        <Stack.Screen name="pilot/zarma" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen
           name="lesson-complete"
           options={{ presentation: 'fullScreenModal', gestureEnabled: false }}

@@ -827,5 +827,14 @@
       "question": "Nawa ne {{a}} × {{b}}?",
       "wrong": "Ba wannan ce amsar ba. Gwada sabuwar tambayar."
     }
+  },
+  "zarmaPilot": {
+    "badge": "Gwaji",
+    "title": "Darasi na farko da Zarma",
+    "body": "Gane kiran zamba, wanda muryar Namu AI ta karanta. Sigar farko ce: ku gaya mana abin da za a gyara.",
+    "cta": "Buɗe darasin",
+    "doneTitle": "An gama darasin!",
+    "doneBody": "Wannan darasin gwaji ne: ba a ƙidaya shi a ci gabanku ko a XP ɗinku ba tukuna.",
+    "back": "Koma ga darussa"
   }
 }
