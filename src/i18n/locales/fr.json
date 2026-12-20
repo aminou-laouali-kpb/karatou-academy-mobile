@@ -329,7 +329,7 @@
     "contentIn": "En {{language}}",
     "sections": {
       "main": "Cours avec vidéos en {{language}}",
-      "otherLanguages": "Cours disponibles dans d'autres langues",
+      "otherLanguages": "Cours dont les vidéos ne sont pas toutes dans ta langue",
       "noVideo": "Cours sans vidéo"
     },
     "emptyLanguage": "Pas encore de cours avec vidéos en {{language}}. Voici les autres cours.",

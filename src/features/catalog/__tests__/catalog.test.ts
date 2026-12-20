@@ -78,12 +78,18 @@ describe('catalogue localisé', () => {
     expect(toCatalog(rows, [], 'ha').modules[0]!.title).toBe('Module a');
   });
 
-  it('retombe sur la vidéo française et lit son identifiant', () => {
+  it('ne montre pas la vidéo d’intro française devant un module en haoussa, et lit son identifiant', () => {
     const mod = toCatalog(rows, [], 'ha').modules[0]!;
-    expect(introVideoFor(mod, 'ha')).toEqual({
+    expect(introVideoFor(mod, 'ha')).toBeNull();
+    expect(introVideoFor(mod, 'fr')).toEqual({
       url: 'https://www.youtube.com/embed/x6-rsUQzkHw',
       lang: 'fr',
     });
+    // Une vidéo propre à la langue est montrée ; une copie de la française ne l'est pas.
+    const own = { ...mod, introVideo: { ...mod.introVideo, ha: 'https://youtu.be/vIyMyoWzx5o' } };
+    expect(introVideoFor(own, 'ha')).toEqual({ url: 'https://youtu.be/vIyMyoWzx5o', lang: 'ha' });
+    const copy = { ...mod, introVideo: { ...mod.introVideo, ha: 'https://youtu.be/x6-rsUQzkHw' } };
+    expect(introVideoFor(copy, 'ha')).toBeNull();
     expect(youtubeId('https://www.youtube.com/embed/x6-rsUQzkHw')).toBe('x6-rsUQzkHw');
     expect(youtubeId('https://youtu.be/vIyMyoWzx5o')).toBe('vIyMyoWzx5o');
     expect(youtubeId('https://example.com')).toBeNull();
@@ -178,7 +184,8 @@ describe('dégradés et vidéo', () => {
     const u1 = 'https://www.youtube.com/embed/x6-rsUQzkHw';
     const u2 = 'https://www.youtube.com/embed/vIyMyoWzx5o';
     const same = { fr: u1, en: u1, ha: u1 };
-    expect(videoLanguage(same, 'ha')).toBe('fr');
+    // La même vidéo partout est la vidéo française : rien n'est joué sous le texte haoussa.
+    expect(videoLanguage(same, 'ha')).toBeNull();
     expect(videoLanguage({ fr: u1, en: u2 }, 'en')).toBe('en');
     expect(videoLanguage(same, 'fr')).toBe('fr');
     expect(videoLanguage(null, 'fr')).toBeNull();
@@ -187,7 +194,7 @@ describe('dégradés et vidéo', () => {
   it('compare les vidéos par identifiant et ignore un lien illisible', () => {
     const embed = 'https://www.youtube.com/embed/x6-rsUQzkHw';
     // Même vidéo sous deux formes de lien : ce n'est pas une version haoussa.
-    expect(videoLanguage({ fr: embed, ha: 'https://youtu.be/x6-rsUQzkHw' }, 'ha')).toBe('fr');
+    expect(videoLanguage({ fr: embed, ha: 'https://youtu.be/x6-rsUQzkHw' }, 'ha')).toBeNull();
     expect(videoLanguage({ fr: '', ha: 'bientôt' }, 'ha')).toBeNull();
     expect(videoLanguage({ fr: '', ha: embed }, 'ha')).toBe('ha');
   });

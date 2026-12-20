@@ -7,6 +7,7 @@ import {
   toTracks,
   trackCertificateState,
   tracksForGoal,
+  tracksLanguageFirst,
   type TrackRow,
 } from '../model';
 
@@ -169,5 +170,49 @@ describe('offre du parcours (Gratuit / Premium, affichage seulement)', () => {
     const [track] = toTracks(paid({ is_paid: true, free_preview_course_id: 'b-1' }), modules(), [], 'fr');
     expect(track!.steps.map((s) => s.access)).toEqual(['premium', 'free', 'open', 'open']);
     expect(track!.price).toBeNull();
+  });
+});
+
+describe('parcours dans la langue de l’app d’abord', () => {
+  const FR = 'https://www.youtube.com/embed/x6-rsUQzkHw';
+  const HA = 'https://www.youtube.com/embed/wo4LRaOnBtI';
+  const withVideos = (slug: string, fr: string, ha: string): ModuleRow => {
+    const row = moduleRow(slug, 2);
+    // Chaque corps de leçon porte le même objet `video` (une adresse par langue).
+    const video = { fr, en: '', ha };
+    return {
+      ...row,
+      karatou_courses: row.karatou_courses.map((c) => ({ ...c, video_fr: video, video_en: video, video_ha: video })),
+    };
+  };
+  const catalog = (lang: 'fr' | 'ha') =>
+    toCatalog([withVideos('hausa', '', HA), withVideos('french', FR, ''), withVideos('text', '', '')], [], lang).modules;
+  const trackRow = (slug: string, order: number, moduleSlugs: string[]): TrackRow => ({
+    ...rows[0]!,
+    id: slug,
+    slug,
+    display_order: order,
+    karatou_track_items: moduleSlugs.map((m, i) => item(`${slug}-${i}`, i + 1, `id-${m}`)),
+  });
+  const trackRows = [
+    trackRow('french-only', 1, ['french']),
+    trackRow('mixed', 2, ['hausa', 'french']),
+    trackRow('hausa', 3, ['hausa', 'text']),
+    trackRow('text-only', 4, ['text']),
+  ];
+  const order = (lang: 'fr' | 'ha') =>
+    tracksLanguageFirst(toTracks(trackRows, catalog(lang), [], lang), lang).map((t) => t.slug);
+
+  it('en haoussa : vidéos toutes en haoussa, puis en partie, puis aucune (ordre du catalogue gardé)', () => {
+    expect(order('ha')).toEqual(['hausa', 'mixed', 'french-only', 'text-only']);
+  });
+
+  it('en français : la même règle, avec les vidéos françaises', () => {
+    expect(order('fr')).toEqual(['french-only', 'mixed', 'hausa', 'text-only']);
+  });
+
+  it('ne recule jamais un parcours quand un ancien cache ne dit pas quelles vidéos existent', () => {
+    const tracks = toTracks(rows, modules('ha'), [], 'ha');
+    expect(tracksLanguageFirst(tracks, 'ha').map((t) => t.slug)).toEqual(tracks.map((t) => t.slug));
   });
 });

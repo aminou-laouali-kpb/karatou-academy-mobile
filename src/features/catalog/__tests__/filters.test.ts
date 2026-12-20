@@ -67,16 +67,17 @@ const one = (courses: CourseRow[]) => toCatalog([moduleRow('m', 1, courses)], []
 describe('vidéos d’une leçon', () => {
   it('lit la vidéo jouée sous chaque corps', () => {
     const lesson = one([course('a', 1, { fr: FR, en: '', ha: HA })]).lessons[0]!;
-    expect(lesson.videos).toEqual({ fr: 'fr', en: 'fr', ha: 'ha' });
+    // Pas de vidéo anglaise : rien n'est joué sous le texte anglais (jamais la française).
+    expect(lesson.videos).toEqual({ fr: 'fr', ha: 'ha' });
     expect(hasVideoIn(lesson, 'ha')).toBe(true);
     expect(hasVideoIn(lesson, 'en')).toBe(false);
     expect(lessonVideoLanguage(lesson, 'ha')).toBe('ha');
-    expect(lessonVideoLanguage(lesson, 'en')).toBe('fr');
+    expect(lessonVideoLanguage(lesson, 'en')).toBeNull();
   });
 
   it('ne compte pas une copie de la vidéo française comme une version haoussa', () => {
     const lesson = one([course('a', 1, { fr: FR, ha: FR })]).lessons[0]!;
-    expect(lesson.videos).toEqual({ fr: 'fr', en: 'fr', ha: 'fr' });
+    expect(lesson.videos).toEqual({ fr: 'fr' });
     expect(hasVideoIn(lesson, 'ha')).toBe(false);
   });
 
@@ -96,7 +97,7 @@ describe('vidéos d’une leçon', () => {
   it('ignore une vidéo dont le corps n’existe pas dans la langue', () => {
     // Sans corps haoussa, le lecteur ouvre le corps français et sa vidéo française.
     const lesson = one([course('a', 1, { fr: FR, ha: HA }, { body_ha: null })]).lessons[0]!;
-    expect(lesson.videos).toEqual({ fr: 'fr', en: 'fr' });
+    expect(lesson.videos).toEqual({ fr: 'fr' });
     expect(lessonVideoLanguage(lesson, 'ha')).toBe('fr');
   });
 });
