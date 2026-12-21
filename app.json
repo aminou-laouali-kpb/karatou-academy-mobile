@@ -92,6 +92,7 @@
       "policy": "appVersion"
     },
     "updates": {
+      "url": "https://u.expo.dev/94f930b8-28a3-4ee6-97b2-6bcb150d6a9a",
       "checkAutomatically": "NEVER",
       "fallbackToCacheTimeout": 0
     },
