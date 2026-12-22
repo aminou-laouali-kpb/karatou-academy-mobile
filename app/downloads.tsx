@@ -6,7 +6,7 @@ import { Alert, Pressable, Switch, View } from 'react-native';
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { useCatalog } from '@/features/catalog/api';
 import { useModuleDownload, useRemoveDownload } from '@/features/downloads/hooks';
-import { formatSize } from '@/features/downloads/logic';
+import { downloadedLangs, formatSize } from '@/features/downloads/logic';
 import { cachedLessonCount } from '@/features/downloads/service';
 import { useDownloads, type DownloadedModule } from '@/features/downloads/store';
 import { formatDate, formatLocale } from '@/i18n/format';
@@ -50,7 +50,7 @@ export default function DownloadsScreen() {
           <Text variant="eyebrow">{t('downloads.modules')}</Text>
           {list.length > 0 ? (
             <Text variant="meta">
-              {t('downloads.total', { size: formatSize(total, i18n.language, units) })}
+              {t('downloads.total', { size: formatSize(total, formatLocale(i18n.language), units) })}
             </Text>
           ) : null}
         </View>
@@ -79,7 +79,7 @@ function DownloadRow({ entry }: { entry: DownloadedModule }) {
   const remove = useRemoveDownload();
   const catalog = useCatalog();
   const module = catalog.data?.modules.find((m) => m.slug === entry.slug);
-  const { state, start } = useModuleDownload(module);
+  const { state, start } = useModuleDownload(module, downloadedLangs(entry));
   const cached = cachedLessonCount(queryClient, entry);
   const incomplete = cached < entry.lessonIds.length && state.status !== 'downloading';
   const units = { kb: t('downloads.kb'), mb: t('downloads.mb') };
@@ -102,6 +102,11 @@ function DownloadRow({ entry }: { entry: DownloadedModule }) {
           <Text variant="meta">
             {t('catalog.lessons', { count: entry.lessonIds.length })} ·{' '}
             {t('downloads.size', { size: formatSize(entry.bytes, formatLocale(i18n.language), units) })}
+          </Text>
+          <Text variant="meta">
+            {downloadedLangs(entry)
+              .map((lang) => t(`language.${lang}`))
+              .join(' · ')}
           </Text>
           <Text variant="meta">{t('downloads.downloadedOn', { date })}</Text>
         </View>

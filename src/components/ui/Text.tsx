@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
+
+import i18n from '@/i18n';
 
 import { cn } from './cn';
 
@@ -36,6 +37,12 @@ const SERIF_FREE_LANGUAGES = new Set(['ha', 'dje']);
  */
 export const ContentLanguage = createContext<string | null>(null);
 
+/**
+ * Langue de l'interface, fournie une fois à la racine : chaque texte s'abonnerait sinon
+ * à i18next (des centaines d'abonnements sur une longue liste).
+ */
+export const InterfaceLanguage = createContext<string | null>(null);
+
 export type TextProps = RNTextProps & { variant?: TextVariant; className?: string };
 
 /**
@@ -44,10 +51,10 @@ export type TextProps = RNTextProps & { variant?: TextVariant; className?: strin
  * pour que les mises en page tiennent sur les petits écrans.
  */
 export function Text({ variant = 'body', className, maxFontSizeMultiplier = 1.3, ...props }: TextProps) {
-  const { i18n } = useTranslation();
+  const interfaceLanguage = useContext(InterfaceLanguage) ?? i18n.language;
   const contentLanguage = useContext(ContentLanguage);
   // L'une ou l'autre : une leçon mêle son texte et des mots de l'interface.
-  const noSerif = [i18n.language, contentLanguage ?? ''].some((lang) => SERIF_FREE_LANGUAGES.has(lang));
+  const noSerif = [interfaceLanguage, contentLanguage ?? ''].some((lang) => SERIF_FREE_LANGUAGES.has(lang));
   return (
     <RNText
       accessibilityRole={headingVariants.includes(variant) ? 'header' : undefined}

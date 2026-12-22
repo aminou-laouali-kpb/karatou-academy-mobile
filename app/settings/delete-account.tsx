@@ -11,6 +11,7 @@ import { ParentGate } from '@/features/kids/components';
 import { useIsKidsMode } from '@/features/kids/store';
 import { purgeUserQueue } from '@/features/lesson/queue';
 import { useOnboarding } from '@/features/onboarding/store';
+import { useIsOffline } from '@/lib/network';
 import { queryClient } from '@/lib/queryClient';
 
 /**
@@ -33,6 +34,7 @@ export default function DeleteAccountScreen() {
 /** Confirmation explicite : l'apprenant tape le mot demandé. */
 function DeleteAccount() {
   const { t } = useTranslation();
+  const offline = useIsOffline();
   const word = t('deleteAccount.word');
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<AuthErrorKey | null>(null);
@@ -59,7 +61,7 @@ function DeleteAccount() {
       footer={
         <Button
           label={t('deleteAccount.submit')}
-          disabled={!confirmed}
+          disabled={!confirmed || offline}
           loading={loading}
           className="opacity-100"
           onPress={() => void submit()}
@@ -80,7 +82,7 @@ function DeleteAccount() {
           autoCapitalize="characters"
           autoCorrect={false}
         />
-        <FormError error={error} />
+        <FormError error={offline ? 'network' : error} />
       </View>
     </Screen>
   );

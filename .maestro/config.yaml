@@ -9,4 +9,5 @@ executionOrder:
     - quiz-failed
     - offline-lesson
     - certificate
+    - kids
     - onboarding

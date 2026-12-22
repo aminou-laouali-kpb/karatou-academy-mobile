@@ -162,6 +162,9 @@ export function Player({
     (r) => r.moduleSlug === moduleSlug && r.courseId === courseId,
   );
 
+  // Jamais lue sur ce téléphone : `data` peut ne contenir que les leçons en attente d'envoi.
+  const progressKnown = progress.dataUpdatedAt > 0;
+
   const finish = (done: Session) => {
     if (finishing.current || (!onFinished && !userId && !preview)) return;
     finishing.current = true;
@@ -180,6 +183,7 @@ export function Player({
       session: done,
       body: stepsAsIs ? undefined : body,
       firstCompletion: !alreadyDone,
+      xpKnown: progressKnown,
     });
     setLastSummary(summary);
     setActive(null);
@@ -203,8 +207,7 @@ export function Player({
   // de leçon), ni sur une leçon pilote, ni une fois le quiz perdu, ni sans connaître la progression.
   const earnsXp =
     !onFinished &&
-    // Jamais lue sur ce téléphone : `data` peut ne contenir que les leçons en attente d'envoi.
-    progress.dataUpdatedAt > 0 &&
+    progressKnown &&
     !alreadyDone &&
     quizStillPassable(session, stepsAsIs ? undefined : body.quizKey);
 
@@ -367,7 +370,15 @@ export function StepView({
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="flex-grow gap-4 px-5 pb-8"
       >
-        {speechLang ? <ListenButton step={step} phase={phase} revealed={draft.revealed} lang={speechLang} courseId={courseId} /> : null}
+        {speechLang ? (
+          <ListenButton
+            step={step}
+            phase={phase}
+            revealed={draft.revealed}
+            lang={speechLang}
+            courseId={courseId}
+          />
+        ) : null}
         {notice ? (
           <View className="mt-4 rounded-md bg-gray-100 px-3 py-2">
             <Text variant="meta">{notice}</Text>

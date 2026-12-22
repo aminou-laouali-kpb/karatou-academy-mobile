@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Text } from '@/components/ui';
-import type { TextProps } from '@/components/ui/Text';
 import type { Phase } from '@/lesson-engine';
 
 /** État visuel d'un élément d'exercice. Vert/rouge réservés au verdict. */
@@ -32,15 +31,6 @@ export const pairTone = (index: number) => PAIR_TONES[index % PAIR_TONES.length]
 export function verdictTone(phase: Phase, right: boolean, fallback: Tone): Tone {
   if (phase === 'answering') return fallback;
   return right ? 'correct' : 'wrong';
-}
-
-/** Texte précédé d'un emoji décoratif, que le lecteur d'écran ne lit pas. */
-export function EmojiText({ emoji, children, ...props }: TextProps & { emoji: string; children: string }) {
-  return (
-    <Text accessibilityLabel={children} {...props}>
-      {emoji} {children}
-    </Text>
-  );
 }
 
 /** En-tête d'une étape notée : « Question » (ou « Question revue ») + énoncé + consigne. */

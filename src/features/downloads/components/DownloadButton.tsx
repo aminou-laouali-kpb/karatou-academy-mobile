@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { Button, ProgressBar, Text } from '@/components/ui';
 import type { Module } from '@/features/catalog/types';
+import { formatLocale } from '@/i18n/format';
 import { useIsOffline } from '@/lib/network';
 import { colors } from '@/theme/tokens';
 
@@ -12,12 +13,13 @@ import { useModuleDownload } from '../hooks';
 
 /**
  * « Télécharger le module » de la feuille leçon (E07) : récupère les leçons du
- * module dans les 3 langues pour le mode avion. Jamais lancé sans appui.
+ * module, dans la langue de l'app, pour le mode avion. Jamais lancé sans appui.
  */
 export function DownloadButton({ module }: { module: Pick<Module, 'slug' | 'title' | 'emoji' | 'lessons'> }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = formatLocale(i18n.language);
   const offline = useIsOffline();
-  const { state, start } = useModuleDownload(module);
+  const { state, start } = useModuleDownload(module, [lang]);
 
   if (state.status === 'done') {
     return (
@@ -59,7 +61,10 @@ export function DownloadButton({ module }: { module: Pick<Module, 'slug' | 'titl
           ? t('downloads.offline')
           : state.status === 'error'
             ? t('downloads.error')
-            : t('downloads.downloadHint', { count: module.lessons.length })}
+            : t('downloads.downloadHint', {
+                count: module.lessons.length,
+                language: t(`languageName.${lang}`),
+              })}
       </Text>
     </View>
   );

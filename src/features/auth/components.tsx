@@ -91,7 +91,11 @@ export function ResendConfirmation({ email }: { email: string }) {
 }
 
 /** Conditions et confidentialité, à lire avant de créer un compte. */
-export function LegalLinks() {
+export function LegalLinks({
+  onOpen = (url) => void WebBrowser.openBrowserAsync(url),
+}: {
+  onOpen?: (url: string) => void;
+}) {
   const { t } = useTranslation();
   const links = [
     { id: 'terms', label: t('settings.terms'), url: LEGAL.terms },
@@ -106,7 +110,7 @@ export function LegalLinks() {
           accessibilityRole="link"
           accessibilityLabel={label}
           accessibilityHint={t('settings.opensBrowser')}
-          onPress={() => void WebBrowser.openBrowserAsync(url)}
+          onPress={() => onOpen(url)}
           className="min-h-[44px] justify-center px-1"
         >
           <Text variant="label" className="text-blue-700 underline">

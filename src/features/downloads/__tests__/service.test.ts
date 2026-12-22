@@ -48,10 +48,13 @@ beforeEach(() => {
 });
 
 describe('downloadModule', () => {
-  it('met les 3 langues de chaque leçon dans le cache, sous les clés du lecteur', async () => {
+  it('met les langues demandées dans le cache, sous les clés du lecteur', async () => {
     const qc = new QueryClient();
     const progress = jest.fn();
-    const entry = await downloadModule(qc, module, progress, () => 42);
+    const entry = await downloadModule(qc, module, ['fr', 'en', 'ha'], {
+      onProgress: progress,
+      now: () => 42,
+    });
 
     expect(entry).toMatchObject({
       slug: 'ia',
@@ -77,16 +80,38 @@ describe('downloadModule', () => {
     expect(qc.getQueryCache().find({ queryKey: ['lesson', 'l1', 'fr'] })?.gcTime).toBe(Infinity);
   });
 
+  it('ne télécharge que la langue de l’app, puis garde celle-ci quand on en ajoute une', async () => {
+    const qc = new QueryClient();
+    const french = await downloadModule(qc, module, ['fr']);
+    expect(mockCalls).toEqual(['l1:fr', 'l2:fr']);
+    expect(french.langs).toEqual(['fr']);
+    expect(cachedLessonCount(qc, french)).toBe(2);
+
+    const both = await downloadModule(qc, module, ['en'], { previous: french });
+    expect(both.langs).toEqual(['fr', 'en']);
+    expect(both.bytes).toBeGreaterThan(french.bytes);
+    expect(cachedLessonCount(qc, both)).toBe(2);
+  });
+
+  it('module téléchargé par une version précédente : les trois langues', () => {
+    const qc = new QueryClient();
+    qc.setQueryData(['lesson', 'l1', 'fr'], {});
+    expect(cachedLessonCount(qc, { lessonIds: ['l1'] })).toBe(0);
+    qc.setQueryData(['lesson', 'l1', 'en'], {});
+    qc.setQueryData(['lesson', 'l1', 'ha'], {});
+    expect(cachedLessonCount(qc, { lessonIds: ['l1'] })).toBe(1);
+  });
+
   it('une erreur réseau arrête le téléchargement', async () => {
     mockFailOn = 'l2:en';
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    await expect(downloadModule(qc, module)).rejects.toThrow('réseau');
+    await expect(downloadModule(qc, module, ['fr', 'en', 'ha'])).rejects.toThrow('réseau');
     expect(mockCalls).not.toContain('l2:ha');
   });
 
   it('removeModule vide le cache du module', async () => {
     const qc = new QueryClient();
-    const entry = await downloadModule(qc, module);
+    const entry = await downloadModule(qc, module, ['fr']);
     removeModule(qc, entry);
     expect(qc.getQueryData(['lesson', 'l1', 'fr'])).toBeUndefined();
     expect(cachedLessonCount(qc, entry)).toBe(0);

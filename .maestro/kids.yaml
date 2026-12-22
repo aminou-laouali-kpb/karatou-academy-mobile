@@ -1,0 +1,45 @@
+# Mode Kids : on l'active, puis un enfant ne peut ni se déconnecter ni le couper sans
+# répondre à la question réservée aux parents. Le mode est coupé à la fin.
+# À lancer avec un compte de test : l'activer le retire des classements.
+appId: academy.karatou.app
+name: kids
+---
+- launchApp
+- runFlow: subflows/dev-build.yaml
+- runFlow: subflows/sign-in.yaml
+- openLink: karatou://settings/kids
+- tapOn:
+    id: "kids-enable"
+- openLink: karatou://profile
+- scrollUntilVisible:
+    element:
+      id: "profile-sign-out"
+- tapOn:
+    id: "profile-sign-out"
+- assertVisible:
+    id: "kids-parent-gate"
+- tapOn:
+    id: "kids-gate-cancel"
+# Mauvaise réponse : le mode reste actif.
+- openLink: karatou://settings/kids
+- tapOn:
+    id: "kids-gate-input"
+- inputText: "1"
+- hideKeyboard
+- tapOn:
+    id: "kids-gate-submit"
+- assertVisible:
+    id: "kids-parent-gate"
+# Bonne réponse, lue dans la question.
+- copyTextFrom:
+    text: ".*[0-9]+ × [0-9]+.*"
+- evalScript: ${output.n = maestro.copiedText.match(/\d+/g); output.answer = String(Number(output.n[0]) * Number(output.n[1]))}
+- tapOn:
+    id: "kids-gate-input"
+- eraseText
+- inputText: ${output.answer}
+- hideKeyboard
+- tapOn:
+    id: "kids-gate-submit"
+- assertVisible:
+    id: "kids-enable"

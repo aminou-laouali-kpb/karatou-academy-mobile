@@ -23,6 +23,8 @@ export type LessonSummary = {
   gradedCount: number;
   durationMs: number;
   firstCompletion: boolean;
+  /** `false` : progression jamais lue sur ce téléphone, donc XP impossible à estimer (rejeu ?). */
+  xpKnown?: boolean;
   /** Quiz validé (≥ 70 %), ou leçon déjà terminée. Estimation locale. */
   quizPassed: boolean;
   /** Clé d'idempotence de la tentative envoyée par la file hors ligne. */

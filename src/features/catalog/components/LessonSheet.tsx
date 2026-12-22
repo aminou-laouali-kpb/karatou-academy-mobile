@@ -3,7 +3,7 @@ import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Button, Sheet, Text } from '@/components/ui';
+import { Button, Sheet, Text, EmojiText } from '@/components/ui';
 import { DownloadButton } from '@/features/downloads/components/DownloadButton';
 import { isLanguage } from '@/i18n';
 
@@ -42,26 +42,30 @@ export const LessonSheet = forwardRef<
             ) : null}
           </View>
           <View className="flex-row flex-wrap gap-2">
-            <Pill text={`⏱ ${node.lesson.duration}`} />
+            <Pill emoji="⏱" text={node.lesson.duration} />
             {node.state === 'done' ? (
-              <Pill text={`✓ ${t('lessonSheet.done')}`} tone="gold" />
+              <Pill emoji="✓" text={t('lessonSheet.done')} tone="gold" />
             ) : (
-              <Pill text={`⭐ ${t('lessonSheet.xp', { count: LESSON_BASE_XP })}`} tone="gold" />
+              <Pill emoji="⭐" text={t('lessonSheet.xp', { count: LESSON_BASE_XP })} tone="gold" />
             )}
             {contentLang && contentLang !== lang ? (
-              <Pill text={`🗣️ ${t('catalog.contentIn', { language: t(`languageName.${contentLang}`) })}`} />
+              <Pill
+                emoji="🗣️"
+                text={t('catalog.contentIn', { language: t(`languageName.${contentLang}`) })}
+              />
             ) : null}
             {videoLang && (
               <Pill
-                text={`▶ ${t('module.videoLang', { language: t(`language.${videoLang}`) })}`}
+                emoji="▶"
+                text={t('module.videoLang', { language: t(`language.${videoLang}`) })}
                 tone={videoLang === lang ? 'default' : 'muted'}
               />
             )}
           </View>
           {node.state === 'locked' ? (
-            <Text variant="body" className="text-gray-700">
-              🔒 {t('lessonSheet.locked')}
-            </Text>
+            <EmojiText emoji="🔒" variant="body" className="text-gray-700">
+              {t('lessonSheet.locked')}
+            </EmojiText>
           ) : (
             <Button
               label={node.state === 'done' ? t('lessonSheet.replay') : t('lessonSheet.start')}
@@ -76,13 +80,21 @@ export const LessonSheet = forwardRef<
   );
 });
 
-function Pill({ text, tone = 'default' }: { text: string; tone?: 'default' | 'gold' | 'muted' }) {
+function Pill({
+  emoji,
+  text,
+  tone = 'default',
+}: {
+  emoji: string;
+  text: string;
+  tone?: 'default' | 'gold' | 'muted';
+}) {
   const bg = tone === 'gold' ? 'bg-gold-50' : tone === 'muted' ? 'bg-gray-100' : 'bg-blue-50';
   return (
     <View className={`rounded-full px-3 py-1 ${bg}`}>
-      <Text variant="label" className="text-gray-900">
+      <EmojiText emoji={emoji} variant="label" className="text-gray-900">
         {text}
-      </Text>
+      </EmojiText>
     </View>
   );
 }

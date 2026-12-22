@@ -23,5 +23,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --ci --coverage
+      # Pour information : échoue à chaque correctif publié par Expo, donc ne bloque pas.
+      - run: npx expo-doctor
+        continue-on-error: true
       # Bundle de production : attrape ce que les tests ne voient pas (import ou image manquants).
       - run: npx expo export --platform android

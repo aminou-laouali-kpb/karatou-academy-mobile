@@ -33,7 +33,13 @@ let mockFollowState: object = {};
 let mockNotifyState: object = {};
 
 jest.mock('@/features/tracks/api', () => {
-  const module = (slug: string) => ({ slug, emoji: '📱', title: `Module ${slug}` });
+  // Le module b n'est écrit qu'en haoussa.
+  const module = (slug: string) => ({
+    slug,
+    emoji: '📱',
+    title: `Module ${slug}`,
+    lessons: [{ id: slug, languages: slug === 'b' ? ['ha'] : ['fr'], videos: null }],
+  });
   const base = {
     id: 't1',
     slug: 'first',
@@ -84,7 +90,7 @@ describe('Écran Parcours', () => {
     expect(screen.getByText('Digital marketer')).toBeOnTheScreen();
     expect(screen.getByText('Bientôt')).toBeOnTheScreen();
     // L'étape en cours est la prochaine : « Continuer ».
-    expect(screen.getByRole('button', { name: /Étape 2, Module b, En cours · 20 %/ })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Étape 2, Module b, En cours · 20 %, En haoussa' })).toBeOnTheScreen();
     expect(screen.getByText('Continuer')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId('track-step-2'));
@@ -118,7 +124,7 @@ describe('Écran Parcours', () => {
     await render(<TrackScreen />);
     expect(screen.getByText('Premium · 1er cours offert')).toBeOnTheScreen();
     expect(screen.getByTestId('access-free')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /Étape 2, Module b, En cours · 20 %, Premium/ })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /Étape 2, Module b, En cours · 20 %, En haoussa, Premium/ })).toBeOnTheScreen();
 
     // L'étape gratuite s'ouvre directement.
     await fireEvent.press(screen.getByTestId('track-step-1'));

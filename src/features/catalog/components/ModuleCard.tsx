@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { ProgressBar, Text } from '@/components/ui';
+import { ProgressBar, Text, EmojiText } from '@/components/ui';
 import { isLanguage, type Language } from '@/i18n';
 import { moduleGradient } from '@/theme/moduleGradients';
 
@@ -49,17 +49,17 @@ export function ModuleCard({
   const videos = moduleVideos(module, expected);
   const videoNote =
     videos.status === 'none'
-      ? `📖 ${t('catalog.videoPill.none')}`
+      ? t('catalog.videoPill.none')
       : videos.status !== 'other'
         ? null
         : videos.inLanguage > 0
-          ? `🎬 ${t('catalog.videoPill.partial', {
+          ? t('catalog.videoPill.partial', {
               count: videos.inLanguage,
               total: videos.total,
               language: t(`languageName.${expected}`),
-            })}`
+            })
           : // Vidéos dans une autre langue seulement : elles ne sont pas jouées sous ce texte.
-            `📖 ${t('catalog.videoPill.none')}`;
+            t('catalog.videoPill.none');
 
   return (
     <Pressable
@@ -97,15 +97,15 @@ export function ModuleCard({
               <View className="items-end gap-1">
                 {fresh ? (
                   <View testID="module-new" className="rounded-full bg-gold-500 px-3 py-1">
-                    <Text variant="meta" className="font-body-semibold text-gray-900">
-                      ✨ {t('catalog.new')}
-                    </Text>
+                    <EmojiText emoji="✨" variant="meta" className="font-body-semibold text-gray-900">
+                      {t('catalog.new')}
+                    </EmojiText>
                   </View>
                 ) : null}
                 <View className="rounded-full bg-white/90 px-3 py-1">
-                  <Text variant="meta" className="font-body-semibold text-blue-900">
-                    🎓 {t('catalog.certifying')}
-                  </Text>
+                  <EmojiText emoji="🎓" variant="meta" className="font-body-semibold text-blue-900">
+                    {t('catalog.certifying')}
+                  </EmojiText>
                 </View>
               </View>
             </View>
@@ -116,9 +116,13 @@ export function ModuleCard({
                 <ContentLanguagePill text={contentIn} />
                 {videoNote ? (
                   <View testID="module-video-note" className="rounded-full bg-gray-100 px-3 py-1">
-                    <Text variant="meta" className="font-body-semibold text-gray-700">
+                    <EmojiText
+                      emoji={videos.inLanguage > 0 ? '🎬' : '📖'}
+                      variant="meta"
+                      className="font-body-semibold text-gray-700"
+                    >
                       {videoNote}
-                    </Text>
+                    </EmojiText>
                   </View>
                 ) : null}
               </View>

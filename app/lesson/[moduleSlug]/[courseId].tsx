@@ -1,11 +1,13 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Player, Shell } from '@/components/lesson/LessonPlayer';
 import { Button, Text } from '@/components/ui';
-import { useLessonBody } from '@/features/lesson/api';
-import { isLanguage, type Language } from '@/i18n';
+import { lessonQueryKey, useLessonBody, type LessonBody } from '@/features/lesson/api';
+import { isLanguage, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
 import { useIsOffline } from '@/lib/network';
 import { colors } from '@/theme/tokens';
 
@@ -13,7 +15,10 @@ import { colors } from '@/theme/tokens';
 export default function LessonPlayerScreen() {
   const { moduleSlug, courseId } = useLocalSearchParams<{ moduleSlug: string; courseId: string }>();
   const { t, i18n } = useTranslation();
-  const lang: Language = isLanguage(i18n.language) ? i18n.language : 'fr';
+  // Hors ligne, l'apprenant peut ouvrir la leçon dans une autre langue déjà sur le téléphone.
+  const [chosen, setChosen] = useState<Language | null>(null);
+  const lang: Language = chosen ?? (isLanguage(i18n.language) ? i18n.language : 'fr');
+  const queryClient = useQueryClient();
   const offline = useIsOffline();
   const body = useLessonBody(courseId, lang);
 
@@ -22,7 +27,11 @@ export default function LessonPlayerScreen() {
   if (body.isPending && !paused) {
     return (
       <Shell onClose={() => router.back()}>
-        <View accessible accessibilityLabel={t('lesson.loading')} className="flex-1 items-center justify-center">
+        <View
+          accessible
+          accessibilityLabel={t('lesson.loading')}
+          className="flex-1 items-center justify-center"
+        >
           <ActivityIndicator color={colors.blue[500]} />
         </View>
       </Shell>
@@ -31,6 +40,13 @@ export default function LessonPlayerScreen() {
 
   if (!body.data) {
     const state = paused || (body.isError && offline) ? 'offline' : body.isError ? 'error' : 'empty';
+    const onPhone =
+      state === 'offline'
+        ? SUPPORTED_LANGUAGES.map((key) => ({
+            key,
+            shown: queryClient.getQueryData<LessonBody>(lessonQueryKey(courseId, key))?.bodyLang,
+          })).filter((l, i, all) => l.shown && all.findIndex((o) => o.shown === l.shown) === i)
+        : [];
     return (
       <Shell onClose={() => router.back()}>
         <View className="flex-1 items-center justify-center gap-3 px-8">
@@ -46,6 +62,15 @@ export default function LessonPlayerScreen() {
           {state === 'error' && (
             <Button label={t('common.retry')} variant="secondary" onPress={() => void body.refetch()} />
           )}
+          {onPhone.map(({ key, shown }) => (
+            <Button
+              key={key}
+              testID={`lesson-open-${shown}`}
+              label={t('lesson.openIn', { language: t(`languageName.${shown!}`) })}
+              variant="secondary"
+              onPress={() => setChosen(key)}
+            />
+          ))}
         </View>
       </Shell>
     );

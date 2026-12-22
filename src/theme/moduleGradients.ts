@@ -11,6 +11,7 @@ import { colors, gradients } from './tokens';
 export const PALETTE: Record<string, string> = {
   'blue-500': colors.blue[500],
   'blue-600': colors.blue[600],
+  'blue-700': colors.blue[700],
   'blue-800': colors.blue[800],
   'cyan-500': colors.cyan[700],
   'cyan-700': colors.cyan[700],
@@ -18,9 +19,11 @@ export const PALETTE: Record<string, string> = {
   // Plus foncé que gold-700 (4,04:1 avec du blanc).
   'gold-500': '#9A5F04',
   'orange-500': colors.orange[700],
+  'orange-700': colors.orange[700],
   'orange-600': colors.orange[700],
   'amber-500': '#B45309',
   'lime-500': '#4D7C0F',
+  'lime-700': '#4D7C0F',
   'teal-600': '#0F766E',
   'teal-700': '#0F766E',
   'indigo-700': '#4338CA',

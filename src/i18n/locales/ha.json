@@ -470,7 +470,8 @@
       "noVoice": "Wayarka ba ta da murya a {{language}}. Za ka iya ƙara ɗaya a saitunan karatun murya na wayarka.",
       "failed": "Ba a iya kunna sautin ba. Duba haɗin intanet ɗinka, sannan ka sake gwadawa.",
       "hintRecorded": "Yana karanta wannan mataki da ƙarfi, sannan na gaba. Yana amfani da data: kusan KB 250 a kowane minti."
-    }
+    },
+    "openIn": "Buɗe da {{language}}"
   },
   "lessonComplete": {
     "title": "An kammala darasin!",
@@ -518,13 +519,14 @@
     "xpVideo": "An kalli bidiyo",
     "rejectedTitle": "Ba a adana darasin ba",
     "rejectedBody": "Ba a iya adana wannan darasin ba, sau da yawa saboda an canza abin da ke cikinsa. Sake yinsa don ka samu XP.",
-    "redo": "Sake yin darasin"
+    "redo": "Sake yin darasin",
+    "xpLater": "XP ɗinka zai bayyana da zarar an daidaita."
   },
   "downloads": {
     "title": "Abubuwan da aka sauke",
     "download": "Sauke wannan kwas",
-    "downloadHint_one": "Darasi {{count}} da Faransanci, Turanci da Hausa, don yi ba tare da intanet ba. Ba a haɗa bidiyo ba.",
-    "downloadHint_other": "Darussa {{count}} da Faransanci, Turanci da Hausa, don yi ba tare da intanet ba. Ba a haɗa bidiyo ba.",
+    "downloadHint_one": "Darasi {{count}} da {{language}}, don yi ba tare da intanet ba. Ba a haɗa bidiyo ba.",
+    "downloadHint_other": "Darussa {{count}} da {{language}}, don yi ba tare da intanet ba. Ba a haɗa bidiyo ba.",
     "downloading": "Ana saukewa… {{done}}/{{total}}",
     "downloaded": "An sauke: ana iya amfani da shi ba tare da intanet ba",
     "manage": "Sarrafa abubuwan da aka sauke",
@@ -547,7 +549,7 @@
     "wifiOnlyHint": "Bidiyo ba za su kunna da data ta waya ba.",
     "videoBlocked": "Bidiyo ta Wi-Fi kawai: kana amfani da bayanan waya.",
     "settings": "Saituna",
-    "modules": "Darussan da aka sauke",
+    "modules": "Kwasa-kwasan da aka sauke",
     "playAnyway": "Kunna duk da haka"
   },
   "streak": {

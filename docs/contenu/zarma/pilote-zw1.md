@@ -265,3 +265,39 @@ Ajoutés le 22/12/2026 pour que l'accueil et les questions de départ s'affichen
 | `lesson.definitionLinked` | {{definition}}, associée à {{term}} | {{definition}}, {{term}} wane | |
 | `lesson.definitionsFor` | Définitions · pour « {{term}} » | Feeriyaŋey · {{term}} | |
 | `lesson.listen.noVoice` | Ton téléphone n'a pas de voix en {{language}}. Tu peux en ajouter une dans les réglages « Synthèse vocale » du téléphone. | Ni telefono sinda {{language}} jinde. Ni ga hin ka a tonton telefono hanseyaŋey ra. | |
+| `lesson.openIn` | Ouvrir en {{language}} | Fiti {{language}} ra | |
+| `lesson.listen.hint` | Lit l'étape à voix haute, puis les suivantes, avec la voix du téléphone. Aucune donnée utilisée. | Telefono jinde ga haya caw, gaa cindey. A si data ŋwa. | |
+| `lesson.listen.hintRecorded` | Lit l'étape à voix haute, puis les suivantes. Utilise des données : environ 250 Ko par minute. | Jinde ga haya caw, gaa cindey. A ga data ŋwa: minti fo kulu 250 Ko cine. | |
+| `lesson.listen.failed` | L'audio n'a pas pu être lu. Vérifie ta connexion, puis réessaie. | Jindo mana hin ka caw. Ni interneti guna, gaa ni ma ye ka si. | |
+| `tabs.league` | Ligue | Liig | |
+| `tabs.profile` | Profil | Ay boŋ | |
+| `home.greeting` | Bonjour {{name}} 👋 | Fofo {{name}} 👋 | |
+| `home.greetingNoName` | Bonjour 👋 | Fofo 👋 | |
+| `home.continue` | Continuer | Koy jina | |
+| `home.startTitle` | Commence ta première leçon | Ni cawyaŋ sintina sintin | |
+| `home.continueTitle` | Reprends là où tu en étais | Ye naŋ kaŋ ni kay | |
+| `home.lessonOf` | Leçon {{current}} sur {{total}} | Cawyaŋ {{current}} / {{total}} | |
+| `home.allDone` | Tu as terminé tous les modules. Bravo ! | Ni na cawyaŋey kulu benandi. A boori! | |
+| `home.explore` | Explorer le catalogue | Cawyaŋey kulu guna | |
+| `home.streakAtRisk_one` | Ta série de {{count}} jour est en danger : fais une leçon aujourd'hui pour la garder. | Ni zaari {{count}} toŋo ga ba ka daray: cawyaŋ fo te hunkuna. | |
+| `home.streakAtRisk_other` | Ta série de {{count}} jours est en danger : fais une leçon aujourd'hui pour la garder. | Ni zaari {{count}} toŋo ga ba ka daray: cawyaŋ fo te hunkuna. | |
+| `home.streakLabel_one` | Série : {{count}} jour. Voir ma série | Zaari {{count}} toŋo. Ay ma a guna | |
+| `home.streakLabel_other` | Série : {{count}} jours. Voir ma série | Zaari {{count}} toŋo. Ay ma a guna | |
+| `home.xpLabel` | {{xp}} XP, niveau {{level}}. Voir mon profil | {{xp}} XP, dabari {{level}}. Ay ma ay boŋ guna | |
+| `home.badgesLabel` | Badges : {{earned}} sur {{total}}. Voir mes badges | Alaama {{earned}} / {{total}}. Ay ma i guna | |
+| `home.today` | Aujourd'hui | Hunkuna | |
+| `home.questsReward` | 10 XP par quête, +20 XP si tu fais les trois. | XP 10 goy fo kulu se, XP 20 mo da ni na hinza kulu te. | |
+| `settings.title` | Paramètres | Hanseyaŋey | |
+| `settings.sections.learning` | Apprentissage | Cawyaŋ | |
+| `settings.sections.privacy` | Confidentialité | Ni gundey | |
+| `settings.sections.data` | Données mobiles | Data | |
+| `settings.sections.legal` | Informations légales | Farilley | |
+| `settings.goal.title` | Objectif quotidien | Zaari kulu muraadu | |
+| `settings.goal.hint` | Combien d'XP veux-tu gagner chaque jour ? Tu peux changer quand tu veux. | XP marje no ni ga ba ka du zaari kulu? Ni ga hin ka a barmay waati kulu. | |
+| `settings.goal.offline` | Connecte-toi à Internet pour changer ton objectif. | Interneti fiti hala ni ma muraado barmay. | |
+| `settings.goal.save` | Enregistrer | Jisi | |
+| `settings.offlineHint` | Connecte-toi à Internet pour changer ce réglage. | Interneti fiti hala ni ma woone barmay. | |
+
+**Laissés en français exprès** : la connexion, l'inscription, les conditions d'utilisation et
+la confidentialité. Une erreur de traduction y tromperait l'apprenant sur ses droits ou sur
+son compte : ces textes attendent un traducteur zarmaphone.

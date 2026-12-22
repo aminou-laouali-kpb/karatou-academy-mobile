@@ -71,6 +71,14 @@ beforeEach(() => {
 });
 
 describe('écran de fin de leçon', () => {
+  it('progression jamais chargée : aucun chiffre d’XP inventé', async () => {
+    useLessonStore.getState().setLastSummary({ ...summary, xpKnown: false });
+    enqueue();
+    await render(wrap(<LessonCompleteScreen />));
+    expect(screen.getByTestId('lesson-complete-xp-later')).toBeOnTheScreen();
+    expect(screen.queryByText('+36 XP')).toBeNull();
+  });
+
   it('en attente : XP présenté comme une estimation', async () => {
     enqueue();
     await render(wrap(<LessonCompleteScreen />));

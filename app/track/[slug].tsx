@@ -18,6 +18,10 @@ import {
   useToggleNotify,
   useTracks,
 } from '@/features/tracks/api';
+import {
+  ContentLanguagePill,
+  useContentLanguageText,
+} from '@/features/catalog/components/ContentLanguagePill';
 import { formatTrackPrice, PremiumSheet } from '@/features/tracks/components/PremiumSheet';
 import { TrackCertificateCard } from '@/features/tracks/components/TrackCertificateCard';
 import { nextStep, type TrackStep } from '@/features/tracks/model';
@@ -231,6 +235,7 @@ function StepRow({
 }) {
   const { t } = useTranslation();
   const coming = step.state === 'comingSoon';
+  const contentLanguage = useContentLanguageText(step.module);
   const status = coming
     ? t('tracks.comingSoon')
     : step.state === 'done'
@@ -276,6 +281,7 @@ function StepRow({
         </Text>
         {step.access !== 'open' ? <AccessPill access={step.access} /> : null}
       </View>
+      <ContentLanguagePill text={contentLanguage} />
     </View>
   );
 
@@ -327,6 +333,7 @@ function StepRow({
         t('tracks.step', { n: index + 1 }),
         step.title,
         status,
+        contentLanguage,
         step.access === 'open' ? null : t(`tracks.offer.${step.access}`),
       ]
         .filter(Boolean)
