@@ -19,6 +19,7 @@ import {
 import { ModuleCard } from '@/features/catalog/components/ModuleCard';
 import { availableLevels, filterCatalog, type CatalogSection } from '@/features/catalog/filters';
 import { buildPath, completedSet } from '@/features/catalog/path';
+import { useIsKidsMode } from '@/features/kids/store';
 import { ZarmaPilotCard } from '@/features/pilot/components/ZarmaPilotCard';
 import { showsZarmaPilot } from '@/features/pilot/zarma';
 import { TrackList } from '@/features/tracks/components/TrackList';
@@ -43,6 +44,9 @@ const NO_PROGRESS: ProgressRow[] = [];
  * E05 Apprendre : chips de rubriques, filtres, puis cartes de modules.
  * Réglage de base : seulement les cours dont les vidéos sont dans la langue de l'app ;
  * les cours dans d'autres langues et les cours sans vidéo s'ouvrent d'un geste.
+ *
+ * En mode Kids, le catalogue ne contient que quelques cours pour enfants : une liste toute
+ * simple, sans filtres, ni parcours (métiers), ni leçon pilote pour adultes.
  */
 export default function LearnScreen() {
   const { t, i18n } = useTranslation();
@@ -50,10 +54,15 @@ export default function LearnScreen() {
   const catalog = useCatalog();
   const { data: progress = NO_PROGRESS } = useProgress();
   const sheet = useRef<BottomSheetModal>(null);
-  const [rubrique, setRubrique] = useState<string | null>(null);
-  const [choices, setChoices] = useState<FilterChoices>(NO_FILTER_CHOICES);
+  const kids = useIsKidsMode();
+  const [chosenRubrique, setRubrique] = useState<string | null>(null);
+  const [chosen, setChoices] = useState<FilterChoices>(NO_FILTER_CHOICES);
   const [opened, setOpened] = useState<Partial<Record<ExtraSection, boolean>>>({});
-  const [tab, setTab] = useState<'courses' | 'tracks'>('courses');
+  const [chosenTab, setTab] = useState<'courses' | 'tracks'>('courses');
+  // Un choix fait avant le mode Kids ne doit pas laisser un écran vide.
+  const rubrique = kids ? null : chosenRubrique;
+  const choices = kids ? NO_FILTER_CHOICES : chosen;
+  const tab = kids ? 'courses' : chosenTab;
 
   const all = catalog.data?.modules;
   const active = activeChoiceCount(choices);
@@ -62,7 +71,7 @@ export default function LearnScreen() {
     () => (all ?? []).every((module) => module.lessons.every((lesson) => lesson.videos)),
     [all],
   );
-  const videoLanguage = choices.video === 'all' || !videosKnown ? null : (choices.video ?? lang);
+  const videoLanguage = kids || choices.video === 'all' || !videosKnown ? null : (choices.video ?? lang);
 
   const sections = useMemo(
     () =>
@@ -127,7 +136,7 @@ export default function LearnScreen() {
   };
 
   // Leçon pilote en zarma : embarquée dans l'app, donc visible même sans catalogue.
-  const pilot = showsZarmaPilot(i18n.language) ? <ZarmaPilotCard /> : null;
+  const pilot = !kids && showsZarmaPilot(i18n.language) ? <ZarmaPilotCard /> : null;
 
   const shownCount = sections.main.length || sections.otherLanguages.length + sections.noVideo.length;
 
@@ -138,7 +147,7 @@ export default function LearnScreen() {
           <Text variant="h1" className="flex-1">
             {t('catalog.title')}
           </Text>
-          {tab === 'courses' ? (
+          {tab === 'courses' && !kids ? (
             <Pressable
               testID="catalog-filters"
               accessibilityRole="button"
@@ -175,29 +184,31 @@ export default function LearnScreen() {
             </Pressable>
           ) : null}
         </View>
-        <View className="flex-row gap-2" accessibilityRole="tablist">
-          {(['courses', 'tracks'] as const).map((value) => (
-            <Pressable
-              key={value}
-              testID={`learn-tab-${value}`}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === value }}
-              onPress={() => {
-                if (value !== tab) track('catalog_tab_changed', { tab: value });
-                setTab(value);
-              }}
-              className={cn(
-                'min-h-[44px] flex-1 items-center justify-center rounded-full border',
-                tab === value ? 'border-gray-900 bg-gray-900' : 'border-gray-200 bg-white',
-              )}
-            >
-              <Text variant="label" className={tab === value ? 'text-white' : 'text-gray-700'}>
-                {value === 'courses' ? t('tracks.tabCourses') : t('tracks.tabTracks')}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-        {tab === 'courses' && rubriques.length > 0 && (
+        {kids ? null : (
+          <View className="flex-row gap-2" accessibilityRole="tablist">
+            {(['courses', 'tracks'] as const).map((value) => (
+              <Pressable
+                key={value}
+                testID={`learn-tab-${value}`}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: tab === value }}
+                onPress={() => {
+                  if (value !== tab) track('catalog_tab_changed', { tab: value });
+                  setTab(value);
+                }}
+                className={cn(
+                  'min-h-[44px] flex-1 items-center justify-center rounded-full border',
+                  tab === value ? 'border-gray-900 bg-gray-900' : 'border-gray-200 bg-white',
+                )}
+              >
+                <Text variant="label" className={tab === value ? 'text-white' : 'text-gray-700'}>
+                  {value === 'courses' ? t('tracks.tabCourses') : t('tracks.tabTracks')}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        {tab === 'courses' && !kids && rubriques.length > 0 && (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -242,7 +253,7 @@ export default function LearnScreen() {
           ListEmptyComponent={
             <View className="gap-4 pt-10">
               <Text variant="body" className="text-center text-gray-500">
-                {active > 0 ? t('catalog.emptyFiltered') : t('catalog.empty')}
+                {kids ? t('kids.empty') : active > 0 ? t('catalog.emptyFiltered') : t('catalog.empty')}
               </Text>
               {active > 0 ? (
                 <Button

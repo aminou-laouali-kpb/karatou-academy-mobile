@@ -3,6 +3,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/features/auth/store';
+import { kidsCatalog } from '@/features/kids/catalog';
+import { useIsKidsMode } from '@/features/kids/store';
 import { usePendingItems } from '@/features/lesson/queue';
 import type { QueueItem } from '@/lib/offlineQueue';
 import { isLanguage } from '@/i18n';
@@ -31,10 +33,14 @@ export function knowsLessonVideos(data: Pick<CatalogRows, 'modules'> | undefined
  * Catalogue publié : léger (sans le corps des leçons, seulement le titre et les liens
  * vidéo de chaque langue), revérifié toutes les heures (un cours ajouté dans Supabase
  * apparaît vite), gardé 30 jours hors ligne.
+ *
+ * En mode Kids, il ne contient que les cours pour enfants : trié ici, à la source, pour que
+ * l'accueil, les nouveautés, les rappels et la liste des cours suivent tous la même règle.
  */
 export function useCatalog() {
   const { i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
+  const kids = useIsKidsMode();
   return useQuery({
     // v2 : les leçons portent leurs langues disponibles (cache v1 ignoré, sans toucher aux téléchargements).
     queryKey: ['catalog', 2],
@@ -61,8 +67,11 @@ export function useCatalog() {
       if (rubriques.error) throw rubriques.error;
       return { modules: modules.data as ModuleRow[], rubriques: rubriques.data as RubriqueRow[] };
     },
-    // La langue s'applique à la lecture : changer de langue ne refait aucune requête.
-    select: (data): Catalog => toCatalog(data.modules, data.rubriques, lang),
+    // La langue et le mode Kids s'appliquent à la lecture : en changer ne refait aucune requête.
+    select: (data): Catalog => {
+      const catalog = toCatalog(data.modules, data.rubriques, lang);
+      return kids ? kidsCatalog(catalog) : catalog;
+    },
   });
 }
 

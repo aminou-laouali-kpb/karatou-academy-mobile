@@ -12,7 +12,20 @@ leçons existent en titre seulement, pour montrer la suite prévue.
 Rien ici ne touche au schéma Supabase : ce sont des **données** (rubrique, modules, cours,
 `lesson_content`), saisies depuis l'admin du web.
 
-## Mise en place (environ 30 minutes, admin plateforme connecté au vrai Supabase)
+## Mise en place
+
+> **Publié le 22 décembre 2026** : la rubrique, les 3 modules et les leçons `ks1`, `km1`, `ki1`. Le script
+> ci-dessous ne peut pas être relancé tel quel (il s'arrête sans rien écrire) ; pour corriger une leçon,
+> passer par `/admin`.
+
+**Le plus rapide** : `node scripts/kids-catalogue-sql.mjs > kids.sql`, relire le fichier, puis
+l'exécuter en admin. Il crée la rubrique, les 3 modules et les 12 cours en une fois : les 3 leçons
+écrites sont publiées, les 9 cours qui n'ont qu'un titre restent en brouillon (invisibles).
+Dès que c'est fait, tout est visible sur le web et sur le mobile.
+
+Un module n'a alors qu'une leçon publiée : la finir donne droit au certificat du module.
+
+**À la main** (environ 30 minutes, admin plateforme connecté au vrai Supabase) :
 
 1. **Rubrique** : dans `/admin` (gestion du contenu), créer la rubrique **Karatou Kids** et la publier.
    Les rubriques n'ont pas de traduction : le nom reste « Karatou Kids » dans les 3 langues,
@@ -23,8 +36,8 @@ Rien ici ne touche au schéma Supabase : ce sont des **données** (rubrique, mod
 3. **Leçons pilotes** : dans `/admin/lecons`, choisir le module puis la leçon 1, et coller
    FR, EN et HA depuis `lecons-pilotes.md`. Cliquer sur **Enregistrer**. Les clés de quiz
    sont mises à jour par le déclencheur, rien d'autre à faire.
-4. **Mobile** : rien à coder. Dans l'onglet Apprendre, le filtre « Karatou Kids » apparaît
-   tout seul. Le catalogue se rafraîchit au retour dans l'app.
+4. **Mobile** : rien à coder. Pour un adulte, le filtre « Karatou Kids » apparaît dans l'onglet
+   Apprendre. En mode Kids, l'app ne montre que cette rubrique (slug `karatou-kids`). Le catalogue se rafraîchit au retour dans l'app.
 5. **Avant la démo** : faire la leçon pilote en entier sur un téléphone, en FR puis en HA.
 
 | Slug | Emoji | Âges | FR | EN | HA |
@@ -45,7 +58,7 @@ Niveau : Débutant / Beginner / Mai farawa (le libellé déjà utilisé dans le 
   confiance. Le contenu ne cherche jamais à faire peur.
 - Le module C reprend le vocabulaire du module adulte « L'IA expliquée simplement » : reconnaître,
   prédire, produire / ganewa, hasashe, samarwa / « ka'idar da ba ta canzawa ».
-- Vérifié avec le moteur mobile (`lessonToSteps`) : 15 à 17 étapes par leçon, aucune carte de
+- Vérifié avec le moteur mobile (`lessonToSteps`)  et gardé par un test (`pilotLessons.test.ts`) : aucune carte de
   plus de 60 mots, aucune question rejetée, 4 paires pour le jeu d'association, même ordre de
   réponses dans les 3 langues.
 
@@ -56,6 +69,9 @@ Niveau : Débutant / Beginner / Mai farawa (le libellé déjà utilisé dans le 
   (1 dala = 5 FCFA). La leçon dit les montants en francs, comme ils sont écrits sur les pièces.
   Faut-il ajouter une carte « 100 F = dala ashirin » ? À décider avec le relecteur, et avec un
   enseignant pour le niveau.
+- Ajouts du 22 décembre 2026, à relire en priorité : la section 4 et la fin de la section 3 de la
+  leçon ks1, « sefa » devant les montants de km1, et l'accord d'un parent dans ki1.
+- `'yar` ou `ƴar` : les deux graphies existent, l'app écrit `'y` partout. À trancher.
 - Les termes « kuɗin ƙarfe » (pièce), « takardar kuɗi » (billet), « madannin rubutu » (clavier)
   et « babban mutum amintacce » (adulte de confiance) sont à confirmer.
 

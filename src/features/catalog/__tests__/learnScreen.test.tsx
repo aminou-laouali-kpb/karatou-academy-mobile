@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import LearnScreen from '../../../../app/(tabs)/learn';
+import { useKidsMode } from '@/features/kids/store';
 import i18n from '@/i18n';
 import { track } from '@/lib/analytics';
 
@@ -11,6 +12,7 @@ jest.mock('react-native-safe-area-context', () => {
 });
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+jest.mock('@/features/tracks/components/TrackList', () => ({ TrackList: () => null }));
 
 // Trois modules : vidéos en français et en haoussa, vidéos en français seulement, texte sans vidéo.
 // `mockState` remplace le résultat de la requête (chargement, hors ligne, erreur).
@@ -34,7 +36,12 @@ jest.mock('@/features/catalog/api', () => {
     video_en: video,
     video_ha: video,
   });
-  const moduleRow = (slug: string, order: number, video: Record<string, string> | null, level = 'Débutant') => ({
+  const moduleRow = (
+    slug: string,
+    order: number,
+    video: Record<string, string> | null,
+    level = 'Débutant',
+  ) => ({
     id: `id-${slug}`,
     slug,
     rubrique_id: null,
@@ -85,7 +92,33 @@ beforeEach(() => {
   mockState = null;
   jest.mocked(track).mockClear();
 });
+afterEach(() => useKidsMode.getState().setEnabled(false));
 afterAll(() => i18n.changeLanguage('fr'));
+
+describe('Écran Apprendre en mode Kids', () => {
+  it('liste simple : ni filtres, ni parcours, tous les cours dépliés même sans vidéo', async () => {
+    useKidsMode.getState().setEnabled(true);
+    await open('ha');
+    expect([shown('fr-ha'), shown('fr-seul'), shown('texte')]).toEqual([true, true, true]);
+    expect(screen.queryByTestId('catalog-filters')).toBeNull();
+    expect(screen.queryByText(i18n.t('tracks.tabTracks'))).toBeNull();
+  });
+
+  it('un choix fait avant (onglet Parcours) ne laisse pas un écran vide', async () => {
+    await open('fr');
+    await fireEvent.press(screen.getAllByRole('tab')[1]!);
+    expect(shown('fr-ha')).toBe(false);
+    await act(() => useKidsMode.getState().setEnabled(true));
+    expect(shown('fr-ha')).toBe(true);
+  });
+
+  it('en zarma, pas de leçon pilote pour adultes', async () => {
+    await open('dje');
+    expect(screen.queryByTestId('zarma-pilot-card')).not.toBeNull();
+    await act(() => useKidsMode.getState().setEnabled(true));
+    expect(screen.queryByTestId('zarma-pilot-card')).toBeNull();
+  });
+});
 
 describe('Écran Apprendre : cours dans ma langue d’abord', () => {
   it('en haoussa, ne montre que les cours avec vidéos en haoussa, les autres à un geste', async () => {
@@ -100,7 +133,10 @@ describe('Écran Apprendre : cours dans ma langue d’abord', () => {
     // Sa vidéo n'existe qu'en français : elle ne sera pas jouée, la carte dit « sans vidéo ».
     expect(screen.queryByText(/Bidiyo da Faransanci/)).toBeNull();
     expect(screen.getAllByText(/Babu bidiyo/)).toHaveLength(1);
-    expect(track).toHaveBeenCalledWith('catalog_section_opened', { section: 'otherLanguages', language: 'ha' });
+    expect(track).toHaveBeenCalledWith('catalog_section_opened', {
+      section: 'otherLanguages',
+      language: 'ha',
+    });
 
     await fireEvent.press(screen.getByTestId('catalog-section-noVideo'));
     expect(shown('texte')).toBe(true);

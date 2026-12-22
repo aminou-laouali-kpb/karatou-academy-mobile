@@ -7,7 +7,7 @@ import { ParentGate } from '@/features/kids/components';
 import { useKidsMode } from '@/features/kids/store';
 import { track } from '@/lib/analytics';
 
-const RULES = ['noLeague', 'noReferral', 'noLeaderboards'] as const;
+const RULES = ['onlyKids', 'noLeague', 'noReferral', 'noLeaderboards'] as const;
 
 /**
  * Mode Kids : ce qu'il change, l'activer, ou le quitter après un contrôle parent.

@@ -22,7 +22,9 @@ import { useLearnerHome } from '@/features/gamification/api';
 import { HomeTrackCard } from '@/features/tracks/components/HomeTrackCard';
 import type { LearnerHome } from '@/features/gamification/model';
 import { useProfile } from '@/features/profile/api';
+import { kidsLast } from '@/features/kids/catalog';
 import { useIsKidsMode } from '@/features/kids/store';
+import { useReviewsDue } from '@/features/review/api';
 import { isLanguage } from '@/i18n';
 import { useIsOffline } from '@/lib/network';
 import { moduleGradient } from '@/theme/moduleGradients';
@@ -41,12 +43,18 @@ export default function HomeScreen() {
   const offline = useIsOffline();
   const home = useLearnerHome();
   const kids = useIsKidsMode();
+  const reviewsDue = useReviewsDue(home.data);
   const firstName = profile?.full_name?.split(' ')[0];
   // Un module déjà commencé reste prioritaire ; sinon on propose d'abord un cours
   // dont le texte et les vidéos sont dans la langue de l'apprenant.
   const target = useMemo(
     () =>
-      catalog.data ? continueTarget(languageFirst(catalog.data.modules, lang), progress.data ?? []) : null,
+      catalog.data
+        ? continueTarget(
+            kidsLast(languageFirst(catalog.data.modules, lang), catalog.data.rubriques),
+            progress.data ?? [],
+          )
+        : null,
     [catalog.data, progress.data, lang],
   );
 
@@ -59,11 +67,11 @@ export default function HomeScreen() {
         </Text>
         <OfflineBanner />
         <SyncStatus />
-        {home.data && home.data.reviewsDue > 0 ? (
+        {reviewsDue > 0 ? (
           <Card className="flex-row items-center gap-3 border-blue-200 bg-blue-50">
             <Ionicons name="albums" size={28} color={colors.blue[500]} />
             <View className="flex-1 gap-1">
-              <Text variant="label">{t('review.homeTitle', { count: home.data.reviewsDue })}</Text>
+              <Text variant="label">{t('review.homeTitle', { count: reviewsDue })}</Text>
               <Text variant="meta">{t('review.homeHint')}</Text>
             </View>
             <Button testID="home-review" label={t('review.start')} onPress={() => router.push('/review')} />
@@ -98,7 +106,10 @@ export default function HomeScreen() {
           <ContinueCard target={target} />
         ) : (
           <Card>
-            <Text variant="body">{t('home.allDone')}</Text>
+            {/* Mode Kids sans aucun cours pour enfants publié : rien n'est « terminé ». */}
+            <Text variant="body">
+              {kids && catalog.data?.modules.length === 0 ? t('kids.empty') : t('home.allDone')}
+            </Text>
           </Card>
         )}
 

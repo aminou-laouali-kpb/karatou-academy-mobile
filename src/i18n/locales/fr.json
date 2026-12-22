@@ -838,7 +838,8 @@
     "rules": {
       "noLeague": "Pas d'onglet Ligue.",
       "noReferral": "Pas de parrainage ni de code à partager.",
-      "noLeaderboards": "L'enfant n'apparaît dans aucun classement, même pour les autres apprenants."
+      "noLeaderboards": "L'enfant n'apparaît dans aucun classement, même pour les autres apprenants.",
+      "onlyKids": "Seulement les cours pour enfants."
     },
     "deviceOnly": "Ce réglage vaut pour ce téléphone. Sur un autre appareil, réactive le mode Kids.",
     "enable": "Activer le mode Kids",
@@ -853,7 +854,9 @@
       "locked": "Trop d'essais. Fais une petite pause.",
       "retryIn": "Nouvel essai dans {{seconds}} s"
     },
-    "staysOn": "Le mode Kids reste activé sur ce téléphone. Un parent peut le quitter dans les paramètres."
+    "staysOn": "Le mode Kids reste activé sur ce téléphone. Un parent peut le quitter dans les paramètres.",
+    "empty": "Les leçons pour enfants arrivent bientôt.",
+    "notForKids": "Ce contenu n'est pas disponible en mode Kids."
   },
   "zarmaPilot": {
     "badge": "Pilote",

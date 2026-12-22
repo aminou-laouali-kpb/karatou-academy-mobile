@@ -8,6 +8,7 @@ import { useCatalog, useProgress } from '@/features/catalog/api';
 import { languageFirst } from '@/features/catalog/filters';
 import { continueTarget } from '@/features/catalog/path';
 import { useLearnerHome } from '@/features/gamification/api';
+import { kidsLast } from '@/features/kids/catalog';
 import { useIsKidsMode } from '@/features/kids/store';
 import { useOnboarding } from '@/features/onboarding/store';
 import { isLanguage } from '@/i18n';
@@ -81,7 +82,7 @@ export function useReminders() {
   const next = useMemo(() => {
     if (!catalog.data) return null;
     const target = continueTarget(
-      languageFirst(catalog.data.modules, isLanguage(lang) ? lang : 'fr'),
+      kidsLast(languageFirst(catalog.data.modules, isLanguage(lang) ? lang : 'fr'), catalog.data.rubriques),
       progress.data ?? [],
     );
     return target ? { title: target.lesson.title, moduleSlug: target.module.slug } : null;

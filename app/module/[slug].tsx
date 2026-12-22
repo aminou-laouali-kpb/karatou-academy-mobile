@@ -64,6 +64,14 @@ export default function ModuleScreen() {
       </Screen>
     );
   }
+  // Lien ou notification vers un cours pour adultes : réessayer n'y changerait rien.
+  if (!module && kids && catalog.data) {
+    return (
+      <Screen back>
+        <Text variant="body">{t('kids.notForKids')}</Text>
+      </Screen>
+    );
+  }
   if (!module || !path) {
     return (
       <Screen back footer={<Button label={t('common.retry')} onPress={() => void catalog.refetch()} />}>

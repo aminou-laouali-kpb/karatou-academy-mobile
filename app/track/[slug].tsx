@@ -22,6 +22,7 @@ import {
   ContentLanguagePill,
   useContentLanguageText,
 } from '@/features/catalog/components/ContentLanguagePill';
+import { useIsKidsMode } from '@/features/kids/store';
 import { formatTrackPrice, PremiumSheet } from '@/features/tracks/components/PremiumSheet';
 import { TrackCertificateCard } from '@/features/tracks/components/TrackCertificateCard';
 import { nextStep, type TrackStep } from '@/features/tracks/model';
@@ -40,6 +41,7 @@ export default function TrackScreen() {
   const [premiumStep, setPremiumStep] = useState<TrackStep | null>(null);
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const tracks = useTracks();
+  const kids = useIsKidsMode();
   const { data: followed } = useFollowedTracks();
   const follow = useFollowTrack();
   const { data: notify } = useNotifyRequests();
@@ -54,6 +56,13 @@ export default function TrackScreen() {
     return (
       <Screen back>
         <PendingState query={tracks} />
+      </Screen>
+    );
+  }
+  if (!track && kids) {
+    return (
+      <Screen back>
+        <Text variant="body">{t('kids.notForKids')}</Text>
       </Screen>
     );
   }
