@@ -41,5 +41,7 @@ name: kids
 - hideKeyboard
 - tapOn:
     id: "kids-gate-submit"
+# L'écran se ferme après la bonne réponse : on le rouvre pour voir que le mode est coupé.
+- openLink: karatou://settings/kids
 - assertVisible:
     id: "kids-enable"

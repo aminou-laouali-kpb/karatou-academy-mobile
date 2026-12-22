@@ -96,8 +96,8 @@ describe('zarma (bêta, traduction partielle)', () => {
   });
 
   // Choisir le zarma sur l'accueil ne doit pas ramener au français avant le premier cours.
-  it.each(['welcome', 'language', 'onboarding', 'lesson'])(
-    'couvre le démarrage et le lecteur : %s',
+  it.each(['welcome', 'language', 'common', 'tabs', 'onboarding', 'home', 'lesson'])(
+    'couvre le chemin principal : %s',
     (section) => {
       const missing = reference.filter(
         (k) => k.startsWith(`${section}.`) && !k.startsWith('welcome.dev') && !keys.includes(k),
