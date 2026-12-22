@@ -29,7 +29,7 @@
 ```text
 Ton téléphone contient des informations précieuses. Certaines sont des secrets : ton mot de passe, ton code de déverrouillage, le code secret du mobile money de la famille, ou un code reçu par SMS.
 
-Ces codes sont comme la clé de ta maison. Si tu donnes la clé, quelqu'un peut entrer sans toi. Un ami, un inconnu, même quelqu'un qui dit travailler pour la compagnie de téléphone : personne n'a besoin de tes codes.
+Ces codes sont comme la clé de ta maison. Si tu donnes la clé, quelqu'un peut entrer sans toi. Un ami, un inconnu, même quelqu'un qui dit travailler pour la compagnie de téléphone : personne ne doit te les demander par message ou par téléphone.
 ```
 
 **Section 2, titre :** Mon adresse, mon école, mes photos : je réfléchis avant
@@ -51,7 +51,16 @@ Parfois, un message insiste : « Envoie-moi le code, c'est urgent ! » ou « Tu 
 
 Le bon réflexe tient en trois mots : stop, non, parle. Stop : tu ne réponds pas tout de suite. Non : tu ne donnes rien. Parle : tu montres le message à un adulte de confiance, comme un parent, un grand frère, une grande sœur ou une enseignante.
 
-Tu n'auras pas d'ennuis pour avoir demandé de l'aide. Demander de l'aide, c'est malin.
+Tu as déjà envoyé un code ? Dis-le tout de suite : un adulte peut appeler l'opérateur. Demander de l'aide n'est jamais une faute.
+```
+
+**Section 4, titre :** Une photo, un secret, une menace : j'en parle toujours
+
+**Section 4, texte :**
+```text
+Si quelqu'un te demande une photo, un rendez-vous ou de garder un secret, ou s'il te menace, parles-en à un adulte de confiance. Même si tu as déjà répondu. Ce n'est pas ta faute.
+
+Si cet adulte ne t'écoute pas, ou si c'est lui qui te met mal à l'aise, va voir un autre adulte. Continue jusqu'à ce que quelqu'un t'aide.
 ```
 
 **Exemple, titre :** Aïcha et le faux cadeau
@@ -63,7 +72,7 @@ Aïcha a 13 ans et vit à Zinder. Un soir, un message arrive sur le téléphone 
 
 **Solution :**
 ```text
-Aïcha se souvient : stop, non, parle. Elle ne répond pas et n'envoie pas le code. Elle montre les deux messages à sa mère. Ensemble, elles comprennent que ce code sert à ouvrir le compte mobile money de la famille. Sa mère supprime le message et bloque le numéro.
+Aïcha se souvient : stop, non, parle. Elle ne répond pas et n'envoie pas le code. Elle montre les deux messages à sa mère. Ensemble, elles comprennent que ce code sert à ouvrir le compte mobile money de la famille. Sa mère bloque le numéro et le signale à l'opérateur.
 ```
 
 **Impact :**
@@ -151,7 +160,7 @@ By the end of this lesson, you will know which information you never share onlin
 ```text
 Your phone holds precious information. Some of it is secret: your password, your phone unlock code, your family's mobile money PIN, or a code you receive by SMS.
 
-These codes are like the key to your house. If you hand over the key, someone can get in without you. A friend, a stranger, even someone who says they work for the phone company: nobody needs your codes.
+These codes are like the key to your house. If you hand over the key, someone can get in without you. A friend, a stranger, even someone who says they work for the phone company: nobody should ask you for them by message or by phone.
 ```
 
 **Section 2, titre :** My address, my school, my photos: I think first
@@ -173,7 +182,16 @@ Sometimes a message pushes you: "Send me the code, it's urgent!" or "You've won 
 
 The right reflex fits in three words: stop, no, tell. Stop: don't reply straight away. No: don't give anything. Tell: show the message to a trusted adult, like a parent, an older brother or sister, or a teacher.
 
-You won't get into trouble for asking for help. Asking for help is smart.
+Have you already sent a code? Say so straight away: an adult can call the phone company. Asking for help is never wrong.
+```
+
+**Section 4, titre :** A photo, a secret, a threat: I always tell someone
+
+**Section 4, texte :**
+```text
+If someone asks you for a photo, a meeting or to keep a secret, or if they threaten you, tell a trusted adult. Even if you have already replied. It is not your fault.
+
+If that adult does not listen, or if they are the one who makes you uncomfortable, go to another adult. Keep going until someone helps you.
 ```
 
 **Exemple, titre :** Aïcha and the fake prize
@@ -185,7 +203,7 @@ Aïcha is 13 and lives in Zinder. One evening, a message arrives on her mother's
 
 **Solution :**
 ```text
-Aïcha remembers: stop, no, tell. She doesn't reply and doesn't send the code. She shows both messages to her mother. Together they realise that this code opens the family's mobile money account. Her mother deletes the message and blocks the number.
+Aïcha remembers: stop, no, tell. She doesn't reply and doesn't send the code. She shows both messages to her mother. Together they realise that this code opens the family's mobile money account. Her mother blocks the number and reports it to the phone company.
 ```
 
 **Impact :**
@@ -273,7 +291,7 @@ Bayan wannan darasi, za ku iya gane bayanan da ba a taɓa bayarwa a intanet, da 
 ```text
 Wayarku tana ɗauke da bayanai masu daraja. Wasu sirri ne: kalmar sirri (password), lambar buɗe waya, lambar sirrin kuɗin waya (mobile money) na iyali, ko lambar da ta zo ta SMS.
 
-Waɗannan lambobi kamar makullin gida suke. Idan kun ba da makulli, wani zai iya shiga ba tare da ku ba. Aboki, baƙo, ko wanda ya ce yana aiki da kamfanin waya: babu wanda yake buƙatar lambobinku.
+Waɗannan lambobi kamar makullin gida suke. Idan kun ba da makulli, wani zai iya shiga ba tare da ku ba. Aboki, baƙo, ko wanda ya ce yana aiki da kamfanin waya: bai kamata kowa ya tambaye ku su ta saƙo ko ta waya ba.
 ```
 
 **Section 2, titre :** Adireshi, makaranta, hotuna: ku yi tunani tukuna
@@ -293,21 +311,30 @@ Abin da aka saka a intanet zai iya daɗewa: wasu za su iya kwafar hoto su yaɗa 
 ```text
 Wani lokaci saƙo yakan matsa: « Turo min lambar, gaggawa ce! » ko « Kun ci kyauta, ku turo adireshinku. » Irin waɗannan saƙonni suna son su gaggauta ku don kada ku yi tunani.
 
-Dabarar tana cikin kalmomi uku: tsaya, ƙi, faɗa. Tsaya: kada ku amsa nan take. Ƙi: kada ku bayar da komai. Faɗa: ku nuna saƙon ga babban mutum da kuka amince da shi, kamar uwa, uba, babban yaya ko malama.
+Dabarar tana cikin kalmomi uku: tsaya, ƙi, faɗa. Tsaya: kada ku amsa nan take. Ƙi: kada ku bayar da komai. Faɗa: ku nuna saƙon ga babban mutum da kuka amince da shi, kamar uwa, uba, babban yaya, babbar yaya ko malama.
 
-Ba za a hukunta ku ba don kun nemi taimako. Neman taimako alama ce ta hikima.
+Kun riga kun tura lamba? Ku faɗa nan take: babban mutum zai iya kiran kamfanin waya. Neman taimako ba laifi ba ne.
+```
+
+**Section 4, titre :** Hoto, sirri ko barazana: koyaushe ina faɗa
+
+**Section 4, texte :**
+```text
+Idan wani ya nemi hotonku, ko ya nemi ku haɗu, ko ya ce ku ɓoye wani sirri, ko ya yi muku barazana, ku faɗa wa babban mutum da kuka amince da shi. Ko da kun riga kun amsa. Ba laifinku ba ne.
+
+Idan wannan mutumin bai saurare ku ba, ko kuma shi ne yake sa ku ji ba daɗi, ku je wurin wani babban mutum. Ku ci gaba har sai wani ya taimake ku.
 ```
 
 **Exemple, titre :** Aisha da kyautar ƙarya
 
 **Défi :**
 ```text
-Aisha 'yar shekara 13 ce, tana zaune a Zinder. Wata maraice, saƙo ya shigo wayar mahaifiyarta: « Barka! Kin ci sabuwar waya. Don karɓar ta, turo lambar da za ta zo miki ta SMS. » Bayan minti ɗaya, SMS ya zo da lamba mai lambobi shida. Me ya kamata Aisha ta yi?
+Aisha 'yar shekara 13 ce, tana zaune a Zinder. Wani maraice, saƙo ya shigo wayar mahaifiyarta: « Barka! Kin ci sabuwar waya. Don karɓar ta, turo lambar da za ta zo miki ta SMS. » Bayan minti ɗaya, SMS ya zo da lamba mai lambobi shida. Me ya kamata Aisha ta yi?
 ```
 
 **Solution :**
 ```text
-Aisha ta tuna: tsaya, ƙi, faɗa. Ba ta amsa ba, kuma ba ta tura lambar ba. Ta nuna saƙonnin biyu ga mahaifiyarta. Tare suka gane cewa wannan lambar tana buɗe asusun kuɗin waya na iyali. Mahaifiyarta ta goge saƙon, ta kuma toshe lambar.
+Aisha ta tuna: tsaya, ƙi, faɗa. Ba ta amsa ba, kuma ba ta tura lambar ba. Ta nuna saƙonnin biyu ga mahaifiyarta. Tare suka gane cewa wannan lambar tana buɗe asusun kuɗin waya na iyali. Mahaifiyarta ta toshe lambar, ta kuma sanar da kamfanin waya.
 ```
 
 **Impact :**
@@ -442,7 +469,7 @@ Zeinabou paie sans hésiter et vérifie la monnaie que le vendeur lui rend : deu
 
 **Consigne 1 :**
 ```text
-Avec un frère, une sœur ou des amis, prépare des petits papiers et écris dessus 5, 10, 25, 50, 100, 200 et 500. Ce sont tes pièces.
+Avec un frère, une sœur ou des amis, prépare plusieurs petits papiers pour chaque valeur : 5, 10, 25, 50, 100, 200 et 500. Ce sont tes pièces.
 ```
 **Consigne 2 :**
 ```text
@@ -560,7 +587,7 @@ Zeinabou pays without hesitating and checks the change the seller gives her: two
 
 **Consigne 1 :**
 ```text
-With a brother, a sister or friends, make small pieces of paper and write 5, 10, 25, 50, 100, 200 and 500 on them. These are your coins.
+With a brother, a sister or friends, make several small pieces of paper for each value: 5, 10, 25, 50, 100, 200 and 500. These are your coins.
 ```
 **Consigne 2 :**
 ```text
@@ -652,7 +679,7 @@ Don sanin wanne ya fi daraja, ku duba lambar da aka rubuta a kai, ba girmansa ba
 
 **Section 3, texte :**
 ```text
-Musa ya sayi ƙosai na 100 da ledar madara ta 150. Don sanin nawa zai biya, sai ya haɗa: 100 + 150 = 250.
+Musa ya sayi ƙosai na sefa 100 da ledar madara ta sefa 150. Don sanin nawa zai biya, sai ya haɗa: 100 + 150 = sefa 250.
 
 Dabara: ku fara da ɗari-ɗari, sannan ku ƙara sauran. 100 + 100 = 200, sannan 200 + 50 = 250. Farashin da ke cikin wannan darasi misali ne kawai.
 ```
@@ -661,28 +688,28 @@ Dabara: ku fara da ɗari-ɗari, sannan ku ƙara sauran. 100 + 100 = 200, sannan 
 
 **Défi :**
 ```text
-Zainabu 'yar shekara 9 ce, tana zaune a Maraɗi. Mahaifiyarta ta ba ta kuɗin ƙarfe na 500 don ta sayi burodi na 200 da gyaɗa ta 100. Zainabu tana tambayar kanta: shin kuɗina ya isa? Nawa zai rage min?
+Zainabu 'yar shekara 9 ce, tana zaune a Maraɗi. Mahaifiyarta ta ba ta kuɗin ƙarfe na sefa 500 don ta sayi burodi na sefa 200 da gyaɗa ta sefa 100. Zainabu tana tambayar kanta: shin kuɗina ya isa? Nawa zai rage min?
 ```
 
 **Solution :**
 ```text
-Zainabu ta haɗa: 200 + 100 = 300. 300 bai kai 500 ba, don haka kuɗinta ya isa. Don sanin abin da zai rage, ta ƙirga daga 300 zuwa 500: 300 + 100 = 400, sannan 400 + 100 = 500. Saura 200 ne.
+Zainabu ta haɗa: 200 + 100 = sefa 300. 300 bai kai 500 ba, don haka kuɗinta ya isa. Don sanin abin da zai rage, ta ƙirga daga 300 zuwa 500: 300 + 100 = 400, sannan 400 + 100 = 500. Saura sefa 200 ne.
 ```
 
 **Impact :**
 ```text
-Zainabu ta biya ba tare da shakka ba, ta kuma duba canjin da mai sayarwa ya ba ta: kuɗin ƙarfe biyu na 100. Da ta koma gida, ta bayyana lissafinta ga mahaifiyarta, wadda ta yi alfahari da ita.
+Zainabu ta biya ba tare da shakka ba, ta kuma duba canjin da mai sayarwa ya ba ta: kuɗin ƙarfe biyu na sefa 100. Da ta koma gida, ta bayyana lissafinta ga mahaifiyarta, wadda ta yi alfahari da ita.
 ```
 
 **Pratique, titre :** Ku yi wasan kasuwa
 
 **Consigne 1 :**
 ```text
-Tare da ɗan'uwa, 'yar'uwa ko abokai, ku shirya ƙananan takardu, ku rubuta 5, 10, 25, 50, 100, 200 da 500 a kansu. Su ne kuɗinku.
+Tare da ɗan'uwa, 'yar'uwa ko abokai, ku shirya ƙananan takardu da yawa don kowace daraja: 5, 10, 25, 50, 100, 200 da 500. Su ne kuɗinku.
 ```
 **Consigne 2 :**
 ```text
-Ku zaɓi abubuwa biyu a gida, ku ba su farashi don wasan, misali 100 da 50.
+Ku zaɓi abubuwa biyu a gida, ku ba su farashi don wasan, misali sefa 100 da sefa 50.
 ```
 **Consigne 3 :**
 ```text
@@ -691,7 +718,7 @@ Ku zaɓi abubuwa biyu a gida, ku ba su farashi don wasan, misali 100 da 50.
 
 **Observation :**
 ```text
-Kuna lura cewa ana iya biyan kuɗi ɗaya da kuɗaɗe daban-daban: 150 kuɗin ƙarfe ɗaya na 100 ne da ɗaya na 50, ko kuma uku na 50. Yawan wasa, yawan saurin lissafi a cikin kai.
+Kuna lura cewa ana iya biyan kuɗi ɗaya da kuɗaɗe daban-daban: sefa 150 kuɗin ƙarfe ɗaya na 100 ne da ɗaya na 50, ko kuma uku na 50. Yawan wasa, yawan saurin lissafi a cikin kai.
 ```
 
 **Question 1 :** Wace takardar kuɗi ta fi daraja?
@@ -705,7 +732,7 @@ Kuna lura cewa ana iya biyan kuɗi ɗaya da kuɗaɗe daban-daban: 150 kuɗin ƙa
 
 **Explication :** 10 000 ita ce lamba mafi girma, don haka wannan takardar ta fi daraja. Don kwatanta, koyaushe ku duba lambar da aka rubuta a kai.
 
-**Question 2 :** Musa ya sayi ƙosai na 100 da madara ta 150. Nawa zai biya?
+**Question 2 :** Musa ya sayi ƙosai na sefa 100 da madara ta sefa 150. Nawa zai biya?
 
 - A : 200
 - B : 250  ✅
@@ -770,7 +797,7 @@ Reconnaître : le téléphone retrouve des visages dans tes photos, ou écrit ce
 
 Prédire : le clavier devine ton prochain mot. Tu tapes « On se voit », il propose « demain ».
 
-Produire : un assistant comme Gemini, ChatGPT ou Claude écrit un texte quand tu lui poses une question.
+Produire : un assistant comme Gemini ou ChatGPT écrit un texte quand tu lui poses une question. Demande l'accord d'un parent avant de l'utiliser.
 ```
 
 **Section 3, titre :** Le test de la règle fixe
@@ -781,7 +808,7 @@ Tous les programmes ne sont pas des IA. La calculatrice suit une règle fixe : 2
 
 Retiens ce test : si un programme suit seulement des règles écrites à l'avance, ce n'est pas une IA. S'il a appris d'exemples et qu'il reconnaît, prédit ou produit, c'est une IA.
 
-Attention : une IA peut se tromper. Elle donne la réponse la plus probable, pas toujours la vraie.
+Attention : une IA peut se tromper. Elle donne la réponse la plus probable, pas toujours la vraie. Et ne lui donne jamais tes informations personnelles.
 ```
 
 **Exemple, titre :** Ibrahim mène l'enquête dans son téléphone
@@ -892,7 +919,7 @@ Recognise: the phone finds faces in your photos, or types what you say out loud.
 
 Predict: the keyboard guesses your next word. You type "See you", it suggests "tomorrow".
 
-Produce: an assistant like Gemini, ChatGPT or Claude writes a text when you ask it a question.
+Produce: an assistant like Gemini or ChatGPT writes a text when you ask it a question. Ask a parent before you use one.
 ```
 
 **Section 3, titre :** The fixed-rule test
@@ -903,7 +930,7 @@ Not every program is AI. A calculator follows a fixed rule: 2 + 2 will always gi
 
 Remember this test: if a program only follows rules written in advance, it is not AI. If it has learned from examples and it recognises, predicts or produces, it is AI.
 
-Careful: AI can make mistakes. It gives the most likely answer, not always the true one.
+Careful: AI can make mistakes. It gives the most likely answer, not always the true one. And never give it your personal information.
 ```
 
 **Exemple, titre :** Ibrahim investigates his phone
@@ -1014,7 +1041,7 @@ Ganewa: waya tana gano fuskoki a cikin hotunanku, ko tana rubuta abin da kuka fa
 
 Hasashe: madannin rubutu yana zaton kalmarku ta gaba. Kuna rubuta « Sai », sai ya ba da shawarar « gobe ».
 
-Samarwa: mataimaki kamar Gemini, ChatGPT ko Claude yana rubuta bayani idan kuka yi masa tambaya.
+Samarwa: mataimaki kamar Gemini ko ChatGPT yana rubuta bayani idan kuka yi masa tambaya. Ku nemi izinin uwa ko uba kafin ku yi amfani da shi.
 ```
 
 **Section 3, titre :** Gwajin ka'idar da ba ta canzawa
@@ -1025,7 +1052,7 @@ Ba kowane shiri ne AI ba. Na'urar lissafi tana bin ka'idar da ba ta canzawa: 2 +
 
 Ku riƙe wannan gwaji: idan shiri yana bin ka'idojin da aka rubuta tun farko kawai, ba AI ba ne. Idan ya koya daga misalai, kuma yana ganewa, hasashe ko samarwa, to AI ne.
 
-Ku kula: AI na iya yin kuskure. Yana ba da amsar da ta fi yiwuwa, ba koyaushe ta gaskiya ba.
+Ku kula: AI na iya yin kuskure. Yana ba da amsar da ta fi yiwuwa, ba koyaushe ta gaskiya ba. Kuma kada ku taɓa ba shi bayananku na sirri.
 ```
 
 **Exemple, titre :** Ibrahim yana bincike a wayarsa

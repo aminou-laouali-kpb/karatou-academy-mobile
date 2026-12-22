@@ -48,6 +48,10 @@ jest.mock('@/features/catalog/api', () => ({
 jest.mock('@/features/profile/api', () => ({ useProfile: () => mockProfile }));
 jest.mock('@/features/gamification/api', () => ({ useLearnerHome: () => ({ data: mockHome }) }));
 
+jest.mock('@/features/review/api', () => ({
+  useReviewsDue: (home?: { reviewsDue: number }) => home?.reviewsDue ?? 0,
+}));
+
 beforeAll(() => i18n.changeLanguage('fr'));
 beforeEach(() => {
   mockOffline = false;
@@ -92,6 +96,18 @@ it('Module introuvable dans le catalogue', async () => {
   mockCatalog = mockQuery({ data: { modules: [], rubriques: [] } });
   await render(<ModuleScreen />);
   expect(screen.getByText('Ce module est introuvable.')).toBeOnTheScreen();
+});
+
+it('mode Kids sans cours pour enfants : « bientôt », pas « tout terminé » ni « réessayer »', async () => {
+  useKidsMode.getState().setEnabled(true);
+  mockCatalog = mockQuery({ data: { modules: [], rubriques: [] } });
+  const { unmount } = await render(<HomeScreen />);
+  expect(screen.getByText(i18n.t('kids.empty'))).toBeOnTheScreen();
+  expect(screen.queryByText(i18n.t('home.allDone'))).toBeNull();
+  await unmount();
+  await render(<ModuleScreen />);
+  expect(screen.getByText(i18n.t('kids.notForKids'))).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
 });
 
 it('Accueil : « série en danger » pour un adulte, jamais en mode Kids', async () => {

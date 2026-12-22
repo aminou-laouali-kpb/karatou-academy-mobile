@@ -3,6 +3,7 @@ import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import LessonPlayerScreen from '../../../../app/lesson/[moduleSlug]/[courseId]';
+import { useKidsMode } from '@/features/kids/store';
 import i18n from '@/i18n';
 
 jest.mock('expo-router', () => ({
@@ -58,4 +59,46 @@ it('rien sur le téléphone : le dit, sans bouton', async () => {
   await open(cached({}));
   expect(await screen.findByText(i18n.t('lesson.offlineTitle'))).toBeOnTheScreen();
   expect(screen.queryByTestId(/lesson-open-/)).toBeNull();
+});
+
+describe('mode Kids', () => {
+  const rows = (rubriqueSlug: string) => ({
+    rubriques: [{ id: 'r1', slug: rubriqueSlug, name: 'R', icon: '', color: '' }],
+    modules: [
+      {
+        id: 'm1',
+        slug: 'ia',
+        rubrique_id: 'r1',
+        title: 'M',
+        level: 'Débutant',
+        translations: {},
+        intro_video: {},
+        karatou_courses: [{ id: 'l1', title: 'L', status: 'published', display_order: 1, translations: {} }],
+      },
+    ],
+  });
+  const withCatalog = (slug?: string) => {
+    const client = cached({ ha: 'ha' });
+    if (slug) client.setQueryData(['catalog', 2], rows(slug));
+    return client;
+  };
+  beforeEach(() => useKidsMode.getState().setEnabled(true));
+  afterEach(() => useKidsMode.getState().setEnabled(false));
+
+  it('n’ouvre pas une leçon pour adultes, même déjà téléchargée', async () => {
+    await open(withCatalog('ai-data'));
+    expect(screen.getByTestId('lesson-not-for-kids')).toBeOnTheScreen();
+    expect(mockPlayer).not.toHaveBeenCalled();
+  });
+
+  it('ouvre une leçon pour enfants', async () => {
+    await open(withCatalog('karatou-kids'));
+    expect(mockPlayer).toHaveBeenCalled();
+  });
+
+  it('sans catalogue hors ligne : dans le doute, n’ouvre pas', async () => {
+    await open(withCatalog());
+    expect(await screen.findByTestId('lesson-not-for-kids')).toBeOnTheScreen();
+    expect(mockPlayer).not.toHaveBeenCalled();
+  });
 });

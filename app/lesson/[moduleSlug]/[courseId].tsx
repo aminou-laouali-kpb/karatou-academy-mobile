@@ -6,6 +6,9 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Player, Shell } from '@/components/lesson/LessonPlayer';
 import { Button, Text } from '@/components/ui';
+import { useCatalog } from '@/features/catalog/api';
+import { hasLesson } from '@/features/kids/catalog';
+import { useIsKidsMode } from '@/features/kids/store';
 import { lessonQueryKey, useLessonBody, type LessonBody } from '@/features/lesson/api';
 import { isLanguage, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
 import { useIsOffline } from '@/lib/network';
@@ -21,10 +24,28 @@ export default function LessonPlayerScreen() {
   const queryClient = useQueryClient();
   const offline = useIsOffline();
   const body = useLessonBody(courseId, lang);
+  const kids = useIsKidsMode();
+  const catalog = useCatalog();
+
+  // Mode Kids : ni un lien ni un ancien téléchargement n'ouvre une leçon pour adultes. Sans
+  // catalogue, on ne sait pas si la leçon est pour enfants : on ne l'ouvre pas.
+  const checking = kids && catalog.isPending && catalog.fetchStatus !== 'paused';
+  const allowed = !kids || (catalog.data ? hasLesson(catalog.data, moduleSlug, courseId) : checking);
+  if (!allowed) {
+    return (
+      <Shell onClose={() => (router.canGoBack() ? router.back() : router.replace('/home'))}>
+        <View className="flex-1 items-center justify-center px-8" testID="lesson-not-for-kids">
+          <Text variant="body" className="text-center">
+            {t('kids.notForKids')}
+          </Text>
+        </View>
+      </Shell>
+    );
+  }
 
   // Hors ligne sans cache, la requête est en pause : on l'affiche comme « hors ligne ».
   const paused = body.fetchStatus === 'paused';
-  if (body.isPending && !paused) {
+  if (checking || (body.isPending && !paused)) {
     return (
       <Shell onClose={() => router.back()}>
         <View

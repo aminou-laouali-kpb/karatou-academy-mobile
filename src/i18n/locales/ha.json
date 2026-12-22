@@ -838,7 +838,8 @@
     "rules": {
       "noLeague": "Babu shafin Gasa.",
       "noReferral": "Babu gayyata, babu lambar da za a raba.",
-      "noLeaderboards": "Yaron ba ya bayyana a kowane jerin gwanaye, ko ga sauran masu koyo."
+      "noLeaderboards": "Yaron ba ya bayyana a kowane jerin gwanaye, ko ga sauran masu koyo.",
+      "onlyKids": "Darussan yara kawai."
     },
     "deviceOnly": "Wannan saitin na wannan wayar ne kawai. A wata na’ura, sake kunna yanayin Kids.",
     "enable": "Kunna yanayin Kids",
@@ -853,7 +854,9 @@
       "locked": "Gwaje-gwaje sun yi yawa. Ka ɗan dakata.",
       "retryIn": "Sake gwadawa bayan daƙiƙa {{seconds}}"
     },
-    "staysOn": "Yanayin Kids zai ci gaba da aiki a wannan wayar. Iyaye za su iya fita daga gare shi a Saituna."
+    "staysOn": "Yanayin Kids zai ci gaba da aiki a wannan wayar. Iyaye za su iya fita daga gare shi a Saituna.",
+    "empty": "Darussan yara suna zuwa ba da daɗewa ba.",
+    "notForKids": "Babu wannan abun a yanayin Kids."
   },
   "zarmaPilot": {
     "badge": "Gwaji",

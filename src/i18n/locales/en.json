@@ -838,7 +838,8 @@
     "rules": {
       "noLeague": "No League tab.",
       "noReferral": "No referrals and no code to share.",
-      "noLeaderboards": "The child does not appear on any leaderboard, not even for other learners."
+      "noLeaderboards": "The child does not appear on any leaderboard, not even for other learners.",
+      "onlyKids": "Only courses made for children."
     },
     "deviceOnly": "This setting applies to this phone. On another device, turn Kids mode on again.",
     "enable": "Turn on Kids mode",
@@ -853,7 +854,9 @@
       "locked": "Too many tries. Take a short break.",
       "retryIn": "Try again in {{seconds}} s"
     },
-    "staysOn": "Kids mode stays on for this phone. A parent can turn it off in Settings."
+    "staysOn": "Kids mode stays on for this phone. A parent can turn it off in Settings.",
+    "empty": "Lessons for children are coming soon.",
+    "notForKids": "This content isn't available in Kids mode."
   },
   "zarmaPilot": {
     "badge": "Pilot",

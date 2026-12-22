@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/features/auth/store';
 import { useCatalog, useProgress } from '@/features/catalog/api';
+import { useIsKidsMode } from '@/features/kids/store';
 import { isLanguage } from '@/i18n';
 import { track as trackEvent } from '@/lib/analytics';
 import { supabase } from '@/lib/supabase';
@@ -13,6 +14,7 @@ import { toTracks, type Track, type TrackRow } from './model';
 const DAY = 24 * 60 * 60 * 1000;
 const HOUR = DAY / 24;
 const NO_ROWS: TrackRow[] = [];
+const NO_TRACKS: Track[] = [];
 
 /** Parcours publiés et leurs étapes : petits, revérifiés toutes les heures, gardés hors ligne. */
 function useTrackRows() {
@@ -37,14 +39,18 @@ function useTrackRows() {
   });
 }
 
-/** Parcours traduits, croisés avec le catalogue et l'avancement de l'apprenant. */
+/**
+ * Parcours traduits, croisés avec le catalogue et l'avancement de l'apprenant.
+ * Aucun en mode Kids : ce sont des parcours de métier, faits de cours pour adultes.
+ */
 export function useTracks() {
   const { i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const rows = useTrackRows();
   const catalog = useCatalog();
   const { data: progress } = useProgress();
-  const data = useMemo<Track[] | undefined>(
+  const kids = useIsKidsMode();
+  const all = useMemo<Track[] | undefined>(
     () =>
       rows.data && catalog.data
         ? toTracks(rows.data ?? NO_ROWS, catalog.data.modules, progress ?? [], lang)
@@ -52,7 +58,7 @@ export function useTracks() {
     [rows.data, catalog.data, progress, lang],
   );
   return {
-    data,
+    data: kids && all ? NO_TRACKS : all,
     isPending: rows.isPending || catalog.isPending,
     // En pause = hors ligne, sans données en cache pour l'une des deux requêtes.
     isPaused: (rows.isPending && rows.isPaused) || (catalog.isPending && catalog.isPaused),

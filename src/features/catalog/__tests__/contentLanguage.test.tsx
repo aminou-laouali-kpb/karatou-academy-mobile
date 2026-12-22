@@ -28,6 +28,9 @@ jest.mock('@/features/catalog/components/IntroVideo', () => ({ IntroVideo: () =>
 jest.mock('@/features/downloads/components/DownloadButton', () => ({ DownloadButton: () => null }));
 jest.mock('@/features/tracks/components/HomeTrackCard', () => ({ HomeTrackCard: () => null }));
 jest.mock('@/features/gamification/api', () => ({ useLearnerHome: () => ({ data: undefined }) }));
+jest.mock('@/features/review/api', () => ({
+  useReviewsDue: (home?: { reviewsDue: number }) => home?.reviewsDue ?? 0,
+}));
 jest.mock('@/features/profile/api', () => ({ useProfile: () => ({ data: undefined }) }));
 
 const course = (id: string, order: number, lang: 'fr' | 'ha'): CourseRow => ({
