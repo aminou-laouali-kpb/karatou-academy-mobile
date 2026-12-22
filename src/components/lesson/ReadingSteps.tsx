@@ -5,12 +5,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Text, EmojiText } from '@/components/ui';
 import { cn } from '@/components/ui/cn';
 import type { Step } from '@/lesson-engine';
 import { colors } from '@/theme/tokens';
-
-import { EmojiText } from './common';
 
 type Of<T extends Step['type']> = Extract<Step, { type: T }>;
 

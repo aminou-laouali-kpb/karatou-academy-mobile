@@ -9,9 +9,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { PostHogProvider } from 'posthog-react-native';
 import { useEffect, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { InterfaceLanguage } from '@/components/ui/Text';
 import { startAuthListener, useAuth } from '@/features/auth/store';
 import { useSyncLearningPrefs } from '@/features/gamification/api';
 import { startOfflineQueue } from '@/features/lesson/queue';
@@ -78,7 +80,10 @@ function RootStack() {
           name="lesson/[moduleSlug]/[courseId]"
           options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
         />
-        <Stack.Screen name="pilot/zarma" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+        <Stack.Screen
+          name="pilot/zarma"
+          options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+        />
         <Stack.Screen
           name="lesson-complete"
           options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
@@ -90,13 +95,17 @@ function RootStack() {
       <Stack.Protected guard={__DEV__}>
         <Stack.Screen name="dev/ui" />
         <Stack.Screen name="dev/steps" />
-        <Stack.Screen name="dev/lesson" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+        <Stack.Screen
+          name="dev/lesson"
+          options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+        />
       </Stack.Protected>
     </Stack>
   );
 }
 
 function RootLayout() {
+  const { i18n } = useTranslation();
   const [fontsLoaded, fontError] = useFonts(appFonts);
   const authLoading = useAuth((s) => s.status === 'loading');
   const ready = (fontsLoaded || Boolean(fontError)) && !authLoading;
@@ -120,10 +129,12 @@ function RootLayout() {
           }}
         >
           <Analytics>
-            <BottomSheetModalProvider>
-              <StatusBar style="dark" />
-              <RootStack />
-            </BottomSheetModalProvider>
+            <InterfaceLanguage value={i18n.language}>
+              <BottomSheetModalProvider>
+                <StatusBar style="dark" />
+                <RootStack />
+              </BottomSheetModalProvider>
+            </InterfaceLanguage>
           </Analytics>
         </PersistQueryClientProvider>
       </SafeAreaProvider>

@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Button, ProgressBar, Screen, Text } from '@/components/ui';
+import { Button, ProgressBar, Screen, Text, EmojiText } from '@/components/ui';
 import { QuestList } from '@/components/gamification';
 import { type AttemptResult, badgeName, xpRows } from '@/features/lesson/attemptResult';
 import { usePendingItems } from '@/features/lesson/queue';
@@ -87,7 +87,17 @@ export default function LessonCompleteScreen() {
       )}
 
       {passed && result ? <OfficialXp result={result} /> : null}
-      {passed && !result ? (
+      {passed && !result && summary.xpKnown === false ? (
+        <View
+          className="rounded-lg border-2 border-gold-400 bg-gold-50 p-4"
+          testID="lesson-complete-xp-later"
+        >
+          <Text variant="body" className="text-center">
+            {t('lessonComplete.xpLater')}
+          </Text>
+        </View>
+      ) : null}
+      {passed && !result && summary.xpKnown !== false ? (
         <View className="gap-3 rounded-lg border-2 border-gold-400 bg-gold-50 p-4">
           <Text variant="h1" className="text-center text-gold-700">
             {t('lessonComplete.xpTotal', { count: xp.total })}
@@ -105,9 +115,9 @@ export default function LessonCompleteScreen() {
 
       {passed && result?.moduleCompleted ? (
         <View className="gap-2 rounded-md bg-emerald-50 px-3 py-2">
-          <Text variant="label" className="text-emerald-700">
-            🏁 {t('lessonComplete.moduleCompleted')}
-          </Text>
+          <EmojiText emoji="🏁" variant="label" className="text-emerald-700">
+            {t('lessonComplete.moduleCompleted')}
+          </EmojiText>
           <Button
             testID="lesson-complete-certificate"
             variant="secondary"
@@ -132,11 +142,15 @@ export default function LessonCompleteScreen() {
           accessibilityLiveRegion="polite"
           className={pending ? 'rounded-md bg-orange-50 px-3 py-2' : 'rounded-md bg-emerald-50 px-3 py-2'}
         >
-          <Text variant="label" className={pending ? 'text-orange-700' : 'text-emerald-700'}>
+          <EmojiText
+            emoji={pending ? '⏳' : '✓'}
+            variant="label"
+            className={pending ? 'text-orange-700' : 'text-emerald-700'}
+          >
             {pending
-              ? `⏳ ${t('lessonComplete.pending')}`
-              : `✓ ${t(passed ? 'lessonComplete.synced' : 'lessonComplete.attemptSynced')}`}
-          </Text>
+              ? t('lessonComplete.pending')
+              : t(passed ? 'lessonComplete.synced' : 'lessonComplete.attemptSynced')}
+          </EmojiText>
         </View>
       ) : null}
     </Screen>
@@ -235,18 +249,24 @@ function Progress({ result, lang }: { result: AttemptResult; lang: string }) {
     <View className="gap-4 rounded-lg border-2 border-gray-200 bg-white p-4">
       {result.streak.current > 0 ? (
         <View className="gap-1">
-          <Text variant="h2">🔥 {t('lessonComplete.streak', { count: result.streak.current })}</Text>
+          <EmojiText emoji="🔥" variant="h2">
+            {t('lessonComplete.streak', { count: result.streak.current })}
+          </EmojiText>
           {result.streakExtended ? <Text variant="meta">{t('lessonComplete.streakExtended')}</Text> : null}
         </View>
       ) : null}
 
       {goal && goal.target > 0 ? (
         <View className="gap-2">
-          <Text variant="label">
-            {goal.reached
-              ? `🎯 ${t('lessonComplete.dailyGoalReached')}`
-              : t('lessonComplete.dailyGoal', { earned: goal.earned, target: goal.target })}
-          </Text>
+          {goal.reached ? (
+            <EmojiText emoji="🎯" variant="label">
+              {t('lessonComplete.dailyGoalReached')}
+            </EmojiText>
+          ) : (
+            <Text variant="label">
+              {t('lessonComplete.dailyGoal', { earned: goal.earned, target: goal.target })}
+            </Text>
+          )}
           <ProgressBar
             value={goal.earned / goal.target}
             tone="gold"
@@ -266,9 +286,9 @@ function Progress({ result, lang }: { result: AttemptResult; lang: string }) {
         <View className="gap-2">
           <Text variant="eyebrow">{t('lessonComplete.newBadges', { count: result.newBadges.length })}</Text>
           {result.newBadges.map((badge) => (
-            <Text key={badge.key} variant="label">
-              🏅 {badgeName(badge, lang)}
-            </Text>
+            <EmojiText key={badge.key} emoji="🏅" variant="label">
+              {badgeName(badge, lang)}
+            </EmojiText>
           ))}
         </View>
       ) : null}

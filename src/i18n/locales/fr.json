@@ -280,7 +280,7 @@
   },
   "profile": {
     "title": "Profil",
-    "noName": "Apprenant·e",
+    "noName": "Membre",
     "edit": "Modifier mon profil",
     "signOut": "Se déconnecter",
     "deleteAccount": "Supprimer mon compte",
@@ -290,8 +290,8 @@
       "open": "Ouvrir l'espace admin sur le web"
     },
     "role": {
-      "platform_admin": "Administrateur·rice de la plateforme",
-      "enterprise_admin": "Administrateur·rice d'organisation"
+      "platform_admin": "Administration de la plateforme",
+      "enterprise_admin": "Administration d'une organisation"
     },
     "level": "Niveau {{level}}",
     "toNextLevel": "Encore {{xp}} XP pour le niveau {{level}}",
@@ -470,7 +470,8 @@
       "noVoice": "Ton téléphone n'a pas de voix en {{language}}. Tu peux en ajouter une dans les réglages « Synthèse vocale » du téléphone.",
       "failed": "L'audio n'a pas pu être lu. Vérifie ta connexion, puis réessaie.",
       "hintRecorded": "Lit l'étape à voix haute, puis les suivantes. Utilise des données : environ 250 Ko par minute."
-    }
+    },
+    "openIn": "Ouvrir en {{language}}"
   },
   "lessonComplete": {
     "title": "Leçon terminée !",
@@ -518,13 +519,14 @@
     "xpVideo": "Vidéo regardée",
     "rejectedTitle": "Leçon non enregistrée",
     "rejectedBody": "Cette leçon n'a pas pu être enregistrée, souvent parce que son contenu a changé. Refais-la pour gagner tes XP.",
-    "redo": "Refaire la leçon"
+    "redo": "Refaire la leçon",
+    "xpLater": "Tes XP s'afficheront dès la synchronisation."
   },
   "downloads": {
     "title": "Téléchargements",
     "download": "Télécharger le module",
-    "downloadHint_one": "{{count}} leçon en français, anglais et haoussa, à faire sans connexion. Vidéos non incluses.",
-    "downloadHint_other": "{{count}} leçons en français, anglais et haoussa, à faire sans connexion. Vidéos non incluses.",
+    "downloadHint_one": "{{count}} leçon en {{language}}, à faire sans connexion. Vidéos non incluses.",
+    "downloadHint_other": "{{count}} leçons en {{language}}, à faire sans connexion. Vidéos non incluses.",
     "downloading": "Téléchargement… {{done}}/{{total}}",
     "downloaded": "Module téléchargé : disponible hors ligne",
     "manage": "Gérer les téléchargements",

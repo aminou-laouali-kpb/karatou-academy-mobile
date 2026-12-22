@@ -1,4 +1,5 @@
 import { Link, router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -20,6 +21,7 @@ import {
   type FieldError,
   type Gender,
 } from '@/features/auth/validation';
+import { useParentGate } from '@/features/kids/components';
 
 /**
  * E03 Inscription : nom complet, e-mail, mot de passe, pays, genre facultatif.
@@ -36,6 +38,9 @@ export default function SignUpScreen() {
   const [error, setError] = useState<AuthErrorKey | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // Mode Kids choisi pendant l'onboarding : ouvrir le navigateur demande un parent.
+  const { requireParent, gate } = useParentGate();
+
   const msg = (key?: FieldError) => (key ? t(`auth.errors.${key}`, { count: MIN_PASSWORD_LENGTH }) : null);
 
   const submit = async () => {
@@ -50,6 +55,8 @@ export default function SignUpScreen() {
     if (result.pendingEmailConfirmation) router.replace({ pathname: '/check-email', params: { email } });
     else enterApp();
   };
+
+  if (gate) return gate;
 
   return (
     <Screen back>
@@ -99,11 +106,16 @@ export default function SignUpScreen() {
 
       <FormError error={error} />
       <View className="gap-3">
-        <Button testID="sign-up-submit" label={t('auth.signUp.submit')} loading={loading} onPress={() => void submit()} />
+        <Button
+          testID="sign-up-submit"
+          label={t('auth.signUp.submit')}
+          loading={loading}
+          onPress={() => void submit()}
+        />
         <Text variant="meta" className="text-center">
           {t('auth.signUp.terms')}
         </Text>
-        <LegalLinks />
+        <LegalLinks onOpen={(url) => requireParent(() => void WebBrowser.openBrowserAsync(url))} />
       </View>
       <Link href="/sign-in" replace asChild>
         <Button variant="ghost" label={t('auth.signUp.haveAccount')} />

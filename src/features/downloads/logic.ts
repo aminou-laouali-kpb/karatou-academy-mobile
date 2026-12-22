@@ -49,7 +49,6 @@ export function videoAccess({
   return 'ok';
 }
 
-/** Langues téléchargées : les trois, pour changer de langue en mode avion. */
 /**
  * Ordre de grandeur des données d'une vidéo YouTube sur téléphone, en Mo par minute :
  * qualité basse (240p) et qualité normale (360p). Le lecteur intégré choisit seul sa
@@ -68,4 +67,10 @@ export function videoDataMb(seconds: number): { minutes: number; low: number; no
   };
 }
 
+/** Langues possibles d'une leçon téléchargée. */
 export const DOWNLOAD_LANGS = ['fr', 'en', 'ha'] as const;
+export type DownloadLang = (typeof DOWNLOAD_LANGS)[number];
+
+/** Langues d'un module téléchargé. Avant ce champ, l'app prenait toujours les trois. */
+export const downloadedLangs = (entry: { langs?: readonly DownloadLang[] }): readonly DownloadLang[] =>
+  entry.langs ?? DOWNLOAD_LANGS;

@@ -48,13 +48,23 @@ beforeEach(() => useDownloads.setState({ modules: {}, videosWifiOnly: false }));
 describe('DownloadButton', () => {
   it('télécharge le module à la demande puis propose de gérer', async () => {
     await render(wrap(<DownloadButton module={module} />));
-    expect(screen.getByText(/1 leçon en français, anglais et haoussa/)).toBeOnTheScreen();
+    expect(screen.getByText(/1 leçon en français, à faire sans connexion/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Télécharger le module' }));
     await waitFor(() =>
       expect(screen.getByText('Module téléchargé : disponible hors ligne')).toBeOnTheScreen(),
     );
     expect(useDownloads.getState().modules.ia?.lessonIds).toEqual(['l1']);
+    expect(useDownloads.getState().modules.ia?.langs).toEqual(['fr']);
     expect(screen.getByRole('button', { name: 'Gérer les téléchargements' })).toBeOnTheScreen();
+  });
+
+  it('téléchargé en français, app passée en haoussa : propose le haoussa', async () => {
+    useDownloads.getState().save({ ...module, lessonIds: ['l1'], langs: ['fr'], bytes: 1, downloadedAt: 0 });
+    await i18n.changeLanguage('ha');
+    await render(wrap(<DownloadButton module={module} />));
+    expect(screen.getByTestId('download-module')).toBeOnTheScreen();
+    expect(screen.queryByTestId('download-done')).toBeNull();
+    await i18n.changeLanguage('fr');
   });
 });
 

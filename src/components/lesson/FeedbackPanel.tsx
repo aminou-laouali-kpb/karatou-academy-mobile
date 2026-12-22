@@ -9,11 +9,9 @@ import Animated, {
   ZoomIn,
 } from 'react-native-reanimated';
 
-import { Button, Text } from '@/components/ui';
+import { Button, Text, EmojiText } from '@/components/ui';
 import { cn } from '@/components/ui/cn';
 import type { Phase } from '@/lesson-engine';
-
-import { EmojiText } from './common';
 
 /** Durées sobres (fiche §10.4) : la feuille monte vite, la pastille XP « pop » juste après. */
 const SHEET_MS = 220;

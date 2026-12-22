@@ -45,6 +45,33 @@ describe('parité des traductions (CLAUDE.md, règle 4)', () => {
   });
 });
 
+/** Mots identiques d'une langue à l'autre, vérifiés un par un. */
+const SAME_WORD = [
+  ...['fr', 'en', 'ha', 'dje'].map((l) => `language.${l}`),
+  'languageName.ha',
+  'languageName.dje',
+  'welcome.title',
+  'onboarding.dailyGoal.intense',
+  'profile.stats.badges',
+  'catalog.rubriques.agriculture',
+  'lesson.minutes',
+  'lesson.question',
+  'lessonComplete.minutes',
+  'badges.title',
+  'scholarship.label',
+  'tracks.offer.premium',
+];
+
+it('aucun texte oublié : une même phrase dans deux langues n’est pas une traduction', () => {
+  const words = (value: string) => value.replace(/\{\{.*?\}\}/g, '').match(/\p{L}{3,}/u);
+  const copied = reference.filter((k) => {
+    if (k.startsWith('dev.') || SAME_WORD.includes(k)) return false;
+    const [a, b, c] = ['fr', 'en', 'ha'].map((lang) => get(locales[lang]!, k)) as [string, string, string];
+    return words(a) && (a === b || a === c || b === c);
+  });
+  expect(copied).toEqual([]);
+});
+
 /**
  * Le zarma est en bêta : traduction partielle, le reste retombe en français.
  * Il ne doit contenir que des clés qui existent en français, sans chaîne vide
@@ -69,10 +96,13 @@ describe('zarma (bêta, traduction partielle)', () => {
   });
 
   // Choisir le zarma sur l'accueil ne doit pas ramener au français avant le premier cours.
-  it.each(['welcome', 'language', 'onboarding'])('couvre tout le démarrage : %s', (section) => {
-    const missing = reference.filter(
-      (k) => k.startsWith(`${section}.`) && !k.startsWith('welcome.dev') && !keys.includes(k),
-    );
-    expect(missing).toEqual([]);
-  });
+  it.each(['welcome', 'language', 'common', 'tabs', 'onboarding', 'home', 'lesson'])(
+    'couvre le chemin principal : %s',
+    (section) => {
+      const missing = reference.filter(
+        (k) => k.startsWith(`${section}.`) && !k.startsWith('welcome.dev') && !keys.includes(k),
+      );
+      expect(missing).toEqual([]);
+    },
+  );
 });

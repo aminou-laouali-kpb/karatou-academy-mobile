@@ -3,12 +3,16 @@ import { persist } from 'zustand/middleware';
 
 import { mmkvJSONStorage } from '@/lib/persistStorage';
 
+import type { DownloadLang } from './logic';
+
 /** Un module téléchargé : ses leçons sont dans le cache persisté sous ['lesson', id, lang]. */
 export type DownloadedModule = {
   slug: string;
   title: string;
   emoji: string;
   lessonIds: string[];
+  /** Langues téléchargées ; absent = les trois (version précédente de l'app). */
+  langs?: DownloadLang[];
   /** Taille approximative des corps de leçon (octets, JSON). */
   bytes: number;
   downloadedAt: number;

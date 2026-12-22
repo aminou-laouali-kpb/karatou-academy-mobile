@@ -470,7 +470,8 @@
       "noVoice": "Your phone has no {{language}} voice. You can add one in your phone's text-to-speech settings.",
       "failed": "The audio couldn't be played. Check your connection, then try again.",
       "hintRecorded": "Reads this step aloud, then the next ones. Uses data: about 250 KB per minute."
-    }
+    },
+    "openIn": "Open in {{language}}"
   },
   "lessonComplete": {
     "title": "Lesson complete!",
@@ -518,13 +519,14 @@
     "xpVideo": "Video watched",
     "rejectedTitle": "Lesson not recorded",
     "rejectedBody": "This lesson couldn't be recorded, often because its content has changed. Redo it to earn your XP.",
-    "redo": "Redo the lesson"
+    "redo": "Redo the lesson",
+    "xpLater": "Your XP will show once the lesson syncs."
   },
   "downloads": {
     "title": "Downloads",
     "download": "Download the module",
-    "downloadHint_one": "{{count}} lesson in French, English and Hausa, to do without a connection. Videos not included.",
-    "downloadHint_other": "{{count}} lessons in French, English and Hausa, to do without a connection. Videos not included.",
+    "downloadHint_one": "{{count}} lesson in {{language}}, to do without a connection. Videos not included.",
+    "downloadHint_other": "{{count}} lessons in {{language}}, to do without a connection. Videos not included.",
     "downloading": "Downloading… {{done}}/{{total}}",
     "downloaded": "Module downloaded: available offline",
     "manage": "Manage downloads",

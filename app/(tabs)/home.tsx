@@ -22,6 +22,7 @@ import { useLearnerHome } from '@/features/gamification/api';
 import { HomeTrackCard } from '@/features/tracks/components/HomeTrackCard';
 import type { LearnerHome } from '@/features/gamification/model';
 import { useProfile } from '@/features/profile/api';
+import { useIsKidsMode } from '@/features/kids/store';
 import { isLanguage } from '@/i18n';
 import { useIsOffline } from '@/lib/network';
 import { moduleGradient } from '@/theme/moduleGradients';
@@ -39,6 +40,7 @@ export default function HomeScreen() {
   const progress = useProgress();
   const offline = useIsOffline();
   const home = useLearnerHome();
+  const kids = useIsKidsMode();
   const firstName = profile?.full_name?.split(' ')[0];
   // Un module déjà commencé reste prioritaire ; sinon on propose d'abord un cours
   // dont le texte et les vidéos sont dans la langue de l'apprenant.
@@ -67,7 +69,8 @@ export default function HomeScreen() {
             <Button testID="home-review" label={t('review.start')} onPress={() => router.push('/review')} />
           </Card>
         ) : null}
-        {home.data?.streak.status === 'at_risk' && home.data.streak.current > 0 ? (
+        {/* Mode Kids : pas de pression sur la série, comme pour les rappels. */}
+        {!kids && home.data?.streak.status === 'at_risk' && home.data.streak.current > 0 ? (
           <Card className="flex-row items-center gap-3 border-orange-500 bg-orange-50">
             <Text style={{ fontSize: 28, lineHeight: 34 }} importantForAccessibility="no">
               🔥

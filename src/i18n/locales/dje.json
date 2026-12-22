@@ -16,7 +16,9 @@
     "or": "wala",
     "stepOf": "{{current}} / {{total}}",
     "offlineCached": "Interneti si no: haŋ kaŋ go telefono ra no.",
-    "offlineEmpty": "Interneti si no. Interneti fiti sintina hala cawyaŋey ma kaa."
+    "offlineEmpty": "Interneti si no. Interneti fiti sintina hala cawyaŋey ma kaa.",
+    "closeSheet": "Daabu",
+    "percent": "{{percent}} %"
   },
   "language": {
     "label": "Ciine",
@@ -100,7 +102,27 @@
   },
   "tabs": {
     "home": "Fu",
-    "learn": "Caw"
+    "learn": "Caw",
+    "league": "Liig",
+    "profile": "Ay boŋ"
+  },
+  "home": {
+    "greeting": "Fofo {{name}} 👋",
+    "greetingNoName": "Fofo 👋",
+    "continue": "Koy jina",
+    "startTitle": "Ni cawyaŋ sintina sintin",
+    "continueTitle": "Ye naŋ kaŋ ni kay",
+    "lessonOf": "Cawyaŋ {{current}} / {{total}}",
+    "allDone": "Ni na cawyaŋey kulu benandi. A boori!",
+    "explore": "Cawyaŋey kulu guna",
+    "streakAtRisk_one": "Ni zaari {{count}} toŋo ga ba ka daray: cawyaŋ fo te hunkuna.",
+    "streakAtRisk_other": "Ni zaari {{count}} toŋo ga ba ka daray: cawyaŋ fo te hunkuna.",
+    "streakLabel_one": "Zaari {{count}} toŋo. Ay ma a guna",
+    "streakLabel_other": "Zaari {{count}} toŋo. Ay ma a guna",
+    "xpLabel": "{{xp}} XP, dabari {{level}}. Ay ma ay boŋ guna",
+    "badgesLabel": "Alaama {{earned}} / {{total}}. Ay ma i guna",
+    "today": "Hunkuna",
+    "questsReward": "XP 10 goy fo kulu se, XP 20 mo da ni na hinza kulu te."
   },
   "lesson": {
     "close": "Fatta cawyaŋo ra",
@@ -171,8 +193,31 @@
       "start": "Hangan",
       "on": "Hanganyaŋ go ga te",
       "stop": "Hanganyaŋo kayandi",
-      "noVoice": "Ni telefono sinda {{language}} jinde. Ni ga hin ka a tonton telefono hanseyaŋey ra."
-    }
+      "hint": "Telefono jinde ga haya caw, gaa cindey. A si data ŋwa.",
+      "noVoice": "Ni telefono sinda {{language}} jinde. Ni ga hin ka a tonton telefono hanseyaŋey ra.",
+      "failed": "Jindo mana hin ka caw. Ni interneti guna, gaa ni ma ye ka si.",
+      "hintRecorded": "Jinde ga haya caw, gaa cindey. A ga data ŋwa: minti fo kulu 250 Ko cine."
+    },
+    "openIn": "Fiti {{language}} ra"
+  },
+  "settings": {
+    "goal": {
+      "title": "Zaari kulu muraadu",
+      "hint": "XP marje no ni ga ba ka du zaari kulu? Ni ga hin ka a barmay waati kulu.",
+      "offline": "Interneti fiti hala ni ma muraado barmay.",
+      "save": "Jisi"
+    },
+    "title": "Hanseyaŋey",
+    "sections": {
+      "learning": "Cawyaŋ",
+      "privacy": "Ni gundey",
+      "data": "Data",
+      "legal": "Farilley"
+    },
+    "hideFromLeaderboards": "Ay maa tugu liigo ra",
+    "hideFromLeaderboardsHint": "Ni maa nda ni XP si bangay liigey ra koyne.",
+    "offlineHint": "Interneti fiti hala ni ma woone barmay.",
+    "opensBrowser": "A ga fiti interneti ra"
   },
   "zarmaPilot": {
     "badge": "Siyaŋ",

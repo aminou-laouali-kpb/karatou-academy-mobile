@@ -21,6 +21,7 @@ describe('dégradés des modules', () => {
 
   it('fonce les teintes claires du web en gardant leur famille', () => {
     expect(moduleGradient('from-emerald-700 to-teal-600')).toEqual(['#047857', '#0F766E']);
+    expect(moduleGradient('from-orange-700 to-orange-500')).toEqual(['#C2410C', '#C2410C']);
     expect(moduleGradient('from-orange-600 to-amber-500')).toEqual(['#C2410C', '#B45309']);
   });
 });

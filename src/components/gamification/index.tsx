@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { cn, ProgressBar, Text } from '@/components/ui';
+import { cn, ProgressBar, Text, EmojiText } from '@/components/ui';
 import type { Badge, CalendarDay, Streak } from '@/features/gamification/model';
 import { localizedText, monthGrid } from '@/features/gamification/model';
 import { type AttemptQuest, questType } from '@/features/lesson/attemptResult';
@@ -74,7 +74,13 @@ export function DailyGoal({ earned, target, reached }: { earned: number; target:
   return (
     <View className="gap-2">
       <View className="flex-row items-center justify-between gap-3">
-        <Text variant="label">{reached ? `🎯 ${t('gamification.dailyGoalReached')}` : label}</Text>
+        {reached ? (
+          <EmojiText emoji="🎯" variant="label">
+            {t('gamification.dailyGoalReached')}
+          </EmojiText>
+        ) : (
+          <Text variant="label">{label}</Text>
+        )}
         {reached ? <Text variant="meta">{t('gamification.xp', { count: earned })}</Text> : null}
       </View>
       <ProgressBar value={target > 0 ? earned / target : 0} tone="gold" accessibilityLabel={label} />
@@ -113,7 +119,11 @@ export function QuestList({ quests }: { quests: AttemptQuest[] }) {
               </Text>
             </View>
             {!quest.completed ? (
-              <ProgressBar value={quest.target > 0 ? progress / quest.target : 0} tone="emerald" className="h-2" />
+              <ProgressBar
+                value={quest.target > 0 ? progress / quest.target : 0}
+                tone="emerald"
+                className="h-2"
+              />
             ) : null}
           </View>
         );

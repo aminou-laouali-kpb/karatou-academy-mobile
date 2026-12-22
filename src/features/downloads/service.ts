@@ -3,15 +3,16 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { Module } from '@/features/catalog/types';
 import { lessonQueryKey, lessonQueryOptions } from '@/features/lesson/api';
 
-import { DOWNLOAD_LANGS, jsonBytes } from './logic';
+import { DOWNLOAD_LANGS, downloadedLangs, jsonBytes, type DownloadLang } from './logic';
 import type { DownloadedModule } from './store';
 
 export type DownloadProgress = { done: number; total: number };
 
 /**
- * Télécharge le corps de toutes les leçons d'un module dans les 3 langues et
- * les met dans le cache TanStack Query persisté (mêmes clés et même requête
- * que le lecteur) : la leçon s'ouvre ensuite en mode avion.
+ * Télécharge le corps de toutes les leçons d'un module et les met dans le cache
+ * TanStack Query persisté (mêmes clés et même requête que le lecteur) : la leçon
+ * s'ouvre ensuite en mode avion. Seulement dans les langues demandées : les trois
+ * d'office coûteraient trois fois la data. `previous` garde celles déjà là.
  *
  * Une requête à la fois (doux en 2G) ; une erreur arrête tout et rien n'est
  * marqué téléchargé (les leçons déjà reçues restent en cache).
@@ -19,29 +20,40 @@ export type DownloadProgress = { done: number; total: number };
 export async function downloadModule(
   queryClient: QueryClient,
   module: Pick<Module, 'slug' | 'title' | 'emoji' | 'lessons'>,
-  onProgress?: (progress: DownloadProgress) => void,
-  now: () => number = Date.now,
+  langs: readonly DownloadLang[],
+  {
+    previous,
+    onProgress,
+    now = Date.now,
+  }: {
+    previous?: DownloadedModule;
+    onProgress?: (progress: DownloadProgress) => void;
+    now?: () => number;
+  } = {},
 ): Promise<DownloadedModule> {
-  const jobs = module.lessons.flatMap((lesson) => DOWNLOAD_LANGS.map((lang) => ({ id: lesson.id, lang })));
-  let bytes = 0;
+  const jobs = module.lessons.flatMap((lesson) => langs.map((lang) => ({ id: lesson.id, lang })));
   onProgress?.({ done: 0, total: jobs.length });
   for (const [index, job] of jobs.entries()) {
-    const data = await queryClient.fetchQuery({
+    await queryClient.fetchQuery({
       ...lessonQueryOptions(job.id, job.lang),
       // Toujours la version du serveur, et gardée tant que le module n'est pas supprimé.
       staleTime: 0,
       gcTime: Infinity,
     });
-    // Le repli français est compté une fois par langue : c'est ce qui est stocké.
-    bytes += jsonBytes(data);
     onProgress?.({ done: index + 1, total: jobs.length });
   }
+  const lessonIds = module.lessons.map((lesson) => lesson.id);
+  const kept = previous ? downloadedLangs(previous) : [];
+  const all = DOWNLOAD_LANGS.filter((lang) => langs.includes(lang) || kept.includes(lang));
   return {
     slug: module.slug,
     title: module.title,
     emoji: module.emoji,
-    lessonIds: module.lessons.map((lesson) => lesson.id),
-    bytes,
+    lessonIds,
+    langs: all,
+    bytes: lessonIds
+      .flatMap((id) => all.map((lang) => queryClient.getQueryData(lessonQueryKey(id, lang))))
+      .reduce<number>((sum, data) => sum + jsonBytes(data), 0),
     downloadedAt: now(),
   };
 }
@@ -54,9 +66,12 @@ export function removeModule(queryClient: QueryClient, entry: Pick<DownloadedMod
   }
 }
 
-/** Nombre de leçons d'un module dont les 3 langues sont bien dans le cache (contrôle d'intégrité). */
-export function cachedLessonCount(queryClient: QueryClient, entry: Pick<DownloadedModule, 'lessonIds'>) {
+/** Nombre de leçons d'un module bien dans le cache, dans toutes ses langues (contrôle d'intégrité). */
+export function cachedLessonCount(
+  queryClient: QueryClient,
+  entry: Pick<DownloadedModule, 'lessonIds' | 'langs'>,
+) {
   return entry.lessonIds.filter((id) =>
-    DOWNLOAD_LANGS.every((lang) => queryClient.getQueryData(lessonQueryKey(id, lang)) !== undefined),
+    downloadedLangs(entry).every((lang) => queryClient.getQueryData(lessonQueryKey(id, lang)) !== undefined),
   ).length;
 }

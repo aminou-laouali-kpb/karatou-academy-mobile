@@ -25,6 +25,8 @@ type FinishInput = {
   body?: LessonContent;
   /** La leçon n'était pas encore cochée (web ou mobile). */
   firstCompletion: boolean;
+  /** `false` si on ne sait pas si la leçon était déjà faite : aucun XP n'est annoncé. */
+  xpKnown?: boolean;
   /** `false` pour un aperçu : rien n'est mis dans la file. */
   send?: boolean;
   now?: Date;
@@ -53,6 +55,7 @@ export function finishLesson(input: FinishInput): LessonSummary {
     gradedCount: results.length,
     durationMs: now.getTime() - input.session.startedAt,
     firstCompletion: input.firstCompletion,
+    xpKnown: input.xpKnown ?? true,
     attemptId,
     sent: input.send !== false,
   };

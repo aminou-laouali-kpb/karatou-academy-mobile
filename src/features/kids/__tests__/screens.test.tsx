@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
+import SignUpScreen from '../../../../app/(auth)/sign-up';
 import QuestionScreen from '../../../../app/(onboarding)/question/[step]';
 import ProfileScreen from '../../../../app/(tabs)/profile';
 import DeleteAccountScreen from '../../../../app/settings/delete-account';
@@ -21,7 +22,9 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => ({ step: 'learner' }),
   Redirect: () => null,
+  Link: () => null,
 }));
+jest.mock('@/features/auth/providers', () => ({ useEnabledProviders: () => ({ data: undefined }) }));
 jest.mock('react-native-safe-area-context', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
@@ -29,7 +32,8 @@ jest.mock('react-native-safe-area-context', () => {
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve()) }));
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
-jest.mock('@/lib/network', () => ({ useIsOffline: () => false }));
+let mockOffline = false;
+jest.mock('@/lib/network', () => ({ useIsOffline: () => mockOffline }));
 jest.mock('@/components/LanguageSwitcher', () => ({ LanguageSwitcher: () => null }));
 jest.mock('@/components/SyncStatus', () => ({ SyncStatus: () => null }));
 jest.mock('@/features/auth/store', () => {
@@ -39,6 +43,7 @@ jest.mock('@/features/auth/store', () => {
   };
 });
 jest.mock('@/features/auth/service', () => ({
+  isAppleSignInAvailable: jest.fn(() => Promise.resolve(false)),
   signOut: jest.fn(() => Promise.resolve()),
   deleteAccount: jest.fn(() => Promise.resolve({ ok: true })),
 }));
@@ -124,6 +129,16 @@ describe('Pages légales', () => {
   });
 });
 
+it('à l’inscription aussi, et la saisie est gardée', async () => {
+  await render(<SignUpScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Adresse e-mail'), 'awa@exemple.test');
+  await fireEvent.press(screen.getByTestId('legal-privacy'));
+  expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
+  await passGate();
+  expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(LEGAL.privacy);
+  expect(screen.getByLabelText('Adresse e-mail').props.value).toBe('awa@exemple.test');
+});
+
 describe('Suppression du compte', () => {
   const confirm = async () => {
     await fireEvent.changeText(screen.getByLabelText('Pour confirmer, écris SUPPRIMER'), 'supprimer');
@@ -137,6 +152,16 @@ describe('Suppression du compte', () => {
     await passGate();
     await confirm();
     expect(deleteAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it('hors ligne : le dit et n’envoie rien', async () => {
+    useKidsMode.getState().setEnabled(false);
+    mockOffline = true;
+    await render(<DeleteAccountScreen />);
+    await confirm();
+    mockOffline = false;
+    expect(deleteAccount).not.toHaveBeenCalled();
+    expect(screen.getByText(i18n.t('auth.errors.network'))).toBeOnTheScreen();
   });
 
   it('retire du téléphone la file d’envoi du compte, seulement si la suppression réussit', async () => {

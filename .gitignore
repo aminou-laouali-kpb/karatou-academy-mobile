@@ -51,3 +51,6 @@ supabase/.temp/
 
 # Enregistrements de la leçon pilote en zarma (voix Namu AI) : mis en ligne, pas versionnés
 docs/contenu/zarma/audio/
+
+# Firebase (fourni à EAS par GOOGLE_SERVICES_JSON)
+google-services.json
