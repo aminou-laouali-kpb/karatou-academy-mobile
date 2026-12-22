@@ -16,7 +16,9 @@
     "or": "wala",
     "stepOf": "{{current}} / {{total}}",
     "offlineCached": "Interneti si no: haŋ kaŋ go telefono ra no.",
-    "offlineEmpty": "Interneti si no. Interneti fiti sintina hala cawyaŋey ma kaa."
+    "offlineEmpty": "Interneti si no. Interneti fiti sintina hala cawyaŋey ma kaa.",
+    "closeSheet": "Daabu",
+    "percent": "{{percent}} %"
   },
   "language": {
     "label": "Ciine",
@@ -212,7 +214,10 @@
       "data": "Data",
       "legal": "Farilley"
     },
-    "offlineHint": "Interneti fiti hala ni ma woone barmay."
+    "hideFromLeaderboards": "Ay maa tugu liigo ra",
+    "hideFromLeaderboardsHint": "Ni maa nda ni XP si bangay liigey ra koyne.",
+    "offlineHint": "Interneti fiti hala ni ma woone barmay.",
+    "opensBrowser": "A ga fiti interneti ra"
   },
   "zarmaPilot": {
     "badge": "Siyaŋ",

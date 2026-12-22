@@ -297,6 +297,10 @@ Ajoutés le 22/12/2026 pour que l'accueil et les questions de départ s'affichen
 | `settings.goal.offline` | Connecte-toi à Internet pour changer ton objectif. | Interneti fiti hala ni ma muraado barmay. | |
 | `settings.goal.save` | Enregistrer | Jisi | |
 | `settings.offlineHint` | Connecte-toi à Internet pour changer ce réglage. | Interneti fiti hala ni ma woone barmay. | |
+| `common.closeSheet` | Ferme ce panneau | Daabu | |
+| `settings.hideFromLeaderboards` | Me masquer des classements | Ay maa tugu liigo ra | |
+| `settings.hideFromLeaderboardsHint` | Ton nom et ton XP n'apparaissent plus dans les ligues ni les classements. | Ni maa nda ni XP si bangay liigey ra koyne. | |
+| `settings.opensBrowser` | S'ouvre dans le navigateur | A ga fiti interneti ra | |
 
 **Laissés en français exprès** : la connexion, l'inscription, les conditions d'utilisation et
 la confidentialité. Une erreur de traduction y tromperait l'apprenant sur ses droits ou sur
