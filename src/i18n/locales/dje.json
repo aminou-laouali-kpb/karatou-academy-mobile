@@ -1,12 +1,110 @@
 {
+  "common": {
+    "continue": "Koy jina",
+    "check": "Guna",
+    "retry": "Ye ka si",
+    "cancel": "Naŋ",
+    "close": "Daabu",
+    "loading": "Batu kayna…",
+    "error": "Taali fo te.",
+    "offline": "Interneti si no.",
+    "empty": "Hay kulu si no jina.",
+    "back": "Ye banda",
+    "save": "Jisi",
+    "saved": "A jisi",
+    "optional": "da ni ba",
+    "or": "wala",
+    "stepOf": "{{current}} / {{total}}",
+    "offlineCached": "Interneti si no: haŋ kaŋ go telefono ra no.",
+    "offlineEmpty": "Interneti si no. Interneti fiti sintina hala cawyaŋey ma kaa."
+  },
   "language": {
+    "label": "Ciine",
     "fr": "Français",
     "en": "English",
     "ha": "Hausa",
-    "dje": "Zarma"
+    "dje": "Zarma",
+    "beta": "Siyaŋ",
+    "betaNotice": "Zarma go siyaŋ ra: iri go ga a berandi. Cawyaŋ folloŋ go zarma ra, cindey go fransi ra.",
+    "poweredBy": "Hausa nda zarma: iri ga goy nda Namu AI"
+  },
+  "welcome": {
+    "title": "Karatou Academy",
+    "promise": "Zaari kulu minti 10 hala ni ma AI nda telefon goyey bay, ni ciine ra, baa bila nda interneti.",
+    "start": "Sintin",
+    "haveAccount": "Ay gonda konto za doŋ"
+  },
+  "onboarding": {
+    "language": {
+      "title": "Ciine woofo ra no ni ga ba ka caw?",
+      "hint": "Ni ga hin ka a barmay waati kulu."
+    },
+    "learner": {
+      "title": "May no ga caw?",
+      "hint": "Karatou ga hanse boro kaŋ ga caw din se.",
+      "self": "Ay",
+      "selfHint": "Ay ya boro beeri no, ay bisa jiiri 18.",
+      "child": "Zanka",
+      "childHint": "Zankey fonda: liig si no, corey ceyaŋ si no."
+    },
+    "goal": {
+      "title": "Ifo se no ni ga ba ka caw?",
+      "career": "Ay ma du goy wala ay ma koy jina",
+      "studies": "Ay ma te boori lakkol ra",
+      "business": "Ay ma ay day-neera tonton",
+      "daily": "Zaari kulu goyey se",
+      "curiosity": "Ay ga ba ka bay hinne"
+    },
+    "level": {
+      "title": "Man no ni go AI nda telefon goyey ra?",
+      "beginner": "Ay go ga sintin",
+      "beginnerHint": "Ay mana goy nda AI baa ce fo.",
+      "basics": "Ay ga bay kayna",
+      "basicsHint": "Ay jin ka ChatGPT wala a cine si.",
+      "confident": "Ay ga a waani",
+      "confidentHint": "Ay ga goy nda a waati kulu, ay ga ba ka koy jina."
+    },
+    "moment": {
+      "title": "Waati woofo no ni ga ba ka caw?",
+      "morning": "Susubay",
+      "midday": "Zaari bindi",
+      "evening": "Wiciri kambu",
+      "night": "Cino ra"
+    },
+    "dailyGoal": {
+      "title": "Zaari kulu, marje no ni ga ba ka caw?",
+      "hint": "Ni ga hin ka a barmay hanseyaŋey ra.",
+      "light": "Kayna",
+      "regular": "Bindi",
+      "intense": "Gaabi",
+      "detail": "Zaari kulu minti {{minutes}} · {{xp}} XP"
+    },
+    "reminder": {
+      "title": "Iri ma ni fongandi ni ma caw?",
+      "hint": "Zaari kulu fongandiyaŋ kayna ga ni gaa.",
+      "none": "Fongandiyaŋ si no",
+      "at": "{{time}}"
+    },
+    "plan": {
+      "eyebrow": "Ni cawyaŋ fonda",
+      "title": "Hay kulu soola ni se",
+      "daily": "Zaari kulu minti {{minutes}}",
+      "dailyHint": "Muraadu {{goal}}: {{xp}} XP",
+      "reminder": "Fongandiyaŋ: {{time}}",
+      "noReminder": "Fongandiyaŋ si no",
+      "start": "Sintin nda cawyaŋ sintinay",
+      "startHint": "Cawyaŋ sintinay ga saba nda ni bayraa.",
+      "offline": "Cawyaŋey ga te baa bila nda interneti",
+      "cta": "Ay konto te"
+    }
+  },
+  "tabs": {
+    "home": "Fu",
+    "learn": "Caw"
   },
   "lesson": {
     "close": "Fatta cawyaŋo ra",
+    "progress": "{{current}} / {{total}}",
     "start": "Sintin",
     "continue": "Koy jina",
     "check": "Guna",
@@ -21,6 +119,7 @@
     "lessonNumber": "Cawyaŋ {{number}}",
     "minutes": "≈ minti {{count}}",
     "objective": "Muraadu",
+    "video": "Cawyaŋo video",
     "challenge": "Hãayaŋo",
     "thinkFirst": "Mate no ni ga te? Miila jina, gaa tuyaŋo cabe.",
     "solution": "Tuyaŋo",
@@ -38,19 +137,41 @@
     "revealedTitle": "Tuyaŋ cimo: {{answer}}",
     "revealedLater": "Iri ga ye ka hãayaŋo wo guna cawyaŋo bananta.",
     "xpGain": "+{{count}} XP",
+    "bodyLangNotice": "Cawyaŋo wo si no {{language}} ra jina: a go {{shown}} ra.",
+    "loading": "Cawyaŋo go ga kaa",
+    "errorTitle": "Cawyaŋo mana fiti",
+    "errorBody": "Ni interneti guna, gaa ni ma ye ka si.",
+    "offlineTitle": "Cawyaŋo si no bila nda interneti",
+    "offlineBody": "Cawyaŋo fiti sintina nda interneti: woodin banda a ga goro ni telefono ra.",
+    "emptyTitle": "Cawyaŋo wo ga kaa telefono ra da waasi",
+    "emptyBody": "A mana furo telefono ra jina. Ni ga hin ka a caw course.karatou.academy ra.",
+    "multiHint": "Tuyaŋ boobo ga hin ka te: cimi-cimey kulu kar.",
     "trueFalsePrompt": "Cimi no wala tangari no?",
     "true": "Cimi",
     "false": "Tangari",
+    "fillHint": "Sanni fo kar hala a ma furo funa ra. Funa kar hala ni ma sanno kaa.",
+    "wordBank": "Sanney",
+    "blankEmpty": "Funa {{number}}, koonu",
+    "blankFilled": "Funa {{number}}: {{word}}. Kar ka sanno kaa.",
+    "wordUsed": "{{word}}, a furo za doŋ",
+    "orderHint": "Birawey kar hala hayey ma dake care gaa kaŋ ga hima.",
+    "moveUp": "« {{item}} » ziji beene",
+    "moveDown": "« {{item}} » zumandi ganda",
+    "orderPosition": "{{number}}: {{item}}",
     "matchPrompt": "Sanni kulu margu nda nga feeriyaŋo.",
     "matchHint": "Sanni fo kar, gaa a feeriyaŋo kar.",
     "terms": "Sanney",
     "definitions": "Feeriyaŋey",
+    "termLinked": "{{term}}, {{number}}. Kar ka fay.",
+    "definitionLinked": "{{definition}}, {{term}} wane",
     "correctAnswer": "Tuyaŋ cimo",
     "revealedShownTitle": "Tuyaŋ cimo neeya",
+    "definitionsFor": "Feeriyaŋey · {{term}}",
     "listen": {
       "start": "Hangan",
       "on": "Hanganyaŋ go ga te",
-      "stop": "Hanganyaŋo kayandi"
+      "stop": "Hanganyaŋo kayandi",
+      "noVoice": "Ni telefono sinda {{language}} jinde. Ni ga hin ka a tonton telefono hanseyaŋey ra."
     }
   },
   "zarmaPilot": {

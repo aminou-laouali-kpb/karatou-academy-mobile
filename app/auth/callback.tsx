@@ -7,6 +7,7 @@ import { Button, Screen, Text } from '@/components/ui';
 import type { AuthErrorKey } from '@/features/auth/authErrors';
 import { mapAuthError } from '@/features/auth/authErrors';
 import { parseAuthParams } from '@/features/auth/deepLink';
+import { enterApp } from '@/features/auth/pendingLink';
 import { exchangeCode } from '@/features/auth/service';
 import { useAuth } from '@/features/auth/store';
 import { colors } from '@/theme/tokens';
@@ -28,10 +29,10 @@ export default function AuthCallbackScreen() {
   });
 
   useEffect(() => {
-    if (parsed.kind === 'none' && useAuth.getState().status === 'signedIn') router.replace('/home');
+    if (parsed.kind === 'none' && useAuth.getState().status === 'signedIn') enterApp();
     if (parsed.kind !== 'code') return;
     void exchangeCode(parsed.code).then((result) => {
-      if (result.ok) router.replace('/home');
+      if (result.ok) enterApp();
       else setError(result.error);
     });
   }, [parsed]);

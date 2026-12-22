@@ -27,7 +27,7 @@ export function isNewModule(module: Pick<Module, 'publishedAt'>, now: number): b
 /**
  * Bannière « Quoi de neuf » : les cours nouveaux que l'apprenant n'a pas encore vus
  * (publiés après sa dernière fermeture de la bannière), les plus récents d'abord.
- * Ceux écrits dans sa langue passent devant ; s'il n'y en a aucun, on montre les autres.
+ * Ceux écrits (surtout) dans sa langue passent devant ; s'il n'y en a aucun, on montre les autres.
  */
 export function whatsNew(
   modules: Module[],

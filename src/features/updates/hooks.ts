@@ -5,12 +5,11 @@ import { AppState } from 'react-native';
 
 import { Sentry } from '@/lib/sentry';
 
-
 import { fetchUpdateIfAny, shouldCheck } from './ota';
 
 /** Vérifie les mises à jour au démarrage et à chaque retour dans l'app, en Wi-Fi seulement. */
 export function useOtaUpdates() {
-  const { type } = useNetInfo();
+  const { type, isInternetReachable } = useNetInfo();
   const lastCheck = useRef<number | null>(null);
   const [active, setActive] = useState(AppState.currentState === 'active');
 
@@ -21,12 +20,19 @@ export function useOtaUpdates() {
 
   useEffect(() => {
     const now = Date.now();
-    if (!active || !shouldCheck({ enabled: Updates.isEnabled && !__DEV__, connectionType: type, lastCheck: lastCheck.current, now })) {
-      return;
-    }
+    const due = shouldCheck({
+      enabled: Updates.isEnabled && !__DEV__,
+      connectionType: type,
+      internetReachable: isInternetReachable,
+      lastCheck: lastCheck.current,
+      now,
+    });
+    if (!active || !due) return;
     lastCheck.current = now;
     fetchUpdateIfAny().catch((error: unknown) => {
+      // Échec : on n'attend pas six heures, nouvel essai au prochain retour dans l'app.
+      lastCheck.current = null;
       Sentry.captureException(error, { extra: { kind: 'ota_update' } });
     });
-  }, [active, type]);
+  }, [active, type, isInternetReachable]);
 }

@@ -13,9 +13,11 @@ jest.mock('@/lib/network', () => ({ useIsOffline: () => false }));
 jest.mock('@/features/auth/store', () => ({
   useAuth: (pick: (s: unknown) => unknown) => pick({ session: { user: { id: 'u1' } } }),
 }));
-let mockCertificates: { uid: string; moduleSlug: string; status: string }[] = [];
+let mockCertificates: { uid: string; moduleSlug: string; status: string }[] | undefined = [];
+let mockQueryState: object = {};
+const mockRefetch = jest.fn();
 jest.mock('@/features/certificates/api', () => ({
-  useCertificates: () => ({ data: mockCertificates }),
+  useCertificates: () => ({ data: mockCertificates, refetch: mockRefetch, ...mockQueryState }),
   issueTrackCertificate: jest.fn(),
 }));
 
@@ -40,6 +42,7 @@ const track = (done: number): Track => ({
 beforeAll(() => i18n.changeLanguage('fr'));
 beforeEach(() => {
   mockCertificates = [];
+  mockQueryState = {};
   jest.clearAllMocks();
 });
 
@@ -62,6 +65,22 @@ describe('Certificat du parcours', () => {
     await render(<TrackCertificateCard track={track(2)} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Obtenir mon certificat' }));
     expect(await screen.findByText('Une erreur est survenue.')).toBeOnTheScreen();
+  });
+
+  it('ne propose pas de l’obtenir avant de savoir s’il est déjà délivré', async () => {
+    mockCertificates = undefined;
+    mockQueryState = { isPending: true };
+    const { rerender } = await render(<TrackCertificateCard track={track(2)} />);
+    expect(screen.getByLabelText('Chargement…')).toBeOnTheScreen();
+    expect(screen.queryByTestId('track-certificate-claim')).toBeNull();
+    mockQueryState = { isPending: false, isError: true };
+    await rerender(<TrackCertificateCard track={track(2)} />);
+    expect(screen.queryByTestId('track-certificate-claim')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(mockRefetch).toHaveBeenCalledTimes(1);
+    // Parcours pas fini : rien à attendre, la carte dit seulement ce qu'il reste à faire.
+    await rerender(<TrackCertificateCard track={track(1)} />);
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
   });
 
   it('pas de bouton tant que le parcours n’est pas fini ; « Voir » une fois obtenu', async () => {

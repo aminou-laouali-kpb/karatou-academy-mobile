@@ -75,3 +75,16 @@ Bloquée tant qu'aucun module n'est écrit **seulement** en haoussa.
 - [ ] TalkBack (Android) et VoiceOver (iOS) : onboarding, une leçon complète, certificats.
 - [ ] Taille de police système au maximum : aucun texte coupé sur un écran 360 × 640.
 - [ ] « Réduire les animations » activé : feedback de leçon et nœuds de parcours sans mouvement.
+
+## 4. Notifications Android et mode Kids (audit du 2026-12-22)
+
+- [ ] **Android 13 ou plus, installation neuve** : à la fin de la 1ʳᵉ leçon (ou dans
+  Réglages → Rappels), la question système « Autoriser les notifications » s'affiche.
+- [ ] **Icône** : un rappel reçu montre le « K » blanc dans la barre d'état, pas un carré
+  (demande un nouveau build natif, pas une mise à jour OTA).
+- [ ] **Mode Kids, série en cours, rien de fait aujourd'hui** : aucun rappel à 20 h ; le
+  rappel quotidien sonne à l'heure choisie.
+- [ ] **Contrôle parent** : 3 mauvaises réponses → pause de 30 s affichée ; fermer et
+  rouvrir l'app ne l'efface pas ; à la fin, une bonne réponse passe.
+- [ ] **Lien `karatou://settings/delete-account` en mode Kids** : la question s'affiche d'abord.
+- [ ] **PostHog, mode Kids** : aucun événement après le redémarrage de l'app.

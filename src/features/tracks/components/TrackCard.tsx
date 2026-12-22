@@ -59,7 +59,7 @@ export function TrackCard({
                   {track.title}
                 </Text>
                 {track.subtitle ? (
-                  <Text variant="meta" className="text-white/90">
+                  <Text variant="meta" className="text-white">
                     {track.subtitle}
                   </Text>
                 ) : null}

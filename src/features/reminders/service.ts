@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { COURSES_CHANNEL_ID } from '@/features/notifications/push';
 import i18n from '@/i18n';
 
 import type { PlannedReminder } from './plan';
@@ -27,16 +28,25 @@ export async function requestReminderPermission(): Promise<ReminderPermission> {
   if (!supported) return 'denied';
   const current = await Notifications.getPermissionsAsync();
   if (current.status === 'granted' || !current.canAskAgain) return current.status as ReminderPermission;
+  await ensureChannels();
   const { status } = await Notifications.requestPermissionsAsync({
     ios: { allowAlert: true, allowSound: true, allowBadge: false },
   });
   return status as ReminderPermission;
 }
 
-async function ensureChannel() {
+/**
+ * Canaux Android (rappels et nouveaux cours). À créer avant de demander la permission :
+ * à partir d'Android 13, le système n'affiche pas la question sans au moins un canal.
+ */
+async function ensureChannels() {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
     name: i18n.t('reminders.channel'),
+    importance: AndroidImportance.DEFAULT,
+  });
+  await Notifications.setNotificationChannelAsync(COURSES_CHANNEL_ID, {
+    name: i18n.t('notifications.coursesChannel'),
     importance: AndroidImportance.DEFAULT,
   });
 }
@@ -99,7 +109,7 @@ export async function applyReminderPlan(
   if (!supported) return;
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (plan.length === 0) return;
-  await ensureChannel();
+  await ensureChannels();
   for (const reminder of plan) {
     await Notifications.scheduleNotificationAsync({
       identifier: reminder.id,

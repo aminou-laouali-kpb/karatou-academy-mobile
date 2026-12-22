@@ -26,6 +26,18 @@ describe('Button', () => {
   });
 });
 
+describe('Button : libellés longs', () => {
+  it.each(['primary', 'secondary', 'gold', 'ghost'] as const)('%s passe sur 2 lignes', async (variant) => {
+    const label = 'Ina da lambar abokin hulɗa ko tallafin karatu';
+    await render(<Button label={label} variant={variant} />);
+    const text = screen.getByText(label);
+    expect(text.props.numberOfLines).toBe(2);
+    // Hauteur souple : pas de « h-[52px] » qui couperait la 2e ligne.
+    expect(text.parent?.props.className.split(' ')).toEqual(expect.arrayContaining(['min-h-[52px]']));
+    expect(text.parent?.props.className.split(' ')).not.toContain('h-[52px]');
+  });
+});
+
 describe('Chip', () => {
   it('annonce son état sélectionné', async () => {
     await render(<Chip label="IA" selected />);

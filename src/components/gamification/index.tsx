@@ -146,7 +146,7 @@ export function BadgeTile({ badge, lang }: { badge: Badge; lang: string }) {
         <Ionicons
           name={earned ? badgeIcon(badge.icon) : 'lock-closed'}
           size={28}
-          color={earned ? colors.white : colors.gray[400]}
+          color={earned ? colors.blue[900] : colors.gray[400]}
         />
       </View>
       <Text variant="label" className="text-center">
@@ -199,8 +199,8 @@ export function StreakCalendar({
                 <View
                   className={cn(
                     'h-full w-full items-center justify-center rounded-full',
-                    state === 'active' && 'bg-orange-500',
-                    state === 'frozen' && 'bg-cyan-500',
+                    state === 'active' && 'bg-orange-700',
+                    state === 'frozen' && 'bg-cyan-700',
                     cell.date === today && 'border-2 border-blue-500',
                   )}
                 >

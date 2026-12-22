@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button, Screen, Text } from '@/components/ui';
+import { ResendConfirmation } from '@/features/auth/components';
 
 /** Après l'inscription : la confirmation d'e-mail est active (décision web du 2026-09-11). */
 export default function CheckEmailScreen() {
@@ -25,6 +26,7 @@ export default function CheckEmailScreen() {
         <Text variant="body" className="text-center text-gray-500">
           {t('auth.checkEmail.spam')}
         </Text>
+        {email ? <ResendConfirmation email={email} /> : null}
       </View>
     </Screen>
   );

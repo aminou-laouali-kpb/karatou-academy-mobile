@@ -1,3 +1,9 @@
+import {
+  AuthPKCECodeVerifierMissingError,
+  FunctionsFetchError,
+  FunctionsRelayError,
+} from '@supabase/supabase-js';
+
 import { mapAuthError } from '../authErrors';
 import { countryLabel, normalizeCountryCode, OTHER_COUNTRY_CODE, WEST_AFRICA_COUNTRIES } from '../countries';
 import { parseAuthCallback, parseAuthParams } from '../deepLink';
@@ -92,6 +98,8 @@ describe('erreurs Supabase', () => {
     expect(mapAuthError({ code: 'otp_expired' })).toBe('linkExpired');
     expect(mapAuthError({ status: 429, message: 'x' })).toBe('rateLimited');
     expect(mapAuthError({ name: 'AuthRetryableFetchError', message: 'x' })).toBe('network');
+    expect(mapAuthError(new AuthPKCECodeVerifierMissingError())).toBe('otherDevice');
+    expect(mapAuthError({ code: 'bad_code_verifier' })).toBe('otherDevice');
     expect(mapAuthError({ message: 'boom' })).toBe('unknown');
     expect(mapAuthError(null)).toBe('unknown');
   });
@@ -150,5 +158,10 @@ describe('deleteErrorKey', () => {
     expect(deleteErrorKey(http(409))).toBe('accountInUse');
     expect(deleteErrorKey(http(404))).toBe('unavailable');
     expect(deleteErrorKey(http(500))).toBe(mapAuthError(http(500)));
+  });
+
+  it('dit « pas de connexion » quand la fonction est injoignable', () => {
+    expect(deleteErrorKey(new FunctionsFetchError(new TypeError('Network request failed')))).toBe('network');
+    expect(deleteErrorKey(new FunctionsRelayError({ status: 502 }))).toBe('network');
   });
 });

@@ -127,6 +127,22 @@ describe('planReminders', () => {
   });
 });
 
+describe('planReminders en mode Kids', () => {
+  it('garde le rappel quotidien, sans jamais parler de la série', () => {
+    for (const streakStatus of ['at_risk', 'active'] as const) {
+      const plan = planReminders({
+        enabled: true,
+        time: '19:00',
+        home: home({ streakStatus }),
+        now: at(30, 10),
+        days: 2,
+        kids: true,
+      });
+      expect(summary(plan)).toEqual(['daily 30/11 19:00', 'daily 1/12 19:00']);
+    }
+  });
+});
+
 describe('planSignature', () => {
   it('change avec la langue ou le plan', () => {
     const plan = planReminders({ enabled: true, time: '07:00', home: null, now: at(30, 6), days: 1 });

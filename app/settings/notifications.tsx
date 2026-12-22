@@ -5,6 +5,7 @@ import { Linking, Pressable, View } from 'react-native';
 
 import { Button, Card, OptionCard, Screen, Text } from '@/components/ui';
 import { SettingSwitch } from '@/components/SettingSwitch';
+import { useIsKidsMode } from '@/features/kids/store';
 import { REMINDER_TIMES } from '@/features/onboarding/options';
 import { askReminderPermission, useReminderPrefs } from '@/features/reminders/hooks';
 import { parseTime } from '@/features/reminders/plan';
@@ -13,11 +14,12 @@ import { colors } from '@/theme/tokens';
 
 /**
  * E15 Rappels : rappel quotidien (on/off, heure proposée ou libre) ; « série en danger »
- * à 20 h ; notification push à chaque nouveau cours.
+ * à 20 h (sauf en mode Kids) ; notification push à chaque nouveau cours.
  */
 export default function NotificationsScreen() {
   const { t } = useTranslation();
   const { enabled, time } = useReminderPrefs();
+  const kids = useIsKidsMode();
   const permission = useReminderSettings((s) => s.permission);
   const setEnabled = useReminderSettings((s) => s.setEnabled);
   const setTime = useReminderSettings((s) => s.setTime);
@@ -44,7 +46,7 @@ export default function NotificationsScreen() {
       <SettingSwitch
         testID="reminders-enabled"
         label={t('reminders.enabled')}
-        hint={t('reminders.streakHint')}
+        hint={kids ? undefined : t('reminders.streakHint')}
         value={enabled}
         onValueChange={toggle}
       />

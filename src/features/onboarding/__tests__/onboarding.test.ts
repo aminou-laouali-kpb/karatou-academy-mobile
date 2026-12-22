@@ -1,11 +1,21 @@
 import { act } from '@testing-library/react-native';
 
+import { storage } from '@/lib/storage';
+
 import { isQuestionStep, nextStep, QUESTION_STEPS, questionSteps, suggestedReminder } from '../options';
-import { useOnboarding } from '../store';
+import { SYNCED_BEFORE_UPDATE, useOnboarding } from '../store';
 
 describe('enchaînement des questions', () => {
   it('suit l’ordre de la fiche, puis le plan', () => {
-    expect(QUESTION_STEPS).toEqual(['language', 'learner', 'goal', 'level', 'moment', 'dailyGoal', 'reminder']);
+    expect(QUESTION_STEPS).toEqual([
+      'language',
+      'learner',
+      'goal',
+      'level',
+      'moment',
+      'dailyGoal',
+      'reminder',
+    ]);
     expect(nextStep('language')).toBe('learner');
     expect(nextStep('learner')).toBe('goal');
     expect(nextStep('reminder')).toBe('plan');
@@ -45,6 +55,33 @@ describe('réponses enregistrées', () => {
   it('marque la fin, puis la synchronisation', () => {
     act(() => useOnboarding.getState().complete());
     expect(useOnboarding.getState().completedAt).not.toBeNull();
-    expect(useOnboarding.getState().syncedAt).toBeNull();
+    expect(useOnboarding.getState().syncedFor).toBeNull();
+    act(() => useOnboarding.getState().markSynced('u1'));
+    expect(useOnboarding.getState().syncedFor).toBe('u1');
+  });
+
+  it('un onboarding refait est de nouveau à envoyer', () => {
+    act(() => {
+      useOnboarding.getState().markSynced('u1');
+      useOnboarding.getState().complete();
+    });
+    expect(useOnboarding.getState().syncedFor).toBeNull();
+  });
+
+  it('mise à jour de l’app : garde les réponses, ne les marque pas à renvoyer', async () => {
+    const answers = { goal: 'career', dailyGoalXp: 60 };
+    const migrate = async (syncedAt: string | null) => {
+      const state = { answers, completedAt: '2026-11-01T00:00:00Z', syncedAt };
+      storage.set('onboarding.v1', JSON.stringify({ state, version: 1 }));
+      await act(async () => useOnboarding.persist.rehydrate());
+      return useOnboarding.getState();
+    };
+    expect(await migrate('2026-11-01T00:00:05Z')).toMatchObject({
+      answers,
+      completedAt: '2026-11-01T00:00:00Z',
+      syncedFor: SYNCED_BEFORE_UPDATE,
+    });
+    // Jamais envoyé avant la mise à jour : reste à envoyer.
+    expect((await migrate(null)).syncedFor).toBeNull();
   });
 });

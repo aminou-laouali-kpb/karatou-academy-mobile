@@ -1,3 +1,4 @@
+import { useIsFetching } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
@@ -8,7 +9,7 @@ import { Button, ProgressBar, Screen, Text } from '@/components/ui';
 import { QuestList } from '@/components/gamification';
 import { type AttemptResult, badgeName, xpRows } from '@/features/lesson/attemptResult';
 import { usePendingItems } from '@/features/lesson/queue';
-import { useLessonStore } from '@/features/lesson/store';
+import { useLessonStore, type LessonSummary } from '@/features/lesson/store';
 import { useAskReminderPermissionOnce } from '@/features/reminders/hooks';
 
 /**
@@ -16,7 +17,8 @@ import { useAskReminderPermissionOnce } from '@/features/reminders/hooks';
  * l'estimation locale de l'XP ; dès que le serveur a répondu, ses chiffres
  * officiels la remplacent : XP crédité (quêtes comprises), niveau, série,
  * objectif du jour, quêtes et nouveaux badges. Un quiz sous 70 % n'est pas
- * validé : pas d'XP, on invite à réessayer.
+ * validé : pas d'XP, on invite à réessayer. Une tentative refusée par le serveur
+ * n'est jamais présentée comme gagnée : on propose de refaire la leçon.
  */
 export default function LessonCompleteScreen() {
   const { t, i18n } = useTranslation();
@@ -24,6 +26,7 @@ export default function LessonCompleteScreen() {
   const lastResult = useLessonStore((s) => s.lastResult);
   const result = lastResult && lastResult.attemptId === summary?.attemptId ? lastResult.result : null;
   const pending = usePendingItems().some((item) => item.id === summary?.attemptId);
+  const rejected = useLessonStore((s) => s.rejected.some((r) => r.id === summary?.attemptId));
 
   const passed = summary?.quizPassed !== false;
   useEffect(() => {
@@ -44,6 +47,8 @@ export default function LessonCompleteScreen() {
     );
   }
 
+  if (rejected) return <NotRecorded summary={summary} onLeave={leave} />;
+
   const { xp } = summary;
   const minutes = Math.max(1, Math.round(summary.durationMs / 60000));
   const rows = [
@@ -55,8 +60,15 @@ export default function LessonCompleteScreen() {
   ].filter((row) => row.value > 0);
 
   return (
-    <Screen footer={<Button testID="lesson-complete-continue" label={t('lessonComplete.continue')} onPress={leave} />}>
-      <View className="items-center gap-2 pt-10" testID={passed ? 'lesson-complete-passed' : 'lesson-complete-failed'}>
+    <Screen
+      footer={
+        <Button testID="lesson-complete-continue" label={t('lessonComplete.continue')} onPress={leave} />
+      }
+    >
+      <View
+        className="items-center gap-2 pt-10"
+        testID={passed ? 'lesson-complete-passed' : 'lesson-complete-failed'}
+      >
         <Text variant="display" accessibilityElementsHidden importantForAccessibility="no">
           {passed ? '🎉' : '💪'}
         </Text>
@@ -108,7 +120,10 @@ export default function LessonCompleteScreen() {
       {passed && result ? <Progress result={result} lang={i18n.language} /> : null}
 
       <View className="flex-row gap-3">
-        <Stat label={t('lessonComplete.accuracy')} value={`${Math.round(summary.accuracy * 100)} %`} />
+        <Stat
+          label={t('lessonComplete.accuracy')}
+          value={t('common.percent', { percent: Math.round(summary.accuracy * 100) })}
+        />
         <Stat label={t('lessonComplete.duration')} value={t('lessonComplete.minutes', { count: minutes })} />
       </View>
 
@@ -128,6 +143,53 @@ export default function LessonCompleteScreen() {
   );
 }
 
+/** Leçon refusée par le serveur : pas d'XP affiché, un bouton pour la refaire avec son contenu à jour. */
+function NotRecorded({ summary, onLeave }: { summary: LessonSummary; onLeave: () => void }) {
+  const { t } = useTranslation();
+  const { moduleSlug, courseId, title } = summary;
+  // La file recharge le contenu au moment du refus : on attend la nouvelle version.
+  const refreshing = useIsFetching({ queryKey: ['lesson', courseId] }) > 0;
+  return (
+    <Screen
+      footer={
+        <>
+          <Button
+            testID="lesson-complete-redo"
+            label={t('lessonComplete.redo')}
+            loading={refreshing}
+            onPress={() =>
+              router.replace({
+                pathname: '/lesson/[moduleSlug]/[courseId]',
+                params: { moduleSlug, courseId },
+              })
+            }
+          />
+          <Button variant="ghost" label={t('lessonComplete.continue')} onPress={onLeave} />
+        </>
+      }
+    >
+      <View
+        className="items-center gap-2 pt-10"
+        testID="lesson-complete-rejected"
+        accessibilityLiveRegion="polite"
+      >
+        <Text variant="display" accessibilityElementsHidden importantForAccessibility="no">
+          ⚠️
+        </Text>
+        <Text variant="h1" className="text-center">
+          {t('lessonComplete.rejectedTitle')}
+        </Text>
+        <Text variant="body" className="text-center text-gray-500">
+          {title}
+        </Text>
+      </View>
+      <Text variant="body" className="text-center">
+        {t('lessonComplete.rejectedBody')}
+      </Text>
+    </Screen>
+  );
+}
+
 const XP_ROW_LABEL = {
   lesson: 'lessonComplete.xpLesson',
   bonus: 'lessonComplete.xpBonus',
@@ -139,7 +201,10 @@ const XP_ROW_LABEL = {
 function OfficialXp({ result }: { result: AttemptResult }) {
   const { t } = useTranslation();
   return (
-    <View className="gap-3 rounded-lg border-2 border-gold-400 bg-gold-50 p-4" accessibilityLiveRegion="polite">
+    <View
+      className="gap-3 rounded-lg border-2 border-gold-400 bg-gold-50 p-4"
+      accessibilityLiveRegion="polite"
+    >
       <Text variant="h1" className="text-center text-gold-700">
         {t('lessonComplete.xpTotal', { count: result.xpGained })}
       </Text>
@@ -155,7 +220,8 @@ function OfficialXp({ result }: { result: AttemptResult }) {
         </Text>
       ) : null}
       <Text variant="meta">
-        {t('lessonComplete.official')} · {t('lessonComplete.totalXp', { xp: result.totalXp, level: result.level })}
+        {t('lessonComplete.official')} ·{' '}
+        {t('lessonComplete.totalXp', { xp: result.totalXp, level: result.level })}
       </Text>
     </View>
   );

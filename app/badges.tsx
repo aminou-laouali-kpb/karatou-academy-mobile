@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BadgeTile } from '@/components/gamification';
-import { Button, Card, Screen, Text } from '@/components/ui';
+import { PendingState } from '@/components/PendingState';
+import { Card, Screen, Text } from '@/components/ui';
 import { useBadges } from '@/features/gamification/api';
-import { colors } from '@/theme/tokens';
 
 /** E13 Badges : les badges gagnés d'abord, puis ceux qui restent à débloquer. */
 export default function BadgesScreen() {
   const { t, i18n } = useTranslation();
-  const { data, isPending, isError, refetch } = useBadges();
+  const badges = useBadges();
+  const { data } = badges;
   const earned = (data ?? []).filter((b) => b.earnedAt !== null);
   const locked = (data ?? []).filter((b) => b.earnedAt === null);
 
@@ -25,13 +26,8 @@ export default function BadgesScreen() {
         ) : null}
       </View>
 
-      {isPending ? (
-        <ActivityIndicator color={colors.blue[500]} accessibilityLabel={t('common.loading')} />
-      ) : isError && !data ? (
-        <Card className="gap-3">
-          <Text variant="body">{t('common.error')}</Text>
-          <Button variant="secondary" label={t('common.retry')} onPress={() => void refetch()} />
-        </Card>
+      {!data ? (
+        <PendingState query={badges} />
       ) : (
         <>
           {earned.length === 0 ? (

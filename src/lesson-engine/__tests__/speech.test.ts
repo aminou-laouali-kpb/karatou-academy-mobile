@@ -142,6 +142,20 @@ describe('Écouter la leçon : texte lu', () => {
     expect(stepSpeech(tf, labels, { phase: 'correct' })).toEqual(['Bien joué !', 'Parce que.']);
   });
 
+  it('association corrigée : dit le verdict, sans relire les termes', () => {
+    const match: Step = { type: 'match', id: 'm', prompt: 'Relie', pairs: [{ left: 'x', right: 'y' }] };
+    expect(stepSpeech(match, labels, { phase: 'correct' })).toEqual(['Bien joué !']);
+    expect(stepSpeech(match, labels, { phase: 'incorrect' })).toEqual(['Pas tout à fait.']);
+    expect(stepSpeech(match, labels, { phase: 'revealed' })).toEqual(['Voici la bonne réponse.']);
+    // Les verdicts font partie des blocs à enregistrer ; la question ne change pas.
+    expect(lessonSpeechBlocks([match], labels)).toEqual([
+      'Relie. x.',
+      'Bien joué !',
+      'Pas tout à fait.',
+      'Voici la bonne réponse.',
+    ]);
+  });
+
   it('liste tous les blocs d’une leçon, sans doublon', () => {
     const tf: Step = { type: 'true_false', id: 't', statement: 'X', answer: true, explanation: 'Parce que.' };
     const tf2: Step = { ...tf, id: 't2', statement: 'Y' };

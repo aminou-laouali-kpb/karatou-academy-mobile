@@ -2,9 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
 import { create } from 'zustand';
 
+import { storage } from '@/lib/storage';
 import { authStorageKey, supabase } from '@/lib/supabase';
 
 import { parseStoredSession } from './offlineSession';
+import { resetUserScopedState } from './resetUserState';
 import { normalizeUserRole, type UserRole } from './roles';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
@@ -26,7 +28,42 @@ export const useAuth = create<AuthState>()((set) => ({
   setRecovering: (value) => set({ recovering: value }),
 }));
 
+/** Dernier compte connecté sur ce téléphone. */
+const LAST_USER_KEY = 'auth.last-user';
+
+/**
+ * Efface les données locales du dernier compte quand il n'est plus celui qui est connecté
+ * (déconnexion, session expirée, suppression, autre compte). Il est enregistré sur le
+ * téléphone : un redémarrage ou un jeton rafraîchi n'efface rien. Sans dernier compte
+ * (visiteur qui se connecte, première ouverture après la mise à jour), rien non plus :
+ * les réponses de l'onboarding et la leçon en cours sont gardées.
+ */
+function trackUser(userId: string | null) {
+  const previous = storage.getString(LAST_USER_KEY) ?? null;
+  if (previous === userId) return;
+  if (previous) resetUserScopedState(previous);
+  if (userId) storage.set(LAST_USER_KEY, userId);
+  else storage.remove(LAST_USER_KEY);
+}
+
 function applySession(session: Session | null) {
+  trackUser(session?.user.id ?? null);
+  showSession(session);
+}
+
+/** Déconnexion voulue, quand supabase-js ne l'a pas annoncée : mêmes effets que son événement. */
+export const endSession = () => applySession(null);
+
+/**
+ * Session relue sur le téléphone sans réponse de supabase-js : si elle manque, rien ne
+ * dit que l'apprenant s'est déconnecté, donc on n'efface rien.
+ */
+function applyStoredSession(session: Session | null) {
+  if (session) applySession(session);
+  else showSession(null);
+}
+
+function showSession(session: Session | null) {
   useAuth.setState({
     session,
     status: session ? 'signedIn' : 'signedOut',
@@ -55,7 +92,7 @@ export function startAuthListener() {
   const fallback = setTimeout(() => {
     void readStoredSession().then((session) => {
       // La réponse de supabase-js, si elle arrive ensuite, reste prioritaire.
-      if (useAuth.getState().status === 'loading') applySession(session);
+      if (useAuth.getState().status === 'loading') applyStoredSession(session);
     });
   }, STARTUP_SESSION_TIMEOUT_MS);
   void supabase.auth.getSession().then(async ({ data, error }) => {
@@ -63,7 +100,7 @@ export function startAuthListener() {
     // Hors ligne avec un jeton expiré, supabase-js garde la session enregistrée
     // mais n'en renvoie aucune : sans ce repli, le mode avion déconnecterait l'apprenant.
     if (!data.session && isAuthRetryableFetchError(error)) {
-      applySession(await readStoredSession());
+      applyStoredSession(await readStoredSession());
       return;
     }
     applySession(data.session);

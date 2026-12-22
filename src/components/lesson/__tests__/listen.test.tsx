@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react-native';
-import { createAudioPlayer } from 'expo-audio';
+import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import * as Speech from 'expo-speech';
 
-import { hasVoiceFor, useListenStore } from '@/features/lesson/listen';
-import { parseManifest, recordedUrls } from '@/features/lesson/recorded';
+import { hasVoiceFor, useListen, useListenStore } from '@/features/lesson/listen';
+import { AUDIO_TIMEOUT_MS, parseManifest, recordedUrls } from '@/features/lesson/recorded';
 import i18n from '@/i18n';
 import { audioKey, type Step } from '@/lesson-engine';
 import { env } from '@/lib/env';
@@ -143,5 +143,141 @@ describe('Écouter la leçon', () => {
     await waitFor(() => expect(speak).toHaveBeenCalled());
     expect(fetchMock).not.toHaveBeenCalled();
     expect(player).not.toHaveBeenCalled();
+  });
+});
+
+describe('Écouter : jamais de silence sans explication', () => {
+  const block = 'Les données. Une IA apprend.';
+  type Status = Partial<{ error: string; isBuffering: boolean; currentTime: number; didJustFinish: boolean }>;
+  type FakePlayer = { emit: (status: Status) => void; remove: jest.Mock };
+  /** Lecteurs créés, du premier au dernier. */
+  let players: FakePlayer[];
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    players = [];
+    player.mockImplementation(() => {
+      const fake: FakePlayer = { emit: () => {}, remove: jest.fn() };
+      players.push(fake);
+      return {
+        addListener: (_: string, listener: (status: Status) => void) => {
+          fake.emit = listener;
+        },
+        play: jest.fn(),
+        remove: fake.remove,
+      };
+    });
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ version: 1, clips: { [audioKey(block)]: 1234 } }) });
+  });
+  afterEach(() => jest.useRealTimers());
+
+  const listen = async (lang: 'ha' | 'dje' = 'ha') => {
+    const result = await render(<ListenButton step={explain} phase="answering" lang={lang} courseId="c1" />);
+    await fireEvent.press(screen.getByRole('switch'));
+    await waitFor(() => expect(players).toHaveLength(1));
+    return result;
+  };
+  const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
+  const expectFailed = () => {
+    expect(screen.getByTestId('lesson-listen-failed')).toHaveTextContent(/pas pu être lu/);
+    expect(useListenStore.getState().on).toBe(false);
+    expect(players[0]!.remove).toHaveBeenCalled();
+    expect(speak).not.toHaveBeenCalled();
+  };
+
+  it('enregistrement introuvable : s’arrête et le dit, sans nouvel essai', async () => {
+    await listen('dje');
+    await act(async () => players[0]!.emit({ error: '404' }));
+    expectFailed();
+    await wait(60_000);
+    expect(players).toHaveLength(1);
+    // Un nouvel appui relance la lecture et efface le message.
+    await fireEvent.press(screen.getByRole('switch'));
+    expect(screen.queryByTestId('lesson-listen-failed')).toBeNull();
+    await waitFor(() => expect(players).toHaveLength(2));
+  });
+
+  it('rien ne se charge en 10 s : s’arrête et le dit', async () => {
+    await listen();
+    await wait(AUDIO_TIMEOUT_MS - 1);
+    expect(screen.queryByTestId('lesson-listen-failed')).toBeNull();
+    await wait(1);
+    expectFailed();
+  });
+
+  it('réseau coupé en pleine lecture : s’arrête ; une lecture qui avance n’est jamais coupée', async () => {
+    await listen();
+    await act(async () => players[0]!.emit({ currentTime: 1 }));
+    await wait(3 * AUDIO_TIMEOUT_MS);
+    expect(useListenStore.getState().status).toBe('speaking');
+    await act(async () => players[0]!.emit({ currentTime: 1, isBuffering: true }));
+    await wait(AUDIO_TIMEOUT_MS / 2);
+    await act(async () => players[0]!.emit({ currentTime: 2 }));
+    await wait(AUDIO_TIMEOUT_MS);
+    expect(useListenStore.getState().status).toBe('speaking');
+    await act(async () => players[0]!.emit({ currentTime: 2, isBuffering: true }));
+    await wait(AUDIO_TIMEOUT_MS);
+    expectFailed();
+  });
+
+  it('étape quittée : aucun message en retard', async () => {
+    const { unmount } = await listen();
+    await unmount();
+    await wait(AUDIO_TIMEOUT_MS);
+    expect(useListenStore.getState()).toMatchObject({ on: true, status: 'idle' });
+  });
+
+  it('liste des enregistrements injoignable : dit que c’est le réseau, pas une voix manquante', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Network request failed'));
+    await render(<ListenButton step={explain} phase="answering" lang="dje" courseId="c1" />);
+    await fireEvent.press(screen.getByRole('switch'));
+    expect(await screen.findByTestId('lesson-listen-failed')).toBeOnTheScreen();
+    expect(screen.queryByTestId('lesson-listen-novoice')).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('français, anglais : la voix du téléphone prend le relais d’un enregistrement qui échoue', async () => {
+    function Probe() {
+      useListen({ text: block, urls: ['https://exemple.supabase.co/a.mp3'], lang: 'fr' });
+      return null;
+    }
+    useListenStore.getState().setOn(true);
+    await render(<Probe />);
+    await waitFor(() => expect(players).toHaveLength(1));
+    await act(async () => players[0]!.emit({ error: 'réseau' }));
+    await waitFor(() => expect(speak).toHaveBeenCalledTimes(1));
+    expect(speak.mock.calls[0][0]).toBe(block);
+    expect(useListenStore.getState()).toMatchObject({ on: true, status: 'speaking' });
+  });
+
+  it('voix du téléphone en échec : le dit aussi', async () => {
+    await render(<ListenButton step={explain} phase="answering" lang="fr" />);
+    await fireEvent.press(screen.getByRole('switch'));
+    await waitFor(() => expect(speak).toHaveBeenCalled());
+    await act(async () => speak.mock.calls[0][1].onError(new Error('moteur')));
+    expect(screen.getByTestId('lesson-listen-failed')).toBeOnTheScreen();
+    expect(useListenStore.getState().on).toBe(false);
+  });
+});
+
+describe('Écouter : son et données', () => {
+  it('iPhone en silencieux : le son est autorisé avant que la voix ne parle', async () => {
+    const audioMode = setAudioModeAsync as jest.Mock;
+    audioMode.mockClear();
+    await render(<ListenButton step={explain} phase="answering" lang="fr" />);
+    await fireEvent.press(screen.getByRole('switch'));
+    await waitFor(() => expect(speak).toHaveBeenCalled());
+    expect(audioMode).toHaveBeenCalledWith({ playsInSilentMode: true });
+    expect(audioMode.mock.invocationCallOrder[0]!).toBeLessThan(speak.mock.invocationCallOrder[0]!);
+  });
+
+  it('n’annonce « aucune donnée » que pour la voix du téléphone', async () => {
+    const hint = () => screen.getByTestId('lesson-listen').props.accessibilityHint as string;
+    const { unmount } = await render(<ListenButton step={explain} phase="answering" lang="fr" />);
+    expect(hint()).toContain('Aucune donnée');
+    await unmount();
+    await render(<ListenButton step={explain} phase="answering" lang="ha" courseId="c1" />);
+    expect(hint()).toContain('250 Ko par minute');
+    expect(hint()).not.toContain('Aucune donnée');
   });
 });

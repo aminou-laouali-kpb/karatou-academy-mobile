@@ -159,3 +159,109 @@ voix ; les voix zarma de Namu sont `mouhamad`, `zarma-woman-1` à `-3` et `zarma
 | `zarmaPilot.doneTitle` | Leçon terminée ! | Cawyaŋo ban! | |
 | `zarmaPilot.doneBody` | C’est une leçon pilote : elle ne compte pas encore dans ta progression ni dans tes XP. | Siyaŋ cawyaŋ no: a si lasaabu jina ni jina-koyyaŋo ra, a si lasaabu ni XP ra mo. | |
 | `zarmaPilot.back` | Retour aux cours | Ye cawyaŋey do | |
+
+## Accueil, démarrage et messages du lecteur à relire
+
+Ajoutés le 22/12/2026 pour que l'accueil et les questions de départ s'affichent en zarma.
+**Premier jet écrit par une IA, pas relu par un locuteur natif.** Les textes absents de
+`dje.json` retombent en français.
+
+| Clé | Français | Zarma (premier jet) | Correction |
+| --- | --- | --- | --- |
+| `common.continue` | Continuer | Koy jina | |
+| `common.check` | Vérifier | Guna | |
+| `common.retry` | Réessayer | Ye ka si | |
+| `common.cancel` | Annuler | Naŋ | |
+| `common.close` | Fermer | Daabu | |
+| `common.loading` | Chargement… | Batu kayna… | |
+| `common.error` | Une erreur est survenue. | Taali fo te. | |
+| `common.offline` | Tu es hors ligne. | Interneti si no. | |
+| `common.empty` | Rien à afficher pour l'instant. | Hay kulu si no jina. | |
+| `common.back` | Retour | Ye banda | |
+| `common.save` | Enregistrer | Jisi | |
+| `common.saved` | Enregistré | A jisi | |
+| `common.optional` | facultatif | da ni ba | |
+| `common.or` | ou | wala | |
+| `common.stepOf` | Étape {{current}} sur {{total}} | {{current}} / {{total}} | |
+| `common.offlineCached` | Hors ligne : contenu enregistré sur le téléphone. | Interneti si no: haŋ kaŋ go telefono ra no. | |
+| `common.offlineEmpty` | Hors ligne. Connecte-toi une première fois pour charger le contenu. | Interneti si no. Interneti fiti sintina hala cawyaŋey ma kaa. | |
+| `language.label` | Langue | Ciine | |
+| `language.beta` | Bêta | Siyaŋ | |
+| `language.betaNotice` | Le zarma est en bêta : l'interface est en cours de traduction. Une leçon pilote est en zarma, les autres cours restent en français. | Zarma go siyaŋ ra: iri go ga a berandi. Cawyaŋ folloŋ go zarma ra, cindey go fransi ra. | |
+| `language.poweredBy` | Hausa et zarma en partenariat avec Namu AI | Hausa nda zarma: iri ga goy nda Namu AI | |
+| `welcome.title` | Karatou Academy | Karatou Academy | |
+| `welcome.promise` | 10 minutes par jour pour maîtriser l'IA et le numérique, dans ta langue, même hors connexion. | Zaari kulu minti 10 hala ni ma AI nda telefon goyey bay, ni ciine ra, baa bila nda interneti. | |
+| `welcome.start` | Commencer | Sintin | |
+| `welcome.haveAccount` | J'ai déjà un compte | Ay gonda konto za doŋ | |
+| `onboarding.language.title` | Dans quelle langue veux-tu apprendre ? | Ciine woofo ra no ni ga ba ka caw? | |
+| `onboarding.language.hint` | Tu pourras changer à tout moment. | Ni ga hin ka a barmay waati kulu. | |
+| `onboarding.learner.title` | Qui va apprendre ? | May no ga caw? | |
+| `onboarding.learner.hint` | Karatou s'adapte à la personne qui apprend. | Karatou ga hanse boro kaŋ ga caw din se. | |
+| `onboarding.learner.self` | Moi | Ay | |
+| `onboarding.learner.selfHint` | Je suis un adulte ou un jeune de plus de 18 ans. | Ay ya boro beeri no, ay bisa jiiri 18. | |
+| `onboarding.learner.child` | Un enfant | Zanka | |
+| `onboarding.learner.childHint` | Mode Kids : pas de ligue ni de classement, pas de parrainage. | Zankey fonda: liig si no, corey ceyaŋ si no. | |
+| `onboarding.goal.title` | Pourquoi veux-tu apprendre ? | Ifo se no ni ga ba ka caw? | |
+| `onboarding.goal.career` | Trouver un emploi ou évoluer | Ay ma du goy wala ay ma koy jina | |
+| `onboarding.goal.studies` | Réussir mes études | Ay ma te boori lakkol ra | |
+| `onboarding.goal.business` | Développer mon activité | Ay ma ay day-neera tonton | |
+| `onboarding.goal.daily` | M'en servir au quotidien | Zaari kulu goyey se | |
+| `onboarding.goal.curiosity` | Par curiosité | Ay ga ba ka bay hinne | |
+| `onboarding.level.title` | Où en es-tu avec l'IA et le numérique ? | Man no ni go AI nda telefon goyey ra? | |
+| `onboarding.level.beginner` | Je débute | Ay go ga sintin | |
+| `onboarding.level.beginnerHint` | Je n'ai jamais utilisé d'outil d'IA. | Ay mana goy nda AI baa ce fo. | |
+| `onboarding.level.basics` | J'ai quelques bases | Ay ga bay kayna | |
+| `onboarding.level.basicsHint` | J'ai déjà essayé ChatGPT ou un outil similaire. | Ay jin ka ChatGPT wala a cine si. | |
+| `onboarding.level.confident` | Je suis à l'aise | Ay ga a waani | |
+| `onboarding.level.confidentHint` | Je m'en sers souvent et je veux aller plus loin. | Ay ga goy nda a waati kulu, ay ga ba ka koy jina. | |
+| `onboarding.moment.title` | Quand préfères-tu apprendre ? | Waati woofo no ni ga ba ka caw? | |
+| `onboarding.moment.morning` | Le matin | Susubay | |
+| `onboarding.moment.midday` | À midi | Zaari bindi | |
+| `onboarding.moment.evening` | Le soir | Wiciri kambu | |
+| `onboarding.moment.night` | La nuit | Cino ra | |
+| `onboarding.dailyGoal.title` | Quel est ton objectif quotidien ? | Zaari kulu, marje no ni ga ba ka caw? | |
+| `onboarding.dailyGoal.hint` | Tu pourras le modifier dans les paramètres. | Ni ga hin ka a barmay hanseyaŋey ra. | |
+| `onboarding.dailyGoal.light` | Léger | Kayna | |
+| `onboarding.dailyGoal.regular` | Régulier | Bindi | |
+| `onboarding.dailyGoal.intense` | Intense | Gaabi | |
+| `onboarding.dailyGoal.detail` | {{minutes}} min par jour · {{xp}} XP | Zaari kulu minti {{minutes}} · {{xp}} XP | |
+| `onboarding.reminder.title` | On te rappelle d'apprendre ? | Iri ma ni fongandi ni ma caw? | |
+| `onboarding.reminder.hint` | Un petit rappel par jour aide à garder le rythme. | Zaari kulu fongandiyaŋ kayna ga ni gaa. | |
+| `onboarding.reminder.none` | Pas de rappel | Fongandiyaŋ si no | |
+| `onboarding.reminder.at` | À {{time}} | {{time}} | |
+| `onboarding.plan.eyebrow` | Ton plan d'apprentissage | Ni cawyaŋ fonda | |
+| `onboarding.plan.title` | Tout est prêt pour toi | Hay kulu soola ni se | |
+| `onboarding.plan.daily` | {{minutes}} minutes par jour | Zaari kulu minti {{minutes}} | |
+| `onboarding.plan.dailyHint` | Objectif {{goal}} : {{xp}} XP | Muraadu {{goal}}: {{xp}} XP | |
+| `onboarding.plan.reminder` | Rappel à {{time}} | Fongandiyaŋ: {{time}} | |
+| `onboarding.plan.noReminder` | Sans rappel | Fongandiyaŋ si no | |
+| `onboarding.plan.start` | Commencer par les bases | Sintin nda cawyaŋ sintinay | |
+| `onboarding.plan.startHint` | Les premières leçons s'adaptent à ton niveau. | Cawyaŋ sintinay ga saba nda ni bayraa. | |
+| `onboarding.plan.offline` | Leçons disponibles hors connexion | Cawyaŋey ga te baa bila nda interneti | |
+| `onboarding.plan.cta` | Créer mon compte | Ay konto te | |
+| `tabs.home` | Accueil | Fu | |
+| `tabs.learn` | Apprendre | Caw | |
+| `lesson.progress` | Étape {{current}} sur {{total}} | {{current}} / {{total}} | |
+| `lesson.video` | Vidéo de la leçon | Cawyaŋo video | |
+| `lesson.bodyLangNotice` | Cette leçon n'existe pas encore en {{language}} : elle s'affiche en {{shown}}. | Cawyaŋo wo si no {{language}} ra jina: a go {{shown}} ra. | |
+| `lesson.loading` | Chargement de la leçon | Cawyaŋo go ga kaa | |
+| `lesson.errorTitle` | Impossible de charger la leçon | Cawyaŋo mana fiti | |
+| `lesson.errorBody` | Vérifie ta connexion, puis réessaie. | Ni interneti guna, gaa ni ma ye ka si. | |
+| `lesson.offlineTitle` | Leçon non disponible hors ligne | Cawyaŋo si no bila nda interneti | |
+| `lesson.offlineBody` | Ouvre cette leçon une première fois avec une connexion : elle restera ensuite disponible. | Cawyaŋo fiti sintina nda interneti: woodin banda a ga goro ni telefono ra. | |
+| `lesson.emptyTitle` | Cette leçon arrive bientôt sur mobile | Cawyaŋo wo ga kaa telefono ra da waasi | |
+| `lesson.emptyBody` | Son contenu n'est pas encore dans l'app. Tu peux la suivre sur course.karatou.academy. | A mana furo telefono ra jina. Ni ga hin ka a caw course.karatou.academy ra. | |
+| `lesson.multiHint` | Plusieurs réponses possibles : coche toutes les bonnes. | Tuyaŋ boobo ga hin ka te: cimi-cimey kulu kar. | |
+| `lesson.fillHint` | Touche un mot pour le placer dans le premier trou libre. Touche un trou pour le vider. | Sanni fo kar hala a ma furo funa ra. Funa kar hala ni ma sanno kaa. | |
+| `lesson.wordBank` | Mots | Sanney | |
+| `lesson.blankEmpty` | Trou {{number}}, vide | Funa {{number}}, koonu | |
+| `lesson.blankFilled` | Trou {{number}} : {{word}}. Touche pour retirer le mot. | Funa {{number}}: {{word}}. Kar ka sanno kaa. | |
+| `lesson.wordUsed` | {{word}}, déjà placé | {{word}}, a furo za doŋ | |
+| `lesson.orderHint` | Utilise les flèches pour ranger les éléments dans le bon ordre. | Birawey kar hala hayey ma dake care gaa kaŋ ga hima. | |
+| `lesson.moveUp` | Monter « {{item}} » | « {{item}} » ziji beene | |
+| `lesson.moveDown` | Descendre « {{item}} » | « {{item}} » zumandi ganda | |
+| `lesson.orderPosition` | Position {{number}} : {{item}} | {{number}}: {{item}} | |
+| `lesson.termLinked` | {{term}}, paire {{number}}. Touche pour défaire. | {{term}}, {{number}}. Kar ka fay. | |
+| `lesson.definitionLinked` | {{definition}}, associée à {{term}} | {{definition}}, {{term}} wane | |
+| `lesson.definitionsFor` | Définitions · pour « {{term}} » | Feeriyaŋey · {{term}} | |
+| `lesson.listen.noVoice` | Ton téléphone n'a pas de voix en {{language}}. Tu peux en ajouter une dans les réglages « Synthèse vocale » du téléphone. | Ni telefono sinda {{language}} jinde. Ni ga hin ka a tonton telefono hanseyaŋey ra. | |

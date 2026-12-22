@@ -15,6 +15,8 @@ import { env } from '@/lib/env';
  */
 export const RECORDED_LANGUAGES: readonly UiLanguage[] = ['ha', 'dje'];
 export const AUDIO_BUCKET = 'lesson-audio';
+/** Attente au plus de la liste ou d'un enregistrement : au-delà, on le dit au lieu de rester muet. */
+export const AUDIO_TIMEOUT_MS = 10_000;
 
 export const manifestPath = (lang: UiLanguage, courseId: string) => `${lang}/courses/${courseId}.json`;
 export const clipPath = (lang: UiLanguage, key: string) => `${lang}/clips/${key}.mp3`;
@@ -47,10 +49,16 @@ export function recordedUrls(blocks: string[], lang: UiLanguage, manifest: Audio
 }
 
 async function fetchManifest(lang: UiLanguage, courseId: string): Promise<AudioManifest | null> {
-  const res = await fetch(audioUrl(manifestPath(lang, courseId)));
-  // 400/404 : pas d'enregistrement pour cette leçon.
-  if (!res.ok) return null;
-  return parseManifest(await res.json());
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AUDIO_TIMEOUT_MS);
+  try {
+    const res = await fetch(audioUrl(manifestPath(lang, courseId)), { signal: controller.signal });
+    // 400/404 : pas d'enregistrement pour cette leçon.
+    if (!res.ok) return null;
+    return parseManifest(await res.json());
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -64,6 +72,7 @@ export function useAudioManifest(courseId: string | undefined, lang: UiLanguage,
     queryFn: () => fetchManifest(lang, courseId!),
     enabled: wanted,
     staleTime: 7 * 24 * 60 * 60 * 1000,
-    retry: 1,
+    // Pas de nouvel essai tout seul : l'apprenant rappuie sur « Écouter ».
+    retry: false,
   });
 }

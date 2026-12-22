@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
@@ -14,8 +15,8 @@ const variantClass: Record<TextVariant, string> = {
   'body-lg': 'font-body text-body-lg text-gray-900',
   body: 'font-body text-body text-gray-900',
   label: 'font-body-medium text-label text-gray-900',
-  meta: 'font-body text-meta text-gray-500',
-  eyebrow: 'font-body-semibold text-eyebrow uppercase text-gray-500',
+  meta: 'font-body text-meta text-gray-600',
+  eyebrow: 'font-body-semibold text-eyebrow uppercase text-gray-600',
   mono: 'font-code text-body text-gray-900',
 };
 
@@ -29,6 +30,12 @@ const headingVariants: TextVariant[] = ['display', 'h1', 'h2', 'h3'];
  */
 const SERIF_FREE_LANGUAGES = new Set(['ha', 'dje']);
 
+/**
+ * Langue du contenu affiché, quand elle peut différer de celle de l'interface : une leçon
+ * écrite seulement en haoussa s'ouvre aussi dans une app en français.
+ */
+export const ContentLanguage = createContext<string | null>(null);
+
 export type TextProps = RNTextProps & { variant?: TextVariant; className?: string };
 
 /**
@@ -38,7 +45,9 @@ export type TextProps = RNTextProps & { variant?: TextVariant; className?: strin
  */
 export function Text({ variant = 'body', className, maxFontSizeMultiplier = 1.3, ...props }: TextProps) {
   const { i18n } = useTranslation();
-  const noSerif = SERIF_FREE_LANGUAGES.has(i18n.language);
+  const contentLanguage = useContext(ContentLanguage);
+  // L'une ou l'autre : une leçon mêle son texte et des mots de l'interface.
+  const noSerif = [i18n.language, contentLanguage ?? ''].some((lang) => SERIF_FREE_LANGUAGES.has(lang));
   return (
     <RNText
       accessibilityRole={headingVariants.includes(variant) ? 'header' : undefined}

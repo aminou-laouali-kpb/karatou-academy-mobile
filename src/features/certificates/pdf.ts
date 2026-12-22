@@ -5,6 +5,7 @@
  */
 import createQrCode from 'qrcode-generator';
 
+import { formatDate } from '@/i18n/format';
 import { colors } from '@/theme/tokens';
 
 import { type Certificate, verifyUrl } from './model';
@@ -34,16 +35,12 @@ const HTML_ESCAPES: Record<string, string> = {
 
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch] ?? ch);
 
-/** Date longue dans la langue de l'app ; repli ISO si la locale est inconnue du moteur. */
-export function formatCertificateDate(iso: string, language: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  try {
-    return date.toLocaleDateString(language, { dateStyle: 'long', timeZone: 'UTC' });
-  } catch {
-    return date.toISOString().slice(0, 10);
-  }
-}
+/** Date d'un certificat, la même à l'écran et dans le PDF : jour UTC, dans la langue de l'app. */
+export const formatCertificateDate = (
+  iso: string,
+  language: string,
+  dateStyle: 'medium' | 'long' = 'long',
+): string => formatDate(iso, language, { dateStyle, utc: true });
 
 /** QR code en SVG (un seul `<path>`, modules noirs), sans dépendance native. */
 export function qrSvg(text: string, size = 120): string {

@@ -9,7 +9,16 @@ export type QuizQuestion = {
   options: { key: string; text: string }[];
   answer: string;
   explanation: string;
+  /**
+   * Place dans `lesson_content.quiz`, à partir de 1 : le serveur corrige par position,
+   * une question illisible retirée ne doit pas décaler les suivantes. Absent d'un corps
+   * mis en cache par une version plus ancienne (sa place dans `quiz` en tient lieu).
+   */
+  position?: number;
 };
+
+/** Place d'une question dans le quiz de la base (`index` : sa place dans `LessonContent.quiz`). */
+export const quizPosition = (question: QuizQuestion, index: number) => question.position ?? index + 1;
 
 export type LessonContent = {
   id: string;
@@ -21,6 +30,8 @@ export type LessonContent = {
   example: { title: string; challenge: string; solution: string; impact: string };
   practice: { title: string; instructions: string[]; observation: string };
   quiz: QuizQuestion[];
+  /** Corrigé du quiz complet, questions illisibles comprises (`''` sans corrigé), comme le serveur. */
+  quizKey?: string[];
   reflection: string;
   glossary: { term: string; definition: string }[];
 };
@@ -51,9 +62,9 @@ export function parseLessonContent(value: unknown): LessonContent | null {
   const example = isRecord(value.example) ? value.example : {};
   const practice = isRecord(value.practice) ? value.practice : {};
 
-  const quiz = list(value.quiz)
-    .filter(isRecord)
-    .map((question) => ({
+  const quizRows = list(value.quiz).map((row) => (isRecord(row) ? row : {}));
+  const quiz = quizRows
+    .map((question, index) => ({
       question: str(question.question),
       options: list(question.options)
         .filter(isRecord)
@@ -61,6 +72,7 @@ export function parseLessonContent(value: unknown): LessonContent | null {
         .filter((option) => option.key && option.text),
       answer: str(question.answer),
       explanation: str(question.explanation),
+      position: index + 1,
     }))
     .filter((question) => question.question && question.options.length >= 2)
     .filter((question) => question.options.some((option) => option.key === question.answer));
@@ -84,6 +96,7 @@ export function parseLessonContent(value: unknown): LessonContent | null {
       observation: str(practice.observation),
     },
     quiz,
+    quizKey: quizRows.map((question) => str(question.answer)),
     reflection: str(value.reflection),
     glossary: list(value.glossary)
       .filter(isRecord)

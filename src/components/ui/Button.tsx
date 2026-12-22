@@ -45,7 +45,7 @@ export type ButtonProps = Omit<PressableProps, 'children'> & {
 };
 
 /**
- * Bouton « 3D » (Brilliant / Duolingo, fiche §10.3) : hauteur 52, rayon 16,
+ * Bouton « 3D » (Brilliant / Duolingo, fiche §10.3) : hauteur 52 au moins, rayon 16,
  * bordure basse de 4 px plus foncée, qui s'enfonce à l'appui.
  */
 export function Button({
@@ -91,9 +91,9 @@ export function Button({
           >
             <View
               className={cn(
-                // Les boutons texte (ghost) peuvent passer sur 2 lignes : leurs libellés
-                // sont des phrases (« Pas encore de compte ? … »), parfois longues en hausa.
-                isGhost ? 'min-h-[52px] py-2' : 'h-[52px]',
+                // Hauteur souple : un libellé long (« J'ai un code partenaire… », souvent plus
+                // long en hausa) passe sur 2 lignes au lieu d'être coupé.
+                'min-h-[52px] py-2',
                 'flex-row items-center justify-center gap-2 rounded-lg px-6',
                 v.face,
                 variant === 'ghost' && down && 'bg-blue-50',
@@ -107,8 +107,8 @@ export function Button({
                   {icon}
                   <Text
                     variant="h3"
-                    className={cn('font-body-bold', isGhost && 'text-center', v.text)}
-                    numberOfLines={isGhost ? 2 : 1}
+                    className={cn('shrink text-center font-body-bold', v.text)}
+                    numberOfLines={2}
                   >
                     {label}
                   </Text>

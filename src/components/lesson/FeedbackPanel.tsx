@@ -13,6 +13,8 @@ import { Button, Text } from '@/components/ui';
 import { cn } from '@/components/ui/cn';
 import type { Phase } from '@/lesson-engine';
 
+import { EmojiText } from './common';
+
 /** Durées sobres (fiche §10.4) : la feuille monte vite, la pastille XP « pop » juste après. */
 const SHEET_MS = 220;
 const XP_DELAY_MS = 140;
@@ -78,10 +80,13 @@ export function FeedbackPanel({
         style={{ paddingBottom: bottomInset + 8 }}
       >
         <View className="flex-row items-center justify-between gap-3">
-          <Text variant="h3" className={cn('flex-1', good ? 'text-emerald-700' : 'text-red-700')}>
-            {good ? '✅ ' : '❌ '}
+          <EmojiText
+            emoji={good ? '✅' : '❌'}
+            variant="h3"
+            className={cn('flex-1', good ? 'text-emerald-700' : 'text-red-700')}
+          >
             {title}
-          </Text>
+          </EmojiText>
           {good && xp > 0 ? (
             <Animated.View entering={xpIn}>
               {/* Bleu nuit sur or : contraste AA (l'ancien or sur or clair restait sous 4,5:1). */}

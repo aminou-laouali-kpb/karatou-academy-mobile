@@ -1,4 +1,4 @@
-import type { Lang, Option, Step } from './types';
+import { closingStart, type Lang, type Option, type Step } from './types';
 
 /**
  * Étapes rédigées (fiche §6.1, priorité 1), stockées dans
@@ -185,7 +185,6 @@ export function parseAuthoredSteps(value: unknown): Step[] | null {
 }
 
 const QUIZ_ID = /^q\d+$/;
-const CLOSING: readonly Step['type'][] = ['reflection', 'recap'];
 
 /**
  * Suite jouée quand une leçon a des étapes rédigées : intro et vidéo dérivées
@@ -206,8 +205,7 @@ export function mergeAuthoredSteps(
   const rest = own.filter((step) => step.type !== 'intro');
 
   // Les étapes de clôture qui terminent la suite rédigée restent à la fin.
-  let cut = rest.length;
-  while (cut > 0 && CLOSING.includes(rest[cut - 1]!.type)) cut -= 1;
+  const cut = closingStart(rest);
   const quiz = derived.filter((step) => step.type === 'mcq' && QUIZ_ID.test(step.id));
 
   return [

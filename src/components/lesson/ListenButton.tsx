@@ -22,8 +22,7 @@ export const speechLabels = (lang: UiLanguage): SpeechLabels => speechLabelsFrom
 
 /**
  * « Écouter » : lit l'étape avec la voix du téléphone (aucune donnée, hors ligne), ou
- * avec l'enregistrement de la leçon quand il existe (haoussa, quelques centaines de Ko
- * par étape). Allumé, il lit aussi les étapes suivantes jusqu'à ce qu'on l'éteigne.
+ * avec l'enregistrement de la leçon quand il existe (haoussa, zarma : ~240 Ko par minute). Allumé, il lit aussi les étapes suivantes jusqu'à ce qu'on l'éteigne.
  */
 export function ListenButton({
   step,
@@ -47,10 +46,13 @@ export function ListenButton({
   const listening = useListenStore((s) => s.on);
   const manifest = useAudioManifest(courseId, lang, listening);
   const urls = recordedUrls(blocks, lang, manifest.data ?? null);
+  const recorded = RECORDED_LANGUAGES.includes(lang);
   const { on, status, toggle } = useListen({
     text,
     urls,
-    waiting: RECORDED_LANGUAGES.includes(lang) && manifest.isLoading,
+    waiting: recorded && manifest.isLoading,
+    // Hors ligne, la demande de la liste est en pause : on ne l'aura pas non plus.
+    unreachable: recorded && !manifest.data && (manifest.isError || manifest.fetchStatus === 'paused'),
     lang,
   });
 
@@ -62,7 +64,7 @@ export function ListenButton({
         accessibilityRole="switch"
         accessibilityState={{ checked: on }}
         accessibilityLabel={on ? t('lesson.listen.stop') : t('lesson.listen.start')}
-        accessibilityHint={t('lesson.listen.hint')}
+        accessibilityHint={t(recorded ? 'lesson.listen.hintRecorded' : 'lesson.listen.hint')}
         onPress={toggle}
         className={cn(
           'min-h-[44px] flex-row items-center gap-2 rounded-full border-2 px-4',
@@ -81,6 +83,11 @@ export function ListenButton({
       {status === 'noVoice' ? (
         <Text testID="lesson-listen-novoice" variant="meta" accessibilityLiveRegion="polite" className="text-right">
           {t('lesson.listen.noVoice', { language: t(`languageName.${lang}`) })}
+        </Text>
+      ) : null}
+      {status === 'failed' ? (
+        <Text testID="lesson-listen-failed" variant="meta" accessibilityLiveRegion="polite" className="text-right">
+          {t('lesson.listen.failed')}
         </Text>
       ) : null}
     </View>

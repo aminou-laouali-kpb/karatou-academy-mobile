@@ -7,7 +7,7 @@ import { Button, Sheet, Text } from '@/components/ui';
 import { DownloadButton } from '@/features/downloads/components/DownloadButton';
 import { isLanguage } from '@/i18n';
 
-import { lessonVideoLanguage } from '../localize';
+import { lessonContentLanguage, lessonVideoLanguage } from '../localize';
 import type { PathNode } from '../path';
 import type { Module } from '../types';
 
@@ -15,7 +15,7 @@ import type { Module } from '../types';
 export const LESSON_BASE_XP = 20;
 
 /**
- * E07 Feuille leçon : titre, durée, XP à gagner, langue de la vidéo, « Commencer »,
+ * E07 Feuille leçon : titre, durée, XP à gagner, langue du texte et de la vidéo, « Commencer »,
  * et « Télécharger le module » pour le mode avion (E17).
  */
 export const LessonSheet = forwardRef<
@@ -26,6 +26,7 @@ export const LessonSheet = forwardRef<
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   // Lu dans le catalogue déjà chargé : ouvrir la feuille ne coûte aucune requête.
   const videoLang = node ? lessonVideoLanguage(node.lesson, lang) : null;
+  const contentLang = node ? lessonContentLanguage(node.lesson, lang) : null;
 
   return (
     <Sheet ref={ref}>
@@ -47,6 +48,9 @@ export const LessonSheet = forwardRef<
             ) : (
               <Pill text={`⭐ ${t('lessonSheet.xp', { count: LESSON_BASE_XP })}`} tone="gold" />
             )}
+            {contentLang && contentLang !== lang ? (
+              <Pill text={`🗣️ ${t('catalog.contentIn', { language: t(`languageName.${contentLang}`) })}`} />
+            ) : null}
             {videoLang && (
               <Pill
                 text={`▶ ${t('module.videoLang', { language: t(`language.${videoLang}`) })}`}

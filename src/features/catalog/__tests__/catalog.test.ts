@@ -9,6 +9,7 @@ import {
   lessonContentLanguage,
   levelKey,
   moduleContentLanguage,
+  moduleContentNotice,
   toCatalog,
   youtubeId,
   type CourseRow,
@@ -287,6 +288,21 @@ describe('langues des leçons', () => {
     const all = { body_fr: 'x', body_en: 'x', body_ha: 'x' };
     expect(moduleContentLanguage(only([course('a', 1, all)], 'en'), 'en')).toBeNull();
     expect(moduleContentLanguage(only([course('a', 1)], 'ha'), 'ha')).toBeNull();
+  });
+
+  it('une seule leçon dans une autre langue : le module reste dans la langue, « en partie » seulement', () => {
+    const mine = Array.from({ length: 9 }, (_, i) => course(`h${i}`, i + 1, ha));
+    const m = only([...mine, course('f', 10, fr)], 'ha');
+    expect(moduleContentLanguage(m, 'ha')).toBeNull();
+    expect(moduleContentNotice(m, 'ha')).toEqual({ language: 'fr', partial: true });
+    // Moitié-moitié : encore « en partie » ; au-delà, le module est annoncé en français.
+    expect(moduleContentNotice(only([course('a', 1, ha), course('b', 2, fr)], 'ha'), 'ha')?.partial).toBe(
+      true,
+    );
+    const mostlyFrench = only([course('a', 1, ha), course('b', 2, fr), course('c', 3, fr)], 'ha');
+    expect(moduleContentNotice(mostlyFrench, 'ha')).toEqual({ language: 'fr', partial: false });
+    expect(moduleContentLanguage(mostlyFrench, 'ha')).toBe('fr');
+    expect(moduleContentNotice(only([course('a', 1, ha)], 'ha'), 'ha')).toBeNull();
   });
 
   it('retient la langue de la majorité des leçons, le français en cas d’égalité', () => {

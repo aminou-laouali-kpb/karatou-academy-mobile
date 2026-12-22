@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import { webAdminPath } from '@/features/auth/roles';
 import { signOut } from '@/features/auth/service';
 import { useAuth } from '@/features/auth/store';
 import { useLearnerHome } from '@/features/gamification/api';
+import { useParentGate } from '@/features/kids/components';
 import { useIsKidsMode } from '@/features/kids/store';
 import { levelProgress, type LearnerHome } from '@/features/gamification/model';
 import { useProfile } from '@/features/profile/api';
@@ -27,9 +29,19 @@ export default function ProfileScreen() {
   const { data: profile, isLoading, isError, refetch } = useProfile();
   const home = useLearnerHome();
   const kids = useIsKidsMode();
+  // Mode Kids : déconnexion et espace web demandent un parent (la suppression du compte aussi, sur son écran).
+  const { requireParent, gate } = useParentGate();
+  // Jusqu'à 3 s sur un réseau qui ne répond pas : le bouton le montre.
+  const [leaving, setLeaving] = useState(false);
+  const leave = () => {
+    setLeaving(true);
+    void signOut().finally(() => setLeaving(false));
+  };
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const adminPath = webAdminPath(role);
   const name = profile?.full_name || t('profile.noName');
+
+  if (gate) return gate;
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
@@ -71,7 +83,9 @@ export default function ProfileScreen() {
             <Button
               variant="secondary"
               label={t('profile.admin.open')}
-              onPress={() => void WebBrowser.openBrowserAsync(`${env.webAppUrl}${adminPath}`)}
+              onPress={() =>
+                requireParent(() => void WebBrowser.openBrowserAsync(`${env.webAppUrl}${adminPath}`))
+              }
             />
           </Card>
         )}
@@ -129,7 +143,13 @@ export default function ProfileScreen() {
             label={t('downloads.title')}
             onPress={() => router.push('/downloads')}
           />
-          <Button variant="secondary" label={t('profile.signOut')} onPress={() => void signOut()} />
+          <Button
+            testID="profile-sign-out"
+            variant="secondary"
+            label={t('profile.signOut')}
+            loading={leaving}
+            onPress={() => requireParent(leave)}
+          />
           <Button
             variant="ghost"
             label={t('profile.deleteAccount')}
@@ -200,8 +220,11 @@ function StatTile({
   return (
     <Pressable
       testID={testID}
-      accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={`${label} : ${value}`}
+      accessible
+      accessibilityRole={onPress ? 'button' : 'text'}
+      accessibilityLabel={`${label}, ${value}`}
+      // Une simple valeur n'est pas un bouton « désactivé » pour le lecteur d'écran.
+      accessibilityState={{ disabled: false }}
       disabled={!onPress}
       onPress={onPress}
       className="min-h-[72px] flex-1 justify-center gap-1 rounded-lg border-2 border-gray-200 bg-white p-3"

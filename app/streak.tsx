@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { StreakCalendar } from '@/components/gamification';
-import { Button, Card, Screen, Text } from '@/components/ui';
+import { PendingState } from '@/components/PendingState';
+import { Card, Screen, Text } from '@/components/ui';
 import { useLearnerHome, useStreakCalendar } from '@/features/gamification/api';
 import { monthStart } from '@/features/gamification/model';
 import { colors } from '@/theme/tokens';
@@ -29,13 +30,8 @@ export default function StreakScreen() {
 
   return (
     <Screen back>
-      {home.isPending ? (
-        <ActivityIndicator color={colors.blue[500]} accessibilityLabel={t('common.loading')} />
-      ) : !streak ? (
-        <Card className="gap-3">
-          <Text variant="body">{t('common.error')}</Text>
-          <Button variant="secondary" label={t('common.retry')} onPress={() => void home.refetch()} />
-        </Card>
+      {!streak ? (
+        <PendingState query={home} />
       ) : (
         <>
           <View
@@ -108,14 +104,16 @@ export default function StreakScreen() {
                 />
               </Pressable>
             </View>
-            {calendar.isError ? (
-              <Button variant="secondary" label={t('common.retry')} onPress={() => void calendar.refetch()} />
+            {/* Mois en cours de chargement : grille vide, sans saut. Hors ligne, une grille vide
+                se lirait « aucune activité » : on dit que le mois manque. */}
+            {!calendar.data && (calendar.isError || calendar.isPaused) ? (
+              <PendingState query={calendar} />
             ) : (
               <StreakCalendar month={month} days={calendar.data ?? []} today={today} weekdays={weekdays} />
             )}
             <View className="flex-row flex-wrap gap-4">
-              <Legend color={colors.orange[500]} label={t('streak.day.active')} />
-              <Legend color={colors.cyan[500]} label={t('streak.day.frozen')} />
+              <Legend color={colors.orange[700]} label={t('streak.day.active')} />
+              <Legend color={colors.cyan[700]} label={t('streak.day.frozen')} />
             </View>
           </Card>
         </>

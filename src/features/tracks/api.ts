@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -54,10 +54,21 @@ export function useTracks() {
   return {
     data,
     isPending: rows.isPending || catalog.isPending,
+    // En pause = hors ligne, sans données en cache pour l'une des deux requêtes.
+    isPaused: (rows.isPending && rows.isPaused) || (catalog.isPending && catalog.isPaused),
     isError: rows.isError || catalog.isError,
     isRefetching: rows.isRefetching,
     refetch: () => Promise.all([rows.refetch(), catalog.refetch()]),
   };
+}
+
+/**
+ * Annule un changement optimiste refusé par le serveur. Si rien n'était en cache avant,
+ * `setQueryData(undefined)` serait sans effet et le faux succès resterait affiché : on vide.
+ */
+function rollback(qc: QueryClient, key: readonly unknown[], before: string[] | undefined) {
+  if (before) qc.setQueryData(key, before);
+  else void qc.resetQueries({ queryKey: key, exact: true });
 }
 
 // --- Parcours suivis --------------------------------------------------------------------------
@@ -98,7 +109,7 @@ export function useFollowTrack() {
       trackEvent(follow ? 'track_followed' : 'track_unfollowed', { trackId });
       return { before };
     },
-    onError: (_error, _vars, context) => qc.setQueryData(key, context?.before),
+    onError: (_error, _vars, context) => rollback(qc, key, context?.before),
     onSettled: () => void qc.invalidateQueries({ queryKey: key }),
   });
 }
@@ -153,7 +164,7 @@ export function useToggleNotify() {
       if (on) trackEvent('track_notify_me', { itemId });
       return { before };
     },
-    onError: (_error, _vars, context) => qc.setQueryData(key, context?.before),
+    onError: (_error, _vars, context) => rollback(qc, key, context?.before),
     onSettled: () => void qc.invalidateQueries({ queryKey: key }),
   });
 }

@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
-import { Button, Card, Text } from '@/components/ui';
+import { PendingState } from '@/components/PendingState';
+import { Text } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/store';
 import { isLanguage } from '@/i18n';
-import { colors } from '@/theme/tokens';
 
 import { useFollowedTracks, useTracks } from '../api';
 import { tracksForGoal, tracksLanguageFirst, type Track } from '../model';
@@ -42,20 +42,10 @@ export function TrackList() {
     return out;
   }, [tracks.data, followed, goal, lang, t]);
 
-  if (tracks.isPending) {
-    return (
-      <View className="flex-1 items-center justify-center">
-        <ActivityIndicator size="large" color={colors.blue[500]} accessibilityLabel={t('common.loading')} />
-      </View>
-    );
-  }
-  if (tracks.isError && !tracks.data) {
+  if (!tracks.data) {
     return (
       <View className="flex-1 justify-center px-5">
-        <Card className="gap-3">
-          <Text variant="body">{t('common.error')}</Text>
-          <Button variant="secondary" label={t('common.retry')} onPress={() => void tracks.refetch()} />
-        </Card>
+        <PendingState query={tracks} />
       </View>
     );
   }

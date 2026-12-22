@@ -1,10 +1,13 @@
+import { onlineManager } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { useAuth } from '@/features/auth/store';
 import i18n from '@/i18n';
+import { storage } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -47,30 +50,68 @@ export async function registerPushToken(token: string, language: string, newCour
   if (error) throw error;
 }
 
-export async function unregisterPushToken(token: string) {
-  const { error } = await supabase.rpc('karatou_unregister_push_token', { p_token: token });
+export async function unregisterPushToken(token: string, signal: AbortSignal) {
+  const { error } = await supabase
+    .rpc('karatou_unregister_push_token', { p_token: token })
+    .abortSignal(signal);
   if (error) throw error;
 }
 
-/** Dernier jeton enregistré pendant cette session de l'app (pour le retirer à la déconnexion). */
-let registered: string | null = null;
+/** Jeton de ce téléphone connu du serveur : gardé entre deux ouvertures de l'app. */
+const TOKEN_KEY = 'push.token';
+/** Présent quand l'apprenant s'est déconnecté sans que le serveur confirme le retrait du jeton. */
+const PENDING_KEY = 'push.removal-pending';
 
-export function rememberPushToken(token: string | null) {
-  registered = token;
+function clearPushToken() {
+  storage.remove(TOKEN_KEY);
+  storage.remove(PENDING_KEY);
+}
+
+/** Jeton enregistré pour le compte connecté : il remplace le précédent, retrait en attente compris. */
+export function rememberPushToken(token: string) {
+  storage.set(TOKEN_KEY, token);
+  storage.remove(PENDING_KEY);
 }
 
 /**
  * À la déconnexion, avant de fermer la session : ce téléphone ne reçoit plus les
- * notifications de ce compte. Sans réseau, tant pis : le prochain compte connecté
- * reprend le jeton, et la base efface ceux qu'Expo déclare morts.
+ * notifications de ce compte. Sans réponse du serveur, le retrait reste noté et
+ * `startPushTokenCleanup` le reprend.
  */
-export async function forgetPushToken() {
-  const token = registered;
-  registered = null;
+export async function forgetPushToken(signal: AbortSignal) {
+  const token = storage.getString(TOKEN_KEY);
   if (!token) return;
+  storage.set(PENDING_KEY, '1');
   try {
-    await unregisterPushToken(token);
+    await unregisterPushToken(token, signal);
+    clearPushToken();
   } catch {
-    // Sans conséquence pour la déconnexion.
+    // Repris plus tard : la déconnexion n'attend pas.
   }
+}
+
+/**
+ * Reprend un retrait resté en attente. Sans session, le serveur refuserait l'appel : c'est
+ * le téléphone qui cesse d'écouter, et la base efface le jeton quand Expo le déclare mort.
+ * Si un compte se connecte avant, il reprend le jeton (`rememberPushToken`).
+ */
+async function retryPushTokenRemoval() {
+  if (!storage.getString(PENDING_KEY) || useAuth.getState().status !== 'signedOut') return;
+  try {
+    // Sinon expo-notifications redemanderait un jeton au prochain démarrage.
+    await Notifications.setAutoServerRegistrationEnabledAsync(false);
+    await Notifications.unregisterForNotificationsAsync();
+    // Un compte connecté entre-temps a repris le jeton : ne pas effacer le sien.
+    if (storage.getString(PENDING_KEY)) clearPushToken();
+  } catch {
+    // Android a besoin du réseau : nouvel essai à son retour.
+  }
+}
+
+/** À appeler une fois au démarrage : essai à la déconnexion, à l'ouverture et au retour du réseau. */
+export function startPushTokenCleanup() {
+  useAuth.subscribe((state, previous) => {
+    if (state.status !== previous.status) void retryPushTokenRemoval();
+  });
+  onlineManager.subscribe(() => void retryPushTokenRemoval());
 }

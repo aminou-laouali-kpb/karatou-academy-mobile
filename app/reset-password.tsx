@@ -8,6 +8,7 @@ import type { AuthErrorKey } from '@/features/auth/authErrors';
 import { mapAuthError } from '@/features/auth/authErrors';
 import { FormError } from '@/features/auth/components';
 import { parseAuthParams } from '@/features/auth/deepLink';
+import { enterApp } from '@/features/auth/pendingLink';
 import { exchangeCode, updatePassword } from '@/features/auth/service';
 import { useAuth } from '@/features/auth/store';
 import { MIN_PASSWORD_LENGTH, validateNewPassword, type FieldError } from '@/features/auth/validation';
@@ -23,6 +24,8 @@ export default function ResetPasswordScreen() {
   const signedIn = useAuth((s) => s.status === 'signedIn');
   // Le lien n'est lu qu'une fois, au montage.
   const [parsed] = useState(() => parseAuthParams(params));
+  // Sans code ni récupération en cours, le lien ne prouve rien : pas de formulaire.
+  const [allowed] = useState(() => parsed.kind === 'code' || useAuth.getState().recovering);
   const [checking, setChecking] = useState(parsed.kind === 'code');
   const [linkError, setLinkError] = useState<AuthErrorKey | null>(() =>
     parsed.kind === 'error' ? mapAuthError({ code: parsed.code, message: parsed.description }) : null,
@@ -34,9 +37,8 @@ export default function ResetPasswordScreen() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (parsed.kind === 'error') return;
-    useAuth.getState().setRecovering(true);
     if (parsed.kind !== 'code') return;
+    useAuth.getState().setRecovering(true);
     void exchangeCode(parsed.code).then((result) => {
       if (!result.ok) setLinkError(result.error);
       setChecking(false);
@@ -51,13 +53,14 @@ export default function ResetPasswordScreen() {
     setLoading(true);
     const result = await updatePassword(password);
     setLoading(false);
-    if (result.ok) router.replace('/home');
+    if (result.ok) enterApp();
     else setError(result.error);
   };
 
   const leave = () => {
     useAuth.getState().setRecovering(false);
-    router.replace('/forgot-password');
+    if (signedIn) enterApp();
+    else router.replace('/forgot-password');
   };
 
   if (checking) {
@@ -70,12 +73,18 @@ export default function ResetPasswordScreen() {
     );
   }
 
-  if (linkError || !signedIn) {
+  if (linkError || !signedIn || !allowed) {
     return (
-      <Screen footer={<Button label={t('auth.forgot.submit')} onPress={leave} />}>
+      <Screen
+        footer={<Button label={signedIn ? t('notFound.action') : t('auth.forgot.submit')} onPress={leave} />}
+      >
         <View className="gap-3 pt-16">
           <Text variant="h1">{t('auth.reset.title')}</Text>
-          <FormError error={linkError ?? 'linkExpired'} />
+          {signedIn ? (
+            <Text variant="body">{t('auth.reset.linkUnusable')}</Text>
+          ) : (
+            <FormError error={linkError ?? 'linkExpired'} />
+          )}
         </View>
       </Screen>
     );
@@ -85,7 +94,18 @@ export default function ResetPasswordScreen() {
 
   return (
     <Screen
-      footer={<Button label={t('auth.reset.submit')} loading={loading} onPress={() => void submit()} />}
+      footer={
+        <>
+          <Button label={t('auth.reset.submit')} loading={loading} onPress={() => void submit()} />
+          <Button
+            testID="reset-cancel"
+            variant="ghost"
+            label={t('common.cancel')}
+            disabled={loading}
+            onPress={leave}
+          />
+        </>
+      }
     >
       <Text variant="h1">{t('auth.reset.title')}</Text>
       <View className="gap-4">

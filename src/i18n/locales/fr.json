@@ -16,7 +16,9 @@
     "or": "ou",
     "stepOf": "Étape {{current}} sur {{total}}",
     "offlineCached": "Hors ligne : contenu enregistré sur le téléphone.",
-    "offlineEmpty": "Hors ligne. Connecte-toi une première fois pour charger le contenu."
+    "offlineEmpty": "Hors ligne. Connecte-toi une première fois pour charger le contenu.",
+    "closeSheet": "Ferme ce panneau",
+    "percent": "{{percent}} %"
   },
   "language": {
     "label": "Langue",
@@ -25,7 +27,7 @@
     "ha": "Hausa",
     "dje": "Zarma",
     "beta": "Bêta",
-    "betaNotice": "Le zarma est en bêta : l'interface est en cours de traduction et les cours restent en français.",
+    "betaNotice": "Le zarma est en bêta : l'interface est en cours de traduction. Une leçon pilote est en zarma, les autres cours restent en français.",
     "poweredBy": "Hausa et zarma en partenariat avec Namu AI"
   },
   "languageName": {
@@ -214,7 +216,8 @@
       "title": "Choisis un nouveau mot de passe",
       "submit": "Enregistrer le mot de passe",
       "done": "Mot de passe modifié.",
-      "noSession": "Ce lien n'est plus valable. Demande un nouveau lien."
+      "noSession": "Ce lien n'est plus valable. Demande un nouveau lien.",
+      "linkUnusable": "Ce lien est incomplet ou a déjà servi. Ton mot de passe n'a pas changé."
     },
     "callback": {
       "working": "Connexion en cours…",
@@ -239,7 +242,13 @@
       "cancelled": "Connexion annulée.",
       "unknown": "Une erreur est survenue. Réessaie.",
       "adminAccount": "Un compte administrateur se supprime depuis le site web, par un autre administrateur.",
-      "accountInUse": "Ce compte gère encore une organisation. Écris au support pour le supprimer."
+      "accountInUse": "Ce compte gère encore une organisation. Écris au support pour le supprimer.",
+      "otherDevice": "Ton adresse est peut-être déjà confirmée : connecte-toi. Pour un mot de passe oublié, redemande le lien depuis ce téléphone."
+    },
+    "resend": {
+      "action": "Renvoyer l'e-mail",
+      "wait": "Renvoyer l'e-mail dans {{seconds}} s",
+      "sent": "E-mail renvoyé à {{email}}. Ouvre le lien sur ce téléphone."
     }
   },
   "tabs": {
@@ -253,7 +262,7 @@
     "greetingNoName": "Bonjour 👋",
     "continue": "Continuer",
     "startTitle": "Commence ta première leçon",
-    "continueTitle": "Reprends où tu t'es arrêté·e",
+    "continueTitle": "Reprends là où tu en étais",
     "lessonOf": "Leçon {{current}} sur {{total}}",
     "allDone": "Tu as terminé tous les modules. Bravo !",
     "explore": "Explorer le catalogue",
@@ -358,7 +367,8 @@
       "inProgress": "En cours",
       "done": "Terminés"
     },
-    "new": "Nouveau"
+    "new": "Nouveau",
+    "contentPartlyIn": "En partie en {{language}}"
   },
   "module": {
     "introVideo": "Vidéo d'introduction",
@@ -457,7 +467,9 @@
       "on": "Écoute en cours",
       "stop": "Arrêter l'écoute",
       "hint": "Lit l'étape à voix haute, puis les suivantes, avec la voix du téléphone. Aucune donnée utilisée.",
-      "noVoice": "Ton téléphone n'a pas de voix en {{language}}. Tu peux en ajouter une dans les réglages « Synthèse vocale » du téléphone."
+      "noVoice": "Ton téléphone n'a pas de voix en {{language}}. Tu peux en ajouter une dans les réglages « Synthèse vocale » du téléphone.",
+      "failed": "L'audio n'a pas pu être lu. Vérifie ta connexion, puis réessaie.",
+      "hintRecorded": "Lit l'étape à voix haute, puis les suivantes. Utilise des données : environ 250 Ko par minute."
     }
   },
   "lessonComplete": {
@@ -503,7 +515,10 @@
       "daily_goal": "Atteindre l'objectif du jour",
       "other": "Quête"
     },
-    "xpVideo": "Vidéo regardée"
+    "xpVideo": "Vidéo regardée",
+    "rejectedTitle": "Leçon non enregistrée",
+    "rejectedBody": "Cette leçon n'a pas pu être enregistrée, souvent parce que son contenu a changé. Refais-la pour gagner tes XP.",
+    "redo": "Refaire la leçon"
   },
   "downloads": {
     "title": "Téléchargements",
@@ -631,7 +646,8 @@
       "scanToVerify": "Scanne pour vérifier",
       "tagline": "Apprendre, pratiquer, réussir"
     },
-    "completedTrack": "a terminé avec succès le parcours"
+    "completedTrack": "a terminé avec succès le parcours",
+    "notFound": "Ce certificat est introuvable."
   },
   "league": {
     "weekTab": "Ligue de la semaine",
@@ -655,12 +671,12 @@
     "promotionZone": "Zone de promotion",
     "demotionZone": "Zone de relégation",
     "you": "Toi",
-    "hidden": "Apprenant·e",
+    "hidden": "Membre",
     "zone": {
       "promotion": "Zone de promotion",
       "demotion": "Zone de relégation"
     },
-    "rowLabel": "{{rank}}ᵉ, {{name}}, {{xp}} XP",
+    "rowLabel": "Rang {{rank}}, {{name}}, {{xp}} XP",
     "xp": "{{xp}} XP"
   },
   "review": {
@@ -675,7 +691,9 @@
     "homeHint": "Quelques minutes pour ne pas oublier.",
     "start": "Réviser",
     "offlineTitle": "Révision indisponible hors ligne",
-    "offlineBody": "Les cartes du jour se chargent avec une connexion. Tes leçons téléchargées restent disponibles."
+    "offlineBody": "Les cartes du jour se chargent avec une connexion. Tes leçons téléchargées restent disponibles.",
+    "quitTitle": "Quitter la révision ?",
+    "quitBody": "Les cartes déjà vues sont gardées. Les autres t'attendront."
   },
   "sync": {
     "pending_one": "{{count}} élément en attente de synchronisation",
@@ -683,7 +701,9 @@
     "synced": "Tout est synchronisé",
     "syncing": "Synchronisation en cours…",
     "waitingNetwork": "Envoi automatique au retour du réseau.",
-    "retry": "Réessayer maintenant"
+    "retry": "Réessayer maintenant",
+    "rejected_one": "{{count}} leçon n'a pas pu être enregistrée. Refais-la pour qu'elle compte.",
+    "rejected_other": "{{count}} leçons n'ont pas pu être enregistrées. Refais-les pour qu'elles comptent."
   },
   "reminders": {
     "title": "Rappels",
@@ -768,7 +788,8 @@
       "sheetPrice": "Prix prévu : {{price}}",
       "continue": "Continuer (ouvert pendant la bêta)",
       "haveCode": "J'ai un code partenaire ou une bourse"
-    }
+    },
+    "saveError": "Ce choix n'a pas été enregistré. Vérifie ta connexion, puis réessaie."
   },
   "notifications": {
     "newCourses": "Nouveaux cours",
@@ -825,8 +846,12 @@
       "title": "Réservé aux parents",
       "hint": "Pour quitter le mode Kids, un adulte répond à la question.",
       "question": "Combien font {{a}} × {{b}} ?",
-      "wrong": "Ce n'est pas la bonne réponse. Essaie la nouvelle question."
-    }
+      "wrong": "Ce n'est pas la bonne réponse. Essaie la nouvelle question.",
+      "actionHint": "Un adulte répond à la question pour continuer.",
+      "locked": "Trop d'essais. Fais une petite pause.",
+      "retryIn": "Nouvel essai dans {{seconds}} s"
+    },
+    "staysOn": "Le mode Kids reste activé sur ce téléphone. Un parent peut le quitter dans les paramètres."
   },
   "zarmaPilot": {
     "badge": "Pilote",
@@ -836,5 +861,10 @@
     "doneTitle": "Leçon terminée !",
     "doneBody": "C’est une leçon pilote : elle ne compte pas encore dans ta progression ni dans tes XP.",
     "back": "Retour aux cours"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Ce lien ne mène à aucune page de l'app. Retrouve tes cours depuis l'accueil.",
+    "action": "Aller à l'accueil"
   }
 }

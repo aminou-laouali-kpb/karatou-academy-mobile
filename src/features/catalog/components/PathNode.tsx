@@ -21,7 +21,7 @@ const OFFSETS = [0, 44, 0, -44];
 export const NODE_SIZE = 64;
 
 const STYLE = {
-  done: { bg: colors.gold[400], edge: colors.gold[700], icon: 'checkmark' as const, color: colors.white },
+  done: { bg: colors.gold[400], edge: colors.gold[700], icon: 'checkmark' as const, color: colors.blue[900] },
   current: { bg: colors.blue[500], edge: colors.blue[700], icon: 'play' as const, color: colors.white },
   available: { bg: colors.blue[500], edge: colors.blue[700], icon: 'play' as const, color: colors.white },
   locked: {
@@ -130,7 +130,7 @@ export function CertificateNode({ ready }: { ready: boolean }) {
           justifyContent: 'center',
         }}
       >
-        <Ionicons name="ribbon" size={32} color={ready ? colors.white : colors.gray[400]} />
+        <Ionicons name="ribbon" size={32} color={ready ? colors.blue[900] : colors.gray[400]} />
       </View>
       <Text variant="label" className="font-body-semibold">
         {t('module.certificate')}

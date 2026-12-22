@@ -7,10 +7,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Share, View } from 'react-native';
 
+import { PendingState } from '@/components/PendingState';
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { useCertificates } from '@/features/certificates/api';
 import { isTrackCertificate, verifyUrl } from '@/features/certificates/model';
-import { A4_LANDSCAPE, buildCertificateHtml } from '@/features/certificates/pdf';
+import { A4_LANDSCAPE, buildCertificateHtml, formatCertificateDate } from '@/features/certificates/pdf';
+import { useParentGate } from '@/features/kids/components';
+import { formatLocale } from '@/i18n/format';
 import { track } from '@/lib/analytics';
 import { colors } from '@/theme/tokens';
 
@@ -18,22 +21,33 @@ import { colors } from '@/theme/tokens';
 export default function CertificateScreen() {
   const { t, i18n } = useTranslation();
   const { uid } = useLocalSearchParams<{ uid: string }>();
-  const { data } = useCertificates();
-  const c = data?.find((x) => x.uid === uid);
+  const certificates = useCertificates();
+  const c = certificates.data?.find((x) => x.uid === uid);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfError, setPdfError] = useState(false);
+  // Mode Kids : partager ou ouvrir le navigateur demande un parent.
+  const { requireParent, gate } = useParentGate();
 
-  if (!c) {
+  if (gate) return gate;
+
+  if (!certificates.data) {
     return (
       <Screen back>
-        <Text variant="body">{t('common.error')}</Text>
+        <PendingState query={certificates} />
+      </Screen>
+    );
+  }
+  if (!c) {
+    return (
+      <Screen back footer={<Button label={t('common.retry')} onPress={() => void certificates.refetch()} />}>
+        <Text variant="body">{t('certificates.notFound')}</Text>
       </Screen>
     );
   }
 
   const url = verifyUrl(c.uid);
   const active = c.status === 'active';
-  const fmt = (iso: string) => new Date(iso).toLocaleDateString(i18n.language, { dateStyle: 'long' });
+  const fmt = (iso: string) => formatCertificateDate(iso, i18n.language);
 
   const share = async () => {
     const result = await Share.share({
@@ -61,7 +75,8 @@ export default function CertificateScreen() {
           tagline: t('certificates.pdf.tagline'),
           status: t(`certificates.status.${c.status}`),
         },
-        i18n.language,
+        // En zarma (bêta), les textes du certificat sont en français : le document le déclare.
+        formatLocale(i18n.language),
       );
       const { uri } = await Print.printToFileAsync({ html, ...A4_LANDSCAPE });
       if (!(await Sharing.isAvailableAsync())) throw new Error('sharing unavailable');
@@ -93,7 +108,11 @@ export default function CertificateScreen() {
               {t('certificates.pdf.error')}
             </Text>
           ) : null}
-          <Button testID="certificate-share" label={t('certificates.share')} onPress={() => void share()} />
+          <Button
+            testID="certificate-share"
+            label={t('certificates.share')}
+            onPress={() => requireParent(() => void share())}
+          />
           <Button
             testID="certificate-pdf"
             variant="secondary"
@@ -101,12 +120,12 @@ export default function CertificateScreen() {
             loading={pdfBusy}
             disabled={pdfBusy}
             icon={<Ionicons name="document-outline" size={20} color={colors.blue[700]} />}
-            onPress={() => void downloadPdf()}
+            onPress={() => requireParent(() => void downloadPdf())}
           />
           <Button
             variant="secondary"
             label={t('certificates.openVerify')}
-            onPress={() => void Linking.openURL(url)}
+            onPress={() => requireParent(() => void Linking.openURL(url))}
           />
         </>
       }

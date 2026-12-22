@@ -8,7 +8,7 @@
  * le client se contente de les inscrire, de les poser et d'envoyer les résultats.
  */
 
-import type { LessonContent } from './lessonContent';
+import { quizPosition, type LessonContent } from './lessonContent';
 import type { Step, StepResult } from './types';
 
 export type ReviewKind = 'glossary' | 'quiz';
@@ -56,10 +56,11 @@ export function enrollmentItems(
     seen.add(key);
     items.push({ itemKey: key, moduleSlug, courseId, kind: 'glossary' });
   }
-  lesson.quiz.forEach((_, index) => {
-    const result = results[`q${index + 1}`];
+  lesson.quiz.forEach((question, index) => {
+    const n = quizPosition(question, index);
+    const result = results[`q${n}`];
     if (result && result !== 'firstTry') {
-      items.push({ itemKey: quizKey(courseId, index + 1), moduleSlug, courseId, kind: 'quiz' });
+      items.push({ itemKey: quizKey(courseId, n), moduleSlug, courseId, kind: 'quiz' });
     }
   });
   return items.slice(0, MAX_ITEMS_PER_CALL);
@@ -97,7 +98,7 @@ export function reviewCard(item: ReviewItem, lesson: LessonContent, pool: string
   if (!parsed) return null;
 
   if (parsed.kind === 'quiz') {
-    const question = lesson.quiz[Number(parsed.ref) - 1];
+    const question = lesson.quiz.find((q, index) => quizPosition(q, index) === Number(parsed.ref));
     if (!question) return null;
     return {
       type: 'mcq',

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/features/auth/store';
-import { isLanguage } from '@/i18n';
+import { hasSavedLanguage, isLanguage, setLanguage } from '@/i18n';
 import type { Database } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 
@@ -50,8 +50,9 @@ export function useUpdateProfile() {
 }
 
 /**
- * Garde `profiles.preferred_language` aligné sur la langue choisie dans l'app,
- * pour que le web et les e-mails parlent la même langue que le mobile.
+ * Aligne la langue de l'app et `profiles.preferred_language`, pour que le web, les e-mails
+ * et le mobile parlent la même. Une langue choisie sur ce téléphone l'emporte et part au
+ * serveur ; sinon (langue du téléphone), celle du profil est adoptée à la première connexion.
  */
 export function useSyncPreferredLanguage() {
   const { i18n } = useTranslation();
@@ -59,7 +60,13 @@ export function useSyncPreferredLanguage() {
   const { mutate } = useUpdateProfile();
   const language = i18n.language;
   useEffect(() => {
-    if (!profile || !isLanguage(language) || profile.preferred_language === language) return;
+    if (!profile) return;
+    if (!hasSavedLanguage() && isLanguage(profile.preferred_language)) {
+      void setLanguage(profile.preferred_language);
+      return;
+    }
+    // Le zarma (bêta) n'est pas une langue de contenu : il ne part jamais au serveur.
+    if (!isLanguage(language) || profile.preferred_language === language) return;
     mutate({ preferred_language: language });
   }, [profile, language, mutate]);
 }

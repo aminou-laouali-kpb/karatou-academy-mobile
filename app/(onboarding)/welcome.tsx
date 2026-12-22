@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -20,8 +20,9 @@ export default function Welcome() {
       {/* Fond sombre : icônes de la barre d'état en clair. */}
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }}>
-        <View className="flex-1 justify-between px-6 py-8">
-          <LanguageSwitcher />
+        {/* Défile si le contenu dépasse (petit écran, grande police, textes longs en haoussa). */}
+        <ScrollView contentContainerClassName="flex-grow justify-between gap-8 px-6 py-8">
+          <LanguageSwitcher tone="onDark" />
 
           <View className="items-center gap-6">
             <View className="h-24 w-24 items-center justify-center rounded-xl bg-gold-400" accessible={false}>
@@ -58,7 +59,7 @@ export default function Welcome() {
               />
             )}
           </View>
-        </View>
+        </ScrollView>
       </SafeAreaView>
     </LinearGradient>
   );

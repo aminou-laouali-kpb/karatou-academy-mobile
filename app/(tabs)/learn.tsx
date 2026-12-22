@@ -3,11 +3,12 @@ import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
-import { Button, Card, Chip, Text, cn } from '@/components/ui';
+import { PendingState } from '@/components/PendingState';
+import { Button, Chip, Text, cn } from '@/components/ui';
 import { useCatalog, useProgress } from '@/features/catalog/api';
 import {
   CatalogFilterSheet,
@@ -24,7 +25,6 @@ import { TrackList } from '@/features/tracks/components/TrackList';
 import type { Module, ProgressRow } from '@/features/catalog/types';
 import { isLanguage } from '@/i18n';
 import { track } from '@/lib/analytics';
-import { useIsOffline } from '@/lib/network';
 import { colors } from '@/theme/tokens';
 
 /** Groupes repliés sous la liste : cours dans d'autres langues, cours sans vidéo. */
@@ -49,7 +49,6 @@ export default function LearnScreen() {
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const catalog = useCatalog();
   const { data: progress = NO_PROGRESS } = useProgress();
-  const offline = useIsOffline();
   const sheet = useRef<BottomSheetModal>(null);
   const [rubrique, setRubrique] = useState<string | null>(null);
   const [choices, setChoices] = useState<FilterChoices>(NO_FILTER_CHOICES);
@@ -126,6 +125,9 @@ export default function LearnScreen() {
     if (open) track('catalog_section_opened', { section, language: videoLanguage ?? 'all' });
     setOpened((current) => ({ ...current, [section]: open }));
   };
+
+  // Leçon pilote en zarma : embarquée dans l'app, donc visible même sans catalogue.
+  const pilot = showsZarmaPilot(i18n.language) ? <ZarmaPilotCard /> : null;
 
   const shownCount = sections.main.length || sections.otherLanguages.length + sections.noVideo.length;
 
@@ -216,27 +218,13 @@ export default function LearnScreen() {
 
       {tab === 'tracks' ? (
         <TrackList />
-      ) : catalog.isPending ? (
-        <View className="flex-1 items-center justify-center">
-          {offline ? (
-            <Text variant="body" className="px-8 text-center text-gray-500">
-              {t('common.offlineEmpty')}
-            </Text>
-          ) : (
-            <ActivityIndicator
-              size="large"
-              color={colors.blue[500]}
-              accessibilityLabel={t('common.loading')}
-            />
-          )}
-        </View>
-      ) : catalog.isError && !catalog.data ? (
-        <View className="flex-1 justify-center px-5">
-          <Card className="gap-3">
-            <Text variant="body">{t('common.error')}</Text>
-            <Button variant="secondary" label={t('common.retry')} onPress={() => void catalog.refetch()} />
-          </Card>
-        </View>
+      ) : !catalog.data ? (
+        <ScrollView contentContainerClassName="flex-grow gap-4 px-5 pb-10 pt-2">
+          {pilot}
+          <View className="flex-1 justify-center">
+            <PendingState query={catalog} />
+          </View>
+        </ScrollView>
       ) : (
         <FlatList
           data={rows}
@@ -248,7 +236,7 @@ export default function LearnScreen() {
           ListHeaderComponent={
             <View className="gap-4">
               <OfflineBanner />
-              {showsZarmaPilot(i18n.language) ? <ZarmaPilotCard /> : null}
+              {pilot}
             </View>
           }
           ListEmptyComponent={

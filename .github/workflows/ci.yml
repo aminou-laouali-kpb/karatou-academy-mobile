@@ -23,3 +23,5 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --ci --coverage
+      # Bundle de production : attrape ce que les tests ne voient pas (import ou image manquants).
+      - run: npx expo export --platform android

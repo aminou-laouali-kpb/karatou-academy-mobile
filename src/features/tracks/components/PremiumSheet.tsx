@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button, Sheet, Text } from '@/components/ui';
+import { formatLocale } from '@/i18n/format';
 
 import type { Track } from '../model';
 
 /** Prix lisible : « 5 000 FCFA » pour le franc CFA, sinon montant + devise. */
-export function formatTrackPrice(price: NonNullable<Track['price']>, locale: string): string {
-  const amount = price.amount.toLocaleString(locale);
+export function formatTrackPrice(price: NonNullable<Track['price']>, uiLanguage: string): string {
+  const amount = price.amount.toLocaleString(formatLocale(uiLanguage));
   return price.currency === 'XOF' ? `${amount} FCFA` : `${amount} ${price.currency}`;
 }
 

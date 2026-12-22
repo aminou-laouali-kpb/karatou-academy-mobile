@@ -8,6 +8,7 @@ import { useCatalog, useProgress } from '@/features/catalog/api';
 import { languageFirst } from '@/features/catalog/filters';
 import { continueTarget } from '@/features/catalog/path';
 import { useLearnerHome } from '@/features/gamification/api';
+import { useIsKidsMode } from '@/features/kids/store';
 import { useOnboarding } from '@/features/onboarding/store';
 import { isLanguage } from '@/i18n';
 import { track } from '@/lib/analytics';
@@ -63,10 +64,12 @@ export function useAskReminderPermissionOnce(when: boolean) {
 /**
  * Applique le plan de rappels (logique pure dans `plan.ts`) : au démarrage, au
  * retour dans l'app, après chaque leçon (l'accueil est rechargé), au changement
- * de réglage ou de langue. Sans permission, rien n'est programmé ; déconnecté, tout est retiré.
+ * de réglage, de langue ou de mode Kids (ni série en danger, ni relance pour un enfant).
+ * Sans permission, rien n'est programmé ; déconnecté, tout est retiré.
  */
 export function useReminders() {
   const signedIn = useAuth((s) => s.status === 'signedIn');
+  const kids = useIsKidsMode();
   const { enabled, time } = useReminderPrefs();
   const permission = useReminderSettings((s) => s.permission);
   const { data: home } = useLearnerHome();
@@ -116,8 +119,9 @@ export function useReminders() {
               time,
               home: streakStatus ? { streakStatus, streakCurrent, goalReached } : null,
               now,
+              kids,
             }),
-            ...planComebacks({ enabled, time, now }),
+            ...(kids ? [] : planComebacks({ enabled, time, now })),
           ].sort((a, b) => a.date.getTime() - b.date.getTime())
         : [];
     const signature = `${planSignature(plan, lang)}|${next?.moduleSlug ?? ''}:${next?.title ?? ''}`;
@@ -128,7 +132,7 @@ export function useReminders() {
       applied.current = null;
       Sentry.captureException(error, { extra: { kind: 'reminders' } });
     });
-  }, [signedIn, permission, enabled, time, streakStatus, streakCurrent, goalReached, lang, tick, next]);
+  }, [signedIn, kids, permission, enabled, time, streakStatus, streakCurrent, goalReached, lang, tick, next]);
 }
 
 /**
