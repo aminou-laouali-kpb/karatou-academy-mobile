@@ -11,11 +11,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Button, ProgressBar, Screen, Text } from '@/components/ui';
 import { useCatalog, useProgress } from '@/features/catalog/api';
+import {
+  ContentLanguagePill,
+  useContentLanguageText,
+} from '@/features/catalog/components/ContentLanguagePill';
 import { IntroVideo } from '@/features/catalog/components/IntroVideo';
 import { LessonSheet } from '@/features/catalog/components/LessonSheet';
 import { CertificateNode, PathNode } from '@/features/catalog/components/PathNode';
 import { introVideoFor } from '@/features/catalog/localize';
 import { buildPath, completedSet, type PathNode as PathNodeModel } from '@/features/catalog/path';
+import type { Module } from '@/features/catalog/types';
+import { useIsKidsMode } from '@/features/kids/store';
 import { courseUrl, shareMessage } from '@/features/share/share';
 import { isLanguage } from '@/i18n';
 import { track } from '@/lib/analytics';
@@ -28,6 +34,7 @@ export default function ModuleScreen() {
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
   const insets = useSafeAreaInsets();
   const { slug } = useLocalSearchParams<{ slug: string }>();
+  const kids = useIsKidsMode();
   const catalog = useCatalog();
   const { data: progress = [] } = useProgress();
   const sheet = useRef<BottomSheetModal>(null);
@@ -95,21 +102,24 @@ export default function ModuleScreen() {
                 >
                   <Ionicons name="chevron-back" size={26} color={colors.white} />
                 </Pressable>
-                <Pressable
-                  testID="module-share"
-                  accessibilityRole="button"
-                  accessibilityLabel={t('share.course')}
-                  onPress={() =>
-                    void shareMessage(
-                      t('share.courseMessage', { title: module.title, url: courseUrl(module.slug) }),
-                    ).then((channel) => {
-                      if (channel !== 'cancelled') track('course_shared', { module: module.slug, channel });
-                    })
-                  }
-                  className="h-11 w-11 items-center justify-center"
-                >
-                  <Ionicons name="logo-whatsapp" size={24} color={colors.white} />
-                </Pressable>
+                {/* Mode Kids : pas de message envoyé hors de l'app. */}
+                {kids ? null : (
+                  <Pressable
+                    testID="module-share"
+                    accessibilityRole="button"
+                    accessibilityLabel={t('share.course')}
+                    onPress={() =>
+                      void shareMessage(
+                        t('share.courseMessage', { title: module.title, url: courseUrl(module.slug) }),
+                      ).then((channel) => {
+                        if (channel !== 'cancelled') track('course_shared', { module: module.slug, channel });
+                      })
+                    }
+                    className="h-11 w-11 items-center justify-center"
+                  >
+                    <Ionicons name="logo-whatsapp" size={24} color={colors.white} />
+                  </Pressable>
+                )}
               </View>
               <View className="gap-2 px-5">
                 <Text
@@ -123,10 +133,11 @@ export default function ModuleScreen() {
                   {module.title}
                 </Text>
                 {module.subtitle ? (
-                  <Text variant="body" className="text-white/90">
+                  <Text variant="body" className="text-white">
                     {module.subtitle}
                   </Text>
                 ) : null}
+                <ModuleLanguage module={module} />
                 <View className="gap-1 pt-2">
                   <ProgressBar value={path.progress} tone="gold" className="bg-white/25" />
                   <Text variant="meta" className="text-white">
@@ -178,6 +189,10 @@ export default function ModuleScreen() {
       />
     </View>
   );
+}
+
+function ModuleLanguage({ module }: { module: Module }) {
+  return <ContentLanguagePill text={useContentLanguageText(module)} />;
 }
 
 /** Espace vertical entre deux nœuds du parcours (équivalent de l'ancien gap-5). */

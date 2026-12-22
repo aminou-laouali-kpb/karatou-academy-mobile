@@ -67,4 +67,12 @@ describe('zarma (bêta, traduction partielle)', () => {
     );
     expect(mismatched).toEqual([]);
   });
+
+  // Choisir le zarma sur l'accueil ne doit pas ramener au français avant le premier cours.
+  it.each(['welcome', 'language', 'onboarding'])('couvre tout le démarrage : %s', (section) => {
+    const missing = reference.filter(
+      (k) => k.startsWith(`${section}.`) && !k.startsWith('welcome.dev') && !keys.includes(k),
+    );
+    expect(missing).toEqual([]);
+  });
 });

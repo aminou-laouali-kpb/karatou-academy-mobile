@@ -1,4 +1,4 @@
-import type { LessonContent } from './lessonContent';
+import { quizPosition, type LessonContent } from './lessonContent';
 import type { Lang, Step } from './types';
 
 /** Nombre de mots visé par carte « explication » (fiche §6.3). */
@@ -99,7 +99,7 @@ export function lessonToSteps(lesson: LessonContent, options: LessonToStepsOptio
 
   const quiz = lesson.quiz.map((question, index) => ({
     type: 'mcq' as const,
-    id: `q${index + 1}`,
+    id: `q${quizPosition(question, index)}`,
     prompt: question.question,
     options: question.options,
     answer: question.answer,

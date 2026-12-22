@@ -1,5 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, View } from 'react-native';
 
@@ -7,6 +9,8 @@ import { Text } from '@/components/ui';
 import { cn } from '@/components/ui/cn';
 import type { Step } from '@/lesson-engine';
 import { colors } from '@/theme/tokens';
+
+import { EmojiText } from './common';
 
 type Of<T extends Step['type']> = Extract<Step, { type: T }>;
 
@@ -18,14 +22,16 @@ export function IntroStep({ step, number }: { step: Of<'intro'>; number?: number
         {number ? <Text variant="eyebrow">{t('lesson.lessonNumber', { number })}</Text> : null}
         <Text variant="h1">{step.title}</Text>
         <View className="self-start rounded-full bg-blue-50 px-3 py-1">
-          <Text variant="label" className="text-blue-700">
-            ⏱ {t('lesson.minutes', { count: step.estMinutes })}
-          </Text>
+          <EmojiText emoji="⏱" variant="label" className="text-blue-700">
+            {t('lesson.minutes', { count: step.estMinutes })}
+          </EmojiText>
         </View>
       </View>
       {step.objective ? (
         <View className="gap-2 rounded-lg border-2 border-gray-200 bg-white p-4">
-          <Text variant="eyebrow">🎯 {t('lesson.objective')}</Text>
+          <EmojiText emoji="🎯" variant="eyebrow">
+            {t('lesson.objective')}
+          </EmojiText>
           <Text variant="body-lg">{step.objective}</Text>
         </View>
       ) : null}
@@ -34,12 +40,26 @@ export function IntroStep({ step, number }: { step: Of<'intro'>; number?: number
 }
 
 export function ExplainStep({ step }: { step: Of<'explain'> }) {
+  // Hors ligne sans copie, ou image retirée : pas de cadre vide.
+  const [imageFailed, setImageFailed] = useState(false);
   return (
     <View className="gap-4 pt-4">
       {step.title ? <Text variant="h2">{step.title}</Text> : null}
       <Text variant="body-lg" className="leading-[28px]">
         {step.body}
       </Text>
+      {step.imageUrl && !imageFailed ? (
+        // Chargée à l'affichage de l'étape seulement, puis gardée sur le disque (data chère).
+        // Le format n'a pas de texte de remplacement : le texte de l'étape doit suffire.
+        <Image
+          testID="explain-image"
+          source={{ uri: step.imageUrl }}
+          style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 12 }}
+          contentFit="contain"
+          cachePolicy="memory-disk"
+          onError={() => setImageFailed(true)}
+        />
+      ) : null}
     </View>
   );
 }
@@ -50,22 +70,24 @@ export function PredictRevealStep({ step, revealed }: { step: Of<'predict_reveal
     <View className="gap-4 pt-4">
       {step.title ? <Text variant="h2">{step.title}</Text> : null}
       <View className="gap-2 rounded-lg border-2 border-orange-500 bg-orange-50 p-4">
-        <Text variant="eyebrow" className="text-orange-700">
-          🧩 {t('lesson.challenge')}
-        </Text>
+        <EmojiText emoji="🧩" variant="eyebrow" className="text-orange-700">
+          {t('lesson.challenge')}
+        </EmojiText>
         <Text variant="body-lg">{step.challenge}</Text>
       </View>
       {revealed ? (
         <>
           <View className="gap-2 rounded-lg border-2 border-emerald-500 bg-emerald-50 p-4">
-            <Text variant="eyebrow" className="text-emerald-700">
-              💡 {t('lesson.solution')}
-            </Text>
+            <EmojiText emoji="💡" variant="eyebrow" className="text-emerald-700">
+              {t('lesson.solution')}
+            </EmojiText>
             <Text variant="body-lg">{step.solution}</Text>
           </View>
           {step.impact ? (
             <View className="gap-2 rounded-lg border-2 border-gray-200 bg-white p-4">
-              <Text variant="eyebrow">📈 {t('lesson.impact')}</Text>
+              <EmojiText emoji="📈" variant="eyebrow">
+                {t('lesson.impact')}
+              </EmojiText>
               <Text variant="body">{step.impact}</Text>
             </View>
           ) : null}
@@ -92,7 +114,9 @@ export function ChecklistStep({
   return (
     <View className="gap-4 pt-4">
       <View className="gap-2">
-        <Text variant="eyebrow">✍️ {t('lesson.practice')}</Text>
+        <EmojiText emoji="✍️" variant="eyebrow">
+          {t('lesson.practice')}
+        </EmojiText>
         {step.title ? <Text variant="h2">{step.title}</Text> : null}
       </View>
       <View className="gap-3">
@@ -127,15 +151,18 @@ export function ChecklistStep({
       </View>
       {step.observation ? (
         <View className="gap-2 rounded-lg bg-blue-50 p-4">
-          <Text variant="eyebrow" className="text-blue-700">
-            👀 {t('lesson.observation')}
-          </Text>
+          <EmojiText emoji="👀" variant="eyebrow" className="text-blue-700">
+            {t('lesson.observation')}
+          </EmojiText>
           <Text variant="body">{step.observation}</Text>
         </View>
       ) : null}
     </View>
   );
 }
+
+/** Pause de frappe après laquelle la réponse est enregistrée. */
+const SAVE_DELAY_MS = 500;
 
 export function ReflectionStep({
   step,
@@ -144,19 +171,38 @@ export function ReflectionStep({
 }: {
   step: Of<'reflection'>;
   value: string;
+  /** Enregistre la réponse : après une pause de frappe, puis en quittant le champ ou l'étape. */
   onChange: (text: string) => void;
 }) {
   const { t } = useTranslation();
+  // Texte local : l'enregistrer réécrit toute la leçon en cours, trop lent à chaque touche.
+  const [text, setText] = useState(value);
+  const unsaved = useRef<(() => void) | null>(null);
+  const save = useCallback(() => {
+    unsaved.current?.();
+    unsaved.current = null;
+  }, []);
+  useEffect(() => {
+    const timer = setTimeout(save, SAVE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [text, save]);
+  useEffect(() => save, [save]);
   return (
     <View className="gap-4 pt-4">
-      <Text variant="eyebrow">💭 {t('lesson.reflection')}</Text>
+      <EmojiText emoji="💭" variant="eyebrow">
+        {t('lesson.reflection')}
+      </EmojiText>
       {/* Les questions de réflexion sont souvent longues : texte courant, pas un titre. */}
       <Text variant="body-lg" className="font-body-semibold leading-[28px]">
         {step.prompt}
       </Text>
       <TextInput
-        value={value}
-        onChangeText={onChange}
+        value={text}
+        onChangeText={(next) => {
+          setText(next);
+          unsaved.current = () => onChange(next);
+        }}
+        onBlur={save}
         multiline
         textAlignVertical="top"
         placeholder={t('lesson.reflectionPlaceholder')}
@@ -165,7 +211,9 @@ export function ReflectionStep({
         maxLength={2000}
         className="min-h-[140px] rounded-lg border-2 border-gray-200 bg-white p-4 font-body text-body text-gray-900"
       />
-      <Text variant="meta">🔒 {t('lesson.reflectionPrivate')}</Text>
+      <EmojiText emoji="🔒" variant="meta">
+        {t('lesson.reflectionPrivate')}
+      </EmojiText>
     </View>
   );
 }
@@ -174,7 +222,9 @@ export function RecapStep({ step }: { step: Of<'recap'> }) {
   const { t } = useTranslation();
   return (
     <View className="gap-4 pt-4">
-      <Text variant="h2">⭐ {t('lesson.recap')}</Text>
+      <EmojiText emoji="⭐" variant="h2">
+        {t('lesson.recap')}
+      </EmojiText>
       <View className="gap-3">
         {step.points.map((point, index) => (
           <View key={index} className="flex-row items-start gap-3 rounded-lg bg-white p-4">

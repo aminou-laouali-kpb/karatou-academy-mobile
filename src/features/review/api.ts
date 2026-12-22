@@ -6,7 +6,15 @@ import type { Language } from '@/i18n';
 import { reviewCard, SESSION_SIZE, type CardText, type ReviewItem, type Step } from '@/lesson-engine';
 import { supabase } from '@/lib/supabase';
 
-export type ReviewDeck = { items: ReviewItem[]; steps: Step[] };
+export type ReviewDeck = {
+  items: ReviewItem[];
+  steps: Step[];
+  /**
+   * Langue de chaque carte (clé de l'élément) : une leçon peut n'exister qu'en haoussa.
+   * Absente d'un paquet mis en cache par une version plus ancienne de l'app.
+   */
+  langs?: Record<string, Language>;
+};
 
 const localToday = () => {
   const d = new Date();
@@ -48,25 +56,27 @@ export function useReviewDeck(lang: Language, text: CardText, today?: string | n
         await Promise.all(
           courseIds.map(async (id) => {
             const body = await client.fetchQuery(lessonQueryOptions(id, lang)).catch(() => null);
-            return [id, body?.body ?? null] as const;
+            return [id, body] as const;
           }),
         ),
       );
       // Leurres des cartes de glossaire : les définitions de toutes les leçons de la session.
-      const pool = [...bodies.values()].flatMap((b) => b?.glossary.map((g) => g.definition) ?? []);
+      const pool = [...bodies.values()].flatMap((b) => b?.body.glossary.map((g) => g.definition) ?? []);
 
       const kept: ReviewItem[] = [];
       const steps: Step[] = [];
+      const langs: Record<string, Language> = {};
       for (const item of items) {
         if (kept.length >= SESSION_SIZE) break;
-        const body = bodies.get(item.courseId);
-        const step = body ? reviewCard(item, body, pool, text) : null;
-        if (step) {
+        const lesson = bodies.get(item.courseId);
+        const step = lesson ? reviewCard(item, lesson.body, pool, text) : null;
+        if (lesson && step) {
           kept.push(item);
           steps.push(step);
+          langs[item.itemKey] = lesson.bodyLang;
         }
       }
-      return { items: kept, steps };
+      return { items: kept, steps, langs };
     },
   });
 }

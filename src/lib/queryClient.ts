@@ -1,5 +1,6 @@
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import { focusManager, QueryClient } from '@tanstack/react-query';
+import type { PersistedClient, Persister } from '@tanstack/react-query-persist-client';
 import { AppState, Platform } from 'react-native';
 
 import { storage } from './storage';
@@ -44,13 +45,60 @@ export function shouldPersistQuery(query: { state: { status: string; data: unkno
   return query.state.status === 'success' || query.state.data !== undefined;
 }
 
-/** Persiste le cache TanStack Query dans MMKV (catalogue lisible en mode avion). */
-export const queryPersister = createSyncStoragePersister({
+const CACHE_KEY = 'REACT_QUERY_OFFLINE_CACHE';
+
+/**
+ * Délai minimal entre deux enregistrements du cache. Chacun écrit tout le cache d'un
+ * bloc, leçons téléchargées comprises : à 1 s (valeur par défaut), un téléphone
+ * d'entrée de gamme passerait son temps à le réécrire.
+ */
+export const PERSIST_THROTTLE_MS = 5000;
+
+/** Dernier état du cache, pas encore écrit. */
+let unsaved: PersistedClient | null = null;
+
+const throttledPersister = createSyncStoragePersister({
+  key: CACHE_KEY,
+  throttleTime: PERSIST_THROTTLE_MS,
   storage: {
     getItem: (key) => storage.getString(key) ?? null,
-    setItem: (key, value) => storage.set(key, value),
+    setItem: (key, value) => {
+      storage.set(key, value);
+      unsaved = null;
+    },
     removeItem: (key) => {
       storage.remove(key);
+      unsaved = null;
     },
   },
 });
+
+/** Persiste le cache TanStack Query dans MMKV (catalogue lisible en mode avion). */
+export const queryPersister: Persister = {
+  ...throttledPersister,
+  persistClient: (client) => {
+    unsaved = client;
+    return throttledPersister.persistClient(client);
+  },
+};
+
+/**
+ * Écrit tout de suite ce qui attend le délai : l'app peut être tuée en arrière-plan, et
+ * une leçon tout juste téléchargée doit s'ouvrir au prochain lancement. Sans rien en
+ * attente (cache pas encore relu au démarrage), n'écrit rien.
+ */
+export function flushQueryCache() {
+  if (!unsaved) return;
+  try {
+    storage.set(CACHE_KEY, JSON.stringify(unsaved));
+    unsaved = null;
+  } catch {
+    // Stockage plein : comme pour l'enregistrement différé, le cache reste en mémoire.
+  }
+}
+
+if (Platform.OS !== 'web') {
+  AppState.addEventListener('change', (state) => {
+    if (state === 'background') flushQueryCache();
+  });
+}

@@ -1,18 +1,27 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Crypto from 'expo-crypto';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, View } from 'react-native';
 
 import { Shell, StepView } from '@/components/lesson/LessonPlayer';
 import { Button, ProgressBar, Text } from '@/components/ui';
+import { ContentLanguage } from '@/components/ui/Text';
 import { useAuth } from '@/features/auth/store';
 import { useLearnerHome } from '@/features/gamification/api';
 import { offlineQueue, syncQueue } from '@/features/lesson/queue';
 import { useReviewDeck } from '@/features/review/api';
 import { isLanguage, type Language } from '@/i18n';
-import { currentStep, reviewResults, startSession, type Session } from '@/lesson-engine';
+import {
+  baseId,
+  currentStep,
+  progressOf,
+  progressSteps,
+  reviewResults,
+  startSession,
+  type Session,
+} from '@/lesson-engine';
 import { track } from '@/lib/analytics';
 import { colors } from '@/theme/tokens';
 
@@ -27,7 +36,53 @@ export default function ReviewScreen() {
   const [session, setSession] = useState<Session | null>(null);
   const [done, setDone] = useState<{ correct: number; total: number } | null>(null);
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+  /** Vrai dès que les réponses sont dans la file : un double appui ne les envoie pas deux fois. */
+  const recorded = useRef(false);
+
+  // Cartes répondues, mises dans la file hors ligne.
+  const items = deck.data?.items;
+  const record = useCallback(
+    (played: Session) => {
+      const results = reviewResults(items ?? [], played.results);
+      if (userId && results.length > 0) {
+        offlineQueue.enqueue({
+          id: Crypto.randomUUID(),
+          kind: 'review_session',
+          userId,
+          payload: { results, finishedAt: new Date().toISOString() },
+        });
+        void syncQueue();
+      }
+      recorded.current = true;
+      return results;
+    },
+    [items, userId],
+  );
+
+  // Quitter en cours de route : on demande, et les cartes déjà vues ne sont pas perdues.
+  const close = useCallback(() => {
+    const leave = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+    if (!session || done || Object.keys(session.results).length === 0) return leave();
+    Alert.alert(t('review.quitTitle'), t('review.quitBody'), [
+      { text: t('lesson.quitCancel'), style: 'cancel' },
+      {
+        text: t('lesson.quitConfirm'),
+        style: 'destructive',
+        onPress: () => {
+          if (!recorded.current) record(session);
+          leave();
+        },
+      },
+    ]);
+  }, [done, record, session, t]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      close();
+      return true;
+    });
+    return () => sub.remove();
+  }, [close]);
 
   if (done) {
     return (
@@ -100,46 +155,41 @@ export default function ReviewScreen() {
     );
   }
 
-  const { items, steps } = deck.data;
+  const { steps, langs } = deck.data;
   // La durée ne compte pas en révision : horodatage neutre, le rendu reste pur.
   const active = session ?? startSession(steps, 0);
   const step = currentStep(active);
 
   const finish = (finished: Session) => {
-    const results = reviewResults(items, finished.results);
-    if (userId && results.length > 0) {
-      offlineQueue.enqueue({
-        id: Crypto.randomUUID(),
-        kind: 'review_session',
-        userId,
-        payload: { results, finishedAt: new Date().toISOString() },
-      });
-      void syncQueue();
-    }
+    if (recorded.current) return;
+    const results = record(finished);
     track('review_session_completed', { cards: results.length });
     setDone({ correct: results.filter((r) => r.correct).length, total: results.length });
   };
 
   if (!step) return null;
+  const { done: seen, total } = progressSteps(active);
   return (
-    <Shell
-      onClose={close}
-      progress={
-        <ProgressBar
-          value={active.index / active.steps.length}
-          accessibilityLabel={t('lesson.progress', { current: active.index + 1, total: active.steps.length })}
+    <ContentLanguage value={langs?.[baseId(step.id)] ?? lang}>
+      <Shell
+        onClose={close}
+        progress={
+          <ProgressBar
+            value={progressOf(active)}
+            accessibilityLabel={t('lesson.progress', { current: seen + 1, total })}
+          />
+        }
+      >
+        <StepView
+          key={`${active.index}-${step.id}`}
+          session={active}
+          lang={lang}
+          reflectionKey="review"
+          hideXp
+          onUpdate={setSession}
+          onFinish={finish}
         />
-      }
-    >
-      <StepView
-        key={`${active.index}-${step.id}`}
-        session={active}
-        lang={lang}
-        reflectionKey="review"
-        hideXp
-        onUpdate={setSession}
-        onFinish={finish}
-      />
-    </Shell>
+      </Shell>
+    </ContentLanguage>
   );
 }

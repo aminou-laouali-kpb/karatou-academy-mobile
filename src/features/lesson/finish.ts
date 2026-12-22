@@ -21,7 +21,7 @@ type FinishInput = {
   title: string;
   lang: string;
   session: Session;
-  /** Corps de la leçon jouée : ses termes et questions ratées vont au paquet de révision. */
+  /** Corps de la leçon jouée : son quiz, et ses termes et questions ratées pour la révision. */
   body?: LessonContent;
   /** La leçon n'était pas encore cochée (web ou mobile). */
   firstCompletion: boolean;
@@ -40,7 +40,7 @@ export function finishLesson(input: FinishInput): LessonSummary {
   const now = input.now ?? new Date();
   const results = resultsOf(input.session);
   const attemptId = Crypto.randomUUID();
-  const passed = !input.firstCompletion || quizPassed(input.session);
+  const passed = !input.firstCompletion || quizPassed(input.session, input.body?.quizKey);
   if (input.send !== false) enqueueAttempt(attemptId, input, now, passed);
   const xp = estimateXp(results, input.firstCompletion, input.session.videoWatched === true);
   return {
@@ -68,7 +68,7 @@ function enqueueAttempt(attemptId: string, input: FinishInput, now: Date, passed
       courseId: input.courseId,
       lang: input.lang,
       results: input.session.results,
-      quizAnswers: quizAnswers(input.session),
+      quizAnswers: quizAnswers(input.session, input.body?.quizKey?.length),
       quizPassed: passed,
       videoWatched: input.session.videoWatched === true,
       reviewItems: input.body

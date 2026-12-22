@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
 import type { Module } from '@/features/catalog/types';
+import { flushQueryCache } from '@/lib/queryClient';
 
 import { downloadModule, removeModule, type DownloadProgress } from './service';
 import { useDownloads } from './store';
@@ -26,6 +27,8 @@ export function useModuleDownload(module: Pick<Module, 'slug' | 'title' | 'emoji
       const entry = await downloadModule(queryClient, module, (progress) =>
         setState({ status: 'downloading', progress }),
       );
+      // Les leçons d'abord : le module n'est marqué téléchargé qu'une fois sur le téléphone.
+      flushQueryCache();
       save(entry);
       setState({ status: 'done' });
     } catch {

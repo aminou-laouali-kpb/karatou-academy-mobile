@@ -16,6 +16,8 @@ export type Streak = {
   freezes: number;
   /** Jour local de l'apprenant (AAAA-MM-JJ), selon son fuseau côté serveur. */
   today: string | null;
+  /** Dernier jour actif (AAAA-MM-JJ). Absent d'un cache enregistré par une version plus ancienne. */
+  lastActive?: string;
 };
 
 export type LearnerHome = {
@@ -30,6 +32,8 @@ export type LearnerHome = {
   lessonsCompleted: number;
   reviewsDue: number;
   badges: { earned: number; total: number };
+  /** Fuseau de l'apprenant côté serveur. Absent d'un cache enregistré par une version plus ancienne. */
+  timezone?: string;
 };
 
 export type CalendarDay = { day: string; active: boolean; frozen: boolean; xp: number };
@@ -75,6 +79,7 @@ export function parseStreak(value: unknown): Streak {
     longest: num(s?.longest),
     freezes: num(s?.freezes),
     today: str(s?.today) || null,
+    lastActive: str(s?.last_active_date) || undefined,
   };
 }
 
@@ -111,6 +116,100 @@ export function parseLearnerHome(data: unknown): LearnerHome | null {
     lessonsCompleted: num(d.lessons_completed),
     reviewsDue: num(d.reviews_due),
     badges: { earned: num(badges?.earned), total: num(badges?.total) },
+    timezone: str(stats.timezone) || undefined,
+  };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const pad = (n: number | string) => String(n).padStart(2, '0');
+
+/** Date AAAA-MM-JJ d'un instant dans un fuseau IANA, sinon dans celui du téléphone. */
+export function localDay(at: number, timezone?: string): string {
+  const date = new Date(at);
+  if (timezone) {
+    try {
+      const text = date.toLocaleDateString('en-US', {
+        timeZone: timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+      const match = /(\d{1,2})\D+(\d{1,2})\D+(\d{4})/.exec(text);
+      if (match) return `${match[3]}-${pad(match[1]!)}-${pad(match[2]!)}`;
+    } catch {
+      // Fuseau inconnu du téléphone : son propre jour.
+    }
+  }
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+const addDays = (day: string, count: number) =>
+  new Date(Date.parse(day) + count * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * Accueil tel qu'il est à l'instant `now`, à partir d'une réponse reçue à `receivedAt`
+ * (cache lu après minuit ou après des jours hors ligne). Si le jour a changé, l'objectif
+ * repart de zéro, les quêtes d'hier disparaissent (le serveur en tire d'autres) et la série
+ * suit la règle du serveur (`karatou_streak_json`) : en danger tant que les jours manqués
+ * sont couverts par les gels, perdue ensuite. `activity` : instants des leçons terminées
+ * qui attendent d'être envoyées (le serveur les compte à leur date, jusqu'à 72 h).
+ *
+ * On compte les jours écoulés depuis la réponse, dans le fuseau du serveur, au lieu de
+ * comparer sa date à celle du téléphone : une horloge mal réglée ne fausse rien.
+ */
+export function homeAt(
+  home: LearnerHome,
+  receivedAt: number,
+  now: number,
+  activity: number[] = [],
+): LearnerHome {
+  const received = localDay(receivedAt, home.timezone);
+  const snapshot = home.streak.today ?? received;
+  const dayOf = (at: number) => addDays(snapshot, daysBetween(received, localDay(at, home.timezone)));
+  const today = dayOf(Math.max(now, receivedAt));
+  const newDay = today !== snapshot;
+  if (!newDay && activity.length === 0) return home;
+  return {
+    ...home,
+    streak: streakAt({ ...home.streak, today: snapshot }, today, activity.map(dayOf)),
+    ...(newDay ? { dailyGoal: { ...home.dailyGoal, earned: 0, reached: false }, quests: [] } : {}),
+  };
+}
+
+function streakAt(streak: Streak & { today: string }, today: string, activeDays: string[]): Streak {
+  let { current, freezes } = streak;
+  // Cache d'une version plus ancienne : le statut dit déjà si le dernier jour actif était
+  // celui de la réponse ou, au mieux, la veille.
+  let last =
+    streak.lastActive ??
+    (streak.status === 'active'
+      ? streak.today
+      : streak.status === 'at_risk'
+        ? addDays(streak.today, -1)
+        : null);
+
+  for (const day of [...activeDays].sort()) {
+    if (day > today || (last !== null && day <= last)) continue;
+    const missed = last === null ? 0 : daysBetween(last, day) - 1;
+    const holds = current > 0 && missed <= freezes;
+    current = holds ? current + 1 : 1;
+    if (holds) freezes -= missed;
+    last = day;
+  }
+
+  if (last === null) return { ...streak, today };
+  const missed = daysBetween(last, today) - 1;
+  const status = missed < 0 ? 'active' : missed <= freezes ? 'at_risk' : 'broken';
+  return {
+    ...streak,
+    status,
+    current: status === 'broken' ? 0 : current,
+    longest: Math.max(streak.longest, current),
+    freezes,
+    today,
+    lastActive: last,
   };
 }
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 
 import i18n from '@/i18n';
@@ -6,6 +6,7 @@ import { initialDraft, type Draft, type Phase, type Step } from '@/lesson-engine
 import { SAMPLE_ORDER, SAMPLE_STEPS } from '@/lesson-engine/samples/steps';
 
 import { FeedbackPanel } from '../FeedbackPanel';
+import { ReflectionStep } from '../ReadingSteps';
 import { RENDERABLE, StepRenderer } from '../StepRenderer';
 
 jest.mock('expo-haptics', () => ({
@@ -241,5 +242,78 @@ describe('FeedbackPanel', () => {
     expect(screen.getByText(/La bonne réponse : Faux/)).toBeOnTheScreen();
     await rerender(<FeedbackPanel {...base} phase="revealed" answerLabel={null} />);
     expect(screen.getByText(/Voici la bonne réponse/)).toBeOnTheScreen();
+  });
+});
+
+describe('pastilles de verdict', () => {
+  it('QCM et mise en ordre : texte blanc sur teinte foncée (AA)', async () => {
+    const mcq = SAMPLE_STEPS.mcq as Extract<Step, { type: 'mcq' }>;
+    const wrongKey = mcq.options.find((o) => o.key !== mcq.answer)!.key;
+    const { rerender } = await render(<Harness step={mcq} />);
+    await fireEvent.press(screen.getByTestId(`mcq-${wrongKey.toLowerCase()}`));
+    await rerender(<Harness step={mcq} phase="revealed" />);
+    expect(classOf(`option-badge-${wrongKey.toLowerCase()}`)).toContain('bg-red-700');
+    expect(classOf(`option-badge-${mcq.answer.toLowerCase()}`)).toContain('bg-emerald-700');
+  });
+});
+
+describe('emojis décoratifs', () => {
+  it('le lecteur d’écran lit le texte sans le nom de l’emoji', async () => {
+    await render(<Harness step={SAMPLE_STEPS.recap} />);
+    expect(screen.getByLabelText('À retenir')).toHaveTextContent('⭐ À retenir');
+  });
+});
+
+describe('explication illustrée', () => {
+  const step: Step = {
+    type: 'explain',
+    id: 'e',
+    body: 'Regarde le schéma.',
+    imageUrl: 'https://exemple.org/a.webp',
+  };
+
+  it('montre l’image de l’étape, et rien si elle ne se charge pas', async () => {
+    await render(<Harness step={step} />);
+    const image = screen.getByTestId('explain-image');
+    await fireEvent(image, 'error', { nativeEvent: { error: 'hors ligne' } });
+    expect(screen.queryByTestId('explain-image')).toBeNull();
+    expect(screen.getByText('Regarde le schéma.')).toBeOnTheScreen();
+  });
+
+  it('sans image : pas de cadre', async () => {
+    await render(<Harness step={{ ...step, imageUrl: undefined }} />);
+    expect(screen.queryByTestId('explain-image')).toBeNull();
+  });
+});
+
+describe('réflexion', () => {
+  const step = SAMPLE_STEPS.reflection as Extract<Step, { type: 'reflection' }>;
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('enregistre après une pause de frappe, pas à chaque touche', async () => {
+    const onChange = jest.fn();
+    await render(<ReflectionStep step={step} value="" onChange={onChange} />);
+    const input = screen.getByLabelText(step.prompt);
+    await fireEvent.changeText(input, 'B');
+    await fireEvent.changeText(input, 'Bo');
+    await fireEvent.changeText(input, 'Bon');
+    expect(input.props.value).toBe('Bon');
+    expect(onChange).not.toHaveBeenCalled();
+    await act(async () => jest.advanceTimersByTime(500));
+    expect(onChange.mock.calls).toEqual([['Bon']]);
+  });
+
+  it('étape quittée ou champ quitté avant la pause : rien n’est perdu', async () => {
+    const onChange = jest.fn();
+    const { unmount } = await render(<ReflectionStep step={step} value="Avant" onChange={onChange} />);
+    const input = screen.getByLabelText(step.prompt);
+    expect(input.props.value).toBe('Avant');
+    await fireEvent.changeText(input, 'Un');
+    await fireEvent(input, 'blur');
+    expect(onChange).toHaveBeenLastCalledWith('Un');
+    await fireEvent.changeText(input, 'Deux');
+    await unmount();
+    expect(onChange.mock.calls).toEqual([['Un'], ['Deux']]);
   });
 });

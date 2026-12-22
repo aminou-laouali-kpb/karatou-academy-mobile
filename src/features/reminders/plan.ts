@@ -37,6 +37,8 @@ export type ReminderPlanInput = {
   time: string;
   home: ReminderHomeState | null;
   now: Date;
+  /** Mode Kids : aucun rappel sur la série, seulement le rappel quotidien neutre. */
+  kids?: boolean;
   /** Nombre de jours de rappels quotidiens programmés d'avance. */
   days?: number;
   /** Heure locale du rappel « série en danger ». */
@@ -80,6 +82,7 @@ function dayKey(date: Date): string {
  *   aujourd'hui (`at_risk`), et demain à 20 h si l'apprenant a pratiqué aujourd'hui (`active`) ;
  * - un jour avec un rappel de série, le rappel quotidien du soir (≥ 18 h) est retiré :
  *   une seule relance le soir ;
+ * - mode Kids : pas de rappel de série, un enfant n'est pas pressé par une perte ;
  * - rien dans le passé.
  */
 export function planReminders({
@@ -87,6 +90,7 @@ export function planReminders({
   time,
   home,
   now,
+  kids = false,
   days = REMINDER_DAYS,
   streakTime = STREAK_REMINDER_TIME,
 }: ReminderPlanInput): PlannedReminder[] {
@@ -95,7 +99,7 @@ export function planReminders({
   if (!enabled || dailyMinutes === null || streakMinutes === null) return [];
 
   const streakDays = new Set<number>();
-  if (home && home.streakCurrent > 0) {
+  if (!kids && home && home.streakCurrent > 0) {
     if (home.streakStatus === 'at_risk') streakDays.add(0);
     if (home.streakStatus === 'active') streakDays.add(1);
   }

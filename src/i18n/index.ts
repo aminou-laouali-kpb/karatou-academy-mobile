@@ -36,6 +36,11 @@ export function isBetaLanguage(value: unknown): value is BetaLanguage {
   return typeof value === 'string' && (BETA_LANGUAGES as readonly string[]).includes(value);
 }
 
+/** Vrai si la langue a été choisie dans l'app ; faux si elle vient seulement du téléphone. */
+export function hasSavedLanguage(): boolean {
+  return isUiLanguage(storage.getString(STORAGE_KEY));
+}
+
 /** Langue enregistrée, sinon langue du téléphone si gérée (zarma compris), sinon français. */
 export function detectInitialLanguage(): UiLanguage {
   const saved = storage.getString(STORAGE_KEY);
@@ -66,6 +71,11 @@ void i18n.use(initReactI18next).init({
 export async function setLanguage(lang: UiLanguage) {
   storage.set(STORAGE_KEY, lang);
   await i18n.changeLanguage(lang);
+}
+
+/** Garde la langue affichée comme si elle avait été choisie (compte créé dans cette langue). */
+export function keepCurrentLanguage() {
+  if (!hasSavedLanguage() && isUiLanguage(i18n.language)) storage.set(STORAGE_KEY, i18n.language);
 }
 
 export default i18n;

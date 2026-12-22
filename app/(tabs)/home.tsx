@@ -11,6 +11,10 @@ import { SyncStatus } from '@/components/SyncStatus';
 import { DailyGoal, QuestList, StatPill, streakColor } from '@/components/gamification';
 import { Button, Card, ProgressBar, Text } from '@/components/ui';
 import { useCatalog, useProgress } from '@/features/catalog/api';
+import {
+  ContentLanguagePill,
+  useContentLanguageText,
+} from '@/features/catalog/components/ContentLanguagePill';
 import { WhatsNewCard } from '@/features/catalog/components/WhatsNewCard';
 import { languageFirst } from '@/features/catalog/filters';
 import { continueTarget, type ContinueTarget } from '@/features/catalog/path';
@@ -37,7 +41,7 @@ export default function HomeScreen() {
   const home = useLearnerHome();
   const firstName = profile?.full_name?.split(' ')[0];
   // Un module déjà commencé reste prioritaire ; sinon on propose d'abord un cours
-  // dont les vidéos sont dans la langue de l'apprenant.
+  // dont le texte et les vidéos sont dans la langue de l'apprenant.
   const target = useMemo(
     () =>
       catalog.data ? continueTarget(languageFirst(catalog.data.modules, lang), progress.data ?? []) : null,
@@ -109,13 +113,14 @@ export default function HomeScreen() {
 
 function ContinueCard({ target }: { target: ContinueTarget }) {
   const { t } = useTranslation();
+  const contentIn = useContentLanguageText(target.module);
   const open = () => router.push({ pathname: '/module/[slug]', params: { slug: target.module.slug } });
   return (
     <View className="gap-2">
       <Text variant="eyebrow">{target.started ? t('home.continueTitle') : t('home.startTitle')}</Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${target.module.title}, ${target.lesson.title}`}
+        accessibilityLabel={[target.module.title, target.lesson.title, contentIn].filter(Boolean).join(', ')}
         onPress={open}
         className="overflow-hidden rounded-lg border border-gray-200 bg-white"
       >
@@ -134,7 +139,7 @@ function ContinueCard({ target }: { target: ContinueTarget }) {
               {target.module.emoji}
             </Text>
             <View className="flex-1">
-              <Text variant="label" className="text-white/90">
+              <Text variant="label" className="text-white">
                 {target.module.title}
               </Text>
               <Text variant="h3" className="text-white">
@@ -144,6 +149,7 @@ function ContinueCard({ target }: { target: ContinueTarget }) {
           </View>
         </LinearGradient>
         <View className="gap-3 p-4">
+          <ContentLanguagePill text={contentIn} />
           <View className="gap-1">
             <ProgressBar value={target.doneCount / target.total} />
             <Text variant="meta">

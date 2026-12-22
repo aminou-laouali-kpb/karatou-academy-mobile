@@ -157,22 +157,40 @@ export function hasVideoIn(lesson: Lesson, lang: Language): boolean {
   return lesson.videos?.[lang] === lang;
 }
 
+/** Langue à signaler ; `partial` = au moins la moitié des leçons sont dans la langue de l'apprenant. */
+export type ContentNotice = { language: Language; partial: boolean };
+
 /**
- * Langue à signaler sur la carte d'un module (pastille « En haoussa ») quand ses
- * leçons ne sont pas dans la langue de l'apprenant : celle de la majorité des leçons
- * concernées. `null` = rien à signaler (tout est dans sa langue, ou on ne sait pas).
+ * Ce qu'il faut signaler avant d'ouvrir un module (pastille « En haoussa » ou « En partie
+ * en français ») quand des leçons ne sont pas dans la langue de l'apprenant : la langue de
+ * la majorité des leçons concernées. `null` = tout est dans sa langue, ou on ne sait pas.
  */
-export function moduleContentLanguage(module: Pick<Module, 'lessons'>, lang: Language): Language | null {
+export function moduleContentNotice(module: Pick<Module, 'lessons'>, lang: Language): ContentNotice | null {
   const counts = new Map<Language, number>();
+  let known = 0;
+  let foreign = 0;
   for (const lesson of module.lessons) {
     const shown = lessonContentLanguage(lesson, lang);
-    if (shown && shown !== lang) counts.set(shown, (counts.get(shown) ?? 0) + 1);
+    if (!shown) continue;
+    known += 1;
+    if (shown === lang) continue;
+    foreign += 1;
+    counts.set(shown, (counts.get(shown) ?? 0) + 1);
   }
   let best: Language | null = null;
   for (const l of bodyLanguageOrder(lang)) {
     if ((counts.get(l) ?? 0) > (best ? counts.get(best)! : 0)) best = l;
   }
-  return best;
+  return best && { language: best, partial: foreign * 2 <= known };
+}
+
+/**
+ * Langue d'un module surtout écrit dans une autre langue que celle de l'apprenant, sinon
+ * `null` : une leçon en français sur dix ne fait pas du module un cours « en français ».
+ */
+export function moduleContentLanguage(module: Pick<Module, 'lessons'>, lang: Language): Language | null {
+  const notice = moduleContentNotice(module, lang);
+  return notice && !notice.partial ? notice.language : null;
 }
 
 export function toModule(row: ModuleRow, lang: Language): Module {

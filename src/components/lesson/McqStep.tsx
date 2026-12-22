@@ -6,6 +6,8 @@ import { Text } from '@/components/ui';
 import { cn } from '@/components/ui/cn';
 import type { Phase, Step } from '@/lesson-engine';
 
+import { badgeTone } from './common';
+
 type Mcq = Extract<Step, { type: 'mcq' }>;
 
 /** Question à choix unique (fiche §6.2) : grandes cartes avec la lettre de l'option. */
@@ -71,13 +73,8 @@ export function McqStep({
                   )}
                 >
                   <View
-                    className={cn(
-                      'h-8 w-8 items-center justify-center rounded-md border-2',
-                      tone === 'idle' && 'border-gray-200',
-                      tone === 'selected' && 'border-blue-500 bg-blue-500',
-                      tone === 'correct' && 'border-emerald-500 bg-emerald-500',
-                      tone === 'wrong' && 'border-red-500 bg-red-500',
-                    )}
+                    testID={`option-badge-${option.key.toLowerCase()}`}
+                    className={cn('h-8 w-8 items-center justify-center rounded-md border-2', badgeTone[tone])}
                   >
                     <Text variant="label" className={cn(tone === 'idle' ? 'text-gray-500' : 'text-white')}>
                       {option.key.toUpperCase()}

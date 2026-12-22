@@ -1,14 +1,17 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { User } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 
 import { forgetPushToken } from '@/features/notifications/push';
-import { supabase } from '@/lib/supabase';
+import { keepCurrentLanguage } from '@/i18n';
+import { authStorageKey, supabase } from '@/lib/supabase';
 
 import { deleteErrorKey, mapAuthError, type AuthErrorKey } from './authErrors';
 import { normalizeCountryCode } from './countries';
 import { parseAuthCallback } from './deepLink';
-import { useAuth } from './store';
+import { endSession, useAuth } from './store';
 import { cleanFullName, normalizeEmail, type Gender } from './validation';
 
 /**
@@ -57,7 +60,31 @@ export async function signUpWithEmail(input: {
   // Supabase ne signale pas un e-mail déjà inscrit (anti-énumération) : il renvoie
   // un utilisateur sans identité.
   if (data.user.identities && data.user.identities.length === 0) return fail('userExists');
+  keepCurrentLanguage();
+  if (!data.session) lastConfirmation = { email: normalizeEmail(input.email), at: Date.now() };
   return { ok: true, pendingEmailConfirmation: !data.session };
+}
+
+/** Délai entre deux e-mails de confirmation : celui que Supabase impose aussi. */
+export const RESEND_COOLDOWN_MS = 60_000;
+let lastConfirmation: { email: string; at: number } | null = null;
+
+/** Temps à attendre avant de pouvoir renvoyer l'e-mail de confirmation à cette adresse. */
+export function resendWaitMs(email: string): number {
+  if (lastConfirmation?.email !== normalizeEmail(email)) return 0;
+  return Math.max(0, lastConfirmation.at + RESEND_COOLDOWN_MS - Date.now());
+}
+
+/** Renvoie l'e-mail de confirmation d'une inscription. */
+export async function resendConfirmation(email: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: normalizeEmail(email),
+    options: { emailRedirectTo: AUTH_CALLBACK_URL },
+  });
+  if (error) return fail(mapAuthError(error));
+  lastConfirmation = { email: normalizeEmail(email), at: Date.now() };
+  return { ok: true };
 }
 
 export async function requestPasswordReset(email: string): Promise<AuthResult> {
@@ -85,12 +112,22 @@ export async function completeAuthFromUrl(url: string): Promise<AuthResult> {
 export async function exchangeCode(code: string): Promise<AuthResult> {
   // Le même lien peut arriver deux fois (navigateur + routeur) : une session déjà
   // ouverte suffit.
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
-    const { data } = await supabase.auth.getSession();
-    return data.session ? { ok: true } : fail(mapAuthError(error));
+    const { data: current } = await supabase.auth.getSession();
+    return current.session ? { ok: true } : fail(mapAuthError(error));
   }
+  keepLanguageOfNewAccount(data.user);
   return { ok: true };
+}
+
+/**
+ * Compte créé à l'instant par Google ou Apple : son profil a la langue par défaut de la
+ * base, pas un choix. La langue affichée pendant l'inscription est la bonne.
+ */
+function keepLanguageOfNewAccount(user: User) {
+  const signedInAt = Date.parse(user.last_sign_in_at ?? '');
+  if (Math.abs(signedInAt - Date.parse(user.created_at)) < 10_000) keepCurrentLanguage();
 }
 
 /** Google via le navigateur (OAuth Supabase + PKCE), retour sur karatou://auth/callback. */
@@ -132,6 +169,7 @@ export async function signInWithApple(): Promise<AuthResult> {
     nonce: rawNonce,
   });
   if (error || !data.user) return fail(mapAuthError(error));
+  keepLanguageOfNewAccount(data.user);
 
   const fullName = cleanFullName(
     [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' '),
@@ -155,10 +193,45 @@ export async function isAppleSignInAvailable(): Promise<boolean> {
   }
 }
 
+/** Durées maximales de la déconnexion : 3 s en tout, même sur un réseau qui ne répond pas. */
+const SIGN_OUT_SERVER_MS = 2500;
+const SIGN_OUT_LOCAL_MS = 500;
+
+/** Attend `work` au plus `ms` ; ne rejette jamais. */
+async function atMost(ms: number, work: Promise<unknown>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, ms);
+  });
+  await Promise.race([work.catch(() => undefined), timeout]);
+  clearTimeout(timer);
+}
+
+/** Révoque côté serveur toutes les sessions du compte, avec son propre jeton (portée « global »). */
+async function revokeSessions(): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) await supabase.auth.admin.signOut(data.session.access_token);
+}
+
+/**
+ * Déconnexion. `supabase.auth.signOut()` garde la session si le serveur ne répond pas :
+ * on prévient donc le serveur dans un temps limité, puis on ferme la session sur ce
+ * téléphone dans tous les cas.
+ */
 export async function signOut(): Promise<void> {
+  const abort = new AbortController();
   // Tant que la session est ouverte : ce téléphone ne reçoit plus les push de ce compte.
-  await forgetPushToken();
-  await supabase.auth.signOut();
+  await atMost(SIGN_OUT_SERVER_MS, Promise.allSettled([forgetPushToken(abort.signal), revokeSessions()]));
+  // Un retrait tardif enlèverait le jeton au compte qui se connecte ensuite.
+  abort.abort();
+  // Session effacée d'abord : avec un jeton expiré, supabase-js attendrait son rafraîchissement.
+  await AsyncStorage.removeItem(authStorageKey).catch(() => undefined);
+  await atMost(SIGN_OUT_LOCAL_MS, supabase.auth.signOut({ scope: 'local' }));
+  // supabase-js peut encore attendre le réseau s'il vient de démarrer.
+  if (useAuth.getState().status !== 'signedOut') {
+    endSession();
+    useAuth.setState({ recovering: false });
+  }
 }
 
 /**

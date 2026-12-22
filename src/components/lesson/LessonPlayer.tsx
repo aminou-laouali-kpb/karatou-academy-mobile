@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -17,6 +17,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, ProgressBar, SegmentedProgressBar, Text } from '@/components/ui';
+import { ContentLanguage } from '@/components/ui/Text';
 import { useAuth } from '@/features/auth/store';
 import { useCatalog, useProgress } from '@/features/catalog/api';
 import { finishLesson } from '@/features/lesson/finish';
@@ -36,6 +37,9 @@ import {
   keepsDraftOnRetry,
   lessonToSteps,
   mergeAuthoredSteps,
+  progressOf,
+  progressSteps,
+  quizStillPassable,
   retry,
   startSession,
   toAnswer,
@@ -109,8 +113,12 @@ export function Player({
   const lessonIndex = module?.lessons.findIndex((l) => l.id === courseId) ?? -1;
   const lesson = lessonIndex >= 0 ? module?.lessons[lessonIndex] : undefined;
 
+  /** Vrai dès le premier appui sur « Terminer » : un double appui n'envoie pas deux tentatives. */
+  const finishing = useRef(false);
+
   // Reprend la leçon en cours (appel entrant, app tuée) ou en démarre une nouvelle.
   useEffect(() => {
+    finishing.current = false;
     if (session && !isFinished(session)) return;
     const derive = () => lessonToSteps(body, { lang: bodyLang, duration: lesson?.duration, offline });
     const played = !authoredSteps
@@ -150,16 +158,18 @@ export function Player({
     return () => sub.remove();
   }, [close]);
 
+  const alreadyDone = (progress.data ?? []).some(
+    (r) => r.moduleSlug === moduleSlug && r.courseId === courseId,
+  );
+
   const finish = (done: Session) => {
+    if (finishing.current || (!onFinished && !userId && !preview)) return;
+    finishing.current = true;
     if (onFinished) {
       setActive(null);
       onFinished();
       return;
     }
-    if (!userId && !preview) return;
-    const alreadyDone = (progress.data ?? []).some(
-      (r) => r.moduleSlug === moduleSlug && r.courseId === courseId,
-    );
     const summary = finishLesson({
       userId: userId ?? '',
       send: !preview,
@@ -168,7 +178,7 @@ export function Player({
       title: lesson?.title ?? body.title,
       lang: bodyLang,
       session: done,
-      body,
+      body: stepsAsIs ? undefined : body,
       firstCompletion: !alreadyDone,
     });
     setLastSummary(summary);
@@ -187,51 +197,52 @@ export function Player({
     );
   }
 
+  const { done, total } = progressSteps(session);
+  const progressLabel = t('lesson.progress', { current: done + 1, total });
+  // « +2 XP » seulement s'ils seront crédités : ni en rejeu (25 % du bonus, arrondi en fin
+  // de leçon), ni sur une leçon pilote, ni une fois le quiz perdu, ni sans connaître la progression.
+  const earnsXp =
+    !onFinished &&
+    // Jamais lue sur ce téléphone : `data` peut ne contenir que les leçons en attente d'envoi.
+    progress.dataUpdatedAt > 0 &&
+    !alreadyDone &&
+    quizStillPassable(session, stepsAsIs ? undefined : body.quizKey);
+
   return (
-    <Shell
-      onClose={close}
-      progress={
-        // Au-delà de 12 étapes, les cases deviennent des points : barre continue.
-        session.steps.length <= MAX_SEGMENTS ? (
-          <SegmentedProgressBar
-            total={session.steps.length}
-            completed={session.index}
-            accessibilityLabel={t('lesson.progress', {
-              current: session.index + 1,
-              total: session.steps.length,
-            })}
-          />
-        ) : (
-          <ProgressBar
-            value={session.index / session.steps.length}
-            accessibilityLabel={t('lesson.progress', {
-              current: session.index + 1,
-              total: session.steps.length,
-            })}
-          />
-        )
-      }
-    >
-      <StepView
-        key={`${session.index}-${step.id}`}
-        session={session}
-        lang={lang}
-        speechLang={speechLang ?? bodyLang}
-        courseId={courseId}
-        notice={
-          step.type === 'intro' && bodyLang !== lang
-            ? t('lesson.bodyLangNotice', {
-                language: t(`languageName.${lang}`),
-                shown: t(`languageName.${bodyLang}`),
-              })
-            : undefined
+    <ContentLanguage value={speechLang ?? bodyLang}>
+      <Shell
+        onClose={close}
+        progress={
+          // Au-delà de 12 étapes, les cases deviennent des points : barre continue.
+          total <= MAX_SEGMENTS ? (
+            <SegmentedProgressBar total={total} completed={done} accessibilityLabel={progressLabel} />
+          ) : (
+            <ProgressBar value={progressOf(session)} accessibilityLabel={progressLabel} />
+          )
         }
-        lessonNumber={lessonIndex >= 0 ? lessonIndex + 1 : undefined}
-        reflectionKey={`${moduleSlug}/${courseId}`}
-        onUpdate={update}
-        onFinish={finish}
-      />
-    </Shell>
+      >
+        <StepView
+          key={`${session.index}-${step.id}`}
+          session={session}
+          lang={lang}
+          speechLang={speechLang ?? bodyLang}
+          courseId={courseId}
+          notice={
+            step.type === 'intro' && bodyLang !== lang
+              ? t('lesson.bodyLangNotice', {
+                  language: t(`languageName.${lang}`),
+                  shown: t(`languageName.${bodyLang}`),
+                })
+              : undefined
+          }
+          lessonNumber={lessonIndex >= 0 ? lessonIndex + 1 : undefined}
+          reflectionKey={`${moduleSlug}/${courseId}`}
+          hideXp={!earnsXp}
+          onUpdate={update}
+          onFinish={finish}
+        />
+      </Shell>
+    </ContentLanguage>
   );
 }
 
@@ -260,7 +271,7 @@ export function StepView({
   notice?: string;
   lessonNumber?: number;
   reflectionKey: string;
-  /** Révision : l'XP est forfaitaire, pas de gain affiché par carte. */
+  /** Pas de gain affiché par question : révision (XP forfaitaire), rejeu, quiz perdu… */
   hideXp?: boolean;
   onUpdate: (session: Session) => void;
   onFinish: (session: Session) => void;
@@ -272,6 +283,14 @@ export function StepView({
   const setReflection = useLessonStore((s) => s.setReflection);
   const step = currentStep(session)!;
   const { phase } = session;
+
+  // La bonne réponse s'affiche sous ces exercices, hors de l'écran sur un petit téléphone.
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const answerBelow =
+    phase === 'revealed' && (step.type === 'order' || step.type === 'match' || step.type === 'fill_blank');
+  useEffect(() => {
+    if (answerBelow) scroll.current?.scrollToEnd({ animated: true });
+  }, [answerBelow]);
 
   const next = () => {
     const moved = advance(session, Date.now());
@@ -343,7 +362,11 @@ export function StepView({
 
   return (
     <>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="flex-grow gap-4 px-5 pb-8">
+      <ScrollView
+        ref={scroll}
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="flex-grow gap-4 px-5 pb-8"
+      >
         {speechLang ? <ListenButton step={step} phase={phase} revealed={draft.revealed} lang={speechLang} courseId={courseId} /> : null}
         {notice ? (
           <View className="mt-4 rounded-md bg-gray-100 px-3 py-2">

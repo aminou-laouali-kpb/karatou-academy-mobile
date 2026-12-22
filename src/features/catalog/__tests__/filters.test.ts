@@ -223,6 +223,29 @@ describe('filtres de la liste des cours', () => {
   });
 });
 
+describe('langue du texte avant la vidéo', () => {
+  const fr = { body_en: null, body_ha: null };
+  const ha = { body_fr: null, body_en: null };
+
+  it('propose un cours écrit en haoussa sans vidéo avant un cours écrit en français', () => {
+    const { modules } = toCatalog(
+      [
+        moduleRow('texte-fr', 1, [course('a', 1, null, fr)]),
+        moduleRow('texte-ha', 2, [course('b', 1, null, ha)]),
+        // Une seule leçon en français sur trois : la pastille dit « en partie », il reste devant.
+        moduleRow('surtout-ha', 3, [
+          course('c', 1, { ha: HA }, ha),
+          course('d', 2, { ha: HA }, ha),
+          course('e', 3, null, fr),
+        ]),
+      ],
+      [],
+      'ha',
+    );
+    expect(languageFirst(modules, 'ha').map((m) => m.slug)).toEqual(['surtout-ha', 'texte-ha', 'texte-fr']);
+  });
+});
+
 describe('cache du catalogue', () => {
   it('reconnaît un catalogue mis en cache avant l’ajout des vidéos', () => {
     const old = course('o1', 1, null, { video_fr: undefined, video_en: undefined, video_ha: undefined });

@@ -20,7 +20,7 @@ import {
 import { useOnboarding } from '@/features/onboarding/store';
 import { useKidsMode } from '@/features/kids/store';
 import { track } from '@/lib/analytics';
-import { isBetaLanguage, setLanguage, UI_LANGUAGES, type UiLanguage } from '@/i18n';
+import { isBetaLanguage, keepCurrentLanguage, setLanguage, UI_LANGUAGES, type UiLanguage } from '@/i18n';
 
 /** Code de langue plutôt qu'un drapeau : le hausa se parle au Niger comme au Nigeria. */
 function LanguageBadge({ lang }: { lang: UiLanguage }) {
@@ -51,16 +51,9 @@ function Question({ step }: { step: QuestionStep }) {
   const setAnswer = useOnboarding((s) => s.setAnswer);
   const kids = useKidsMode((s) => s.enabled);
   const setKids = useKidsMode((s) => s.setEnabled);
-  const steps = questionSteps(kids);
+  const child = kids || answers.learner === 'child';
+  const steps = questionSteps(child);
   const index = Math.max(0, steps.indexOf(step));
-
-  const chooseLearner = (learner: (typeof LEARNERS)[number]) => {
-    setAnswer('learner', learner);
-    if ((learner === 'child') !== kids) {
-      setKids(learner === 'child');
-      track(learner === 'child' ? 'kids_mode_enabled' : 'kids_mode_disabled', { source: 'onboarding' });
-    }
-  };
 
   const answered =
     step === 'language' ||
@@ -72,7 +65,15 @@ function Question({ step }: { step: QuestionStep }) {
     (step === 'reminder' && answers.reminderTime !== undefined);
 
   const goNext = () => {
-    const next = nextStep(step, kids);
+    // Continuer sans toucher la liste, c'est accepter la langue affichée.
+    if (step === 'language') keepCurrentLanguage();
+    // L'onboarding active le mode Kids, à la validation (pas à l'appui, pour pouvoir
+    // corriger une erreur), mais ne le coupe jamais : c'est réservé au contrôle parent.
+    if (step === 'learner' && answers.learner === 'child' && !kids) {
+      track('kids_mode_enabled', { source: 'onboarding' });
+      setKids(true);
+    }
+    const next = nextStep(step, child);
     if (next === 'plan') router.push('/plan');
     else router.push({ pathname: '/question/[step]', params: { step: next } });
   };
@@ -94,7 +95,14 @@ function Question({ step }: { step: QuestionStep }) {
           accessibilityLabel={t('common.stepOf', { current: index + 1, total: steps.length })}
         />
       }
-      footer={<Button testID="question-continue" label={t('common.continue')} disabled={!answered} onPress={goNext} />}
+      footer={
+        <Button
+          testID="question-continue"
+          label={t('common.continue')}
+          disabled={!answered}
+          onPress={goNext}
+        />
+      }
     >
       <View className="gap-2">
         <Text variant="h1">{t(`onboarding.${step}.title`)}</Text>
@@ -149,9 +157,19 @@ function Question({ step }: { step: QuestionStep }) {
               description={t(`onboarding.learner.${learner}Hint`)}
               leading={<Text variant="h2">{LEARNER_EMOJI[learner]}</Text>}
               selected={answers.learner === learner}
-              onPress={() => chooseLearner(learner)}
+              onPress={() => setAnswer('learner', learner)}
             />
           ))}
+        {step === 'learner' && kids && answers.learner === 'self' && (
+          <Text
+            variant="body"
+            testID="kids-stays-on"
+            accessibilityLiveRegion="polite"
+            className="text-gray-700"
+          >
+            {t('kids.staysOn')}
+          </Text>
+        )}
 
         {step === 'goal' &&
           GOALS.map((goal) => (

@@ -1,6 +1,8 @@
 import {
   deviceTimezone,
+  homeAt,
   levelProgress,
+  localDay,
   localizedText,
   mergeBadges,
   monthGrid,
@@ -38,7 +40,13 @@ describe('parseLearnerHome', () => {
     expect(home.totalXp).toBe(180);
     expect(home.level).toBe(3);
     expect(home.dailyGoalXp).toBe(60);
-    expect(home.streak).toEqual({ status: 'at_risk', current: 4, longest: 9, freezes: 1, today: '2026-11-30' });
+    expect(home.streak).toEqual({
+      status: 'at_risk',
+      current: 4,
+      longest: 9,
+      freezes: 1,
+      today: '2026-11-30',
+    });
     expect(home.dailyGoal).toEqual({ earned: 25, target: 60, reached: false });
     expect(home.quests).toHaveLength(2);
     expect(home.quests[1]?.completed).toBe(true);
@@ -63,10 +71,97 @@ describe('parseLearnerHome', () => {
   });
 });
 
+describe('homeAt : la réponse en cache, ramenée au jour présent', () => {
+  const at = (iso: string) => Date.parse(iso);
+  // Niamey = UTC+1 : reçu le 30 novembre à 22 h 00, heure de l'apprenant.
+  const RECEIVED = at('2026-11-30T21:00:00Z');
+  const home = (streak: Record<string, unknown>) =>
+    parseLearnerHome({
+      ...HOME,
+      streak: { ...HOME.streak, ...streak },
+      daily_goal: { target: 60, earned: 60, reached: true },
+    })!;
+  const active = home({ status: 'active', last_active_date: '2026-11-30', freezes: 0 });
+
+  it('ne change rien le même jour, jusqu’à minuit dans le fuseau du serveur', () => {
+    expect(homeAt(active, RECEIVED, at('2026-11-30T22:59:00Z'))).toBe(active);
+  });
+
+  it('après minuit : objectif à zéro, quêtes d’hier retirées, série en danger', () => {
+    const next = homeAt(active, RECEIVED, at('2026-11-30T23:00:00Z'));
+    expect(next.dailyGoal).toEqual({ earned: 0, target: 60, reached: false });
+    expect(next.quests).toEqual([]);
+    expect(next.streak).toMatchObject({ status: 'at_risk', current: 4, today: '2026-12-01' });
+    // Le reste ne dépend pas du jour.
+    expect(next.totalXp).toBe(active.totalXp);
+  });
+
+  it('plusieurs jours hors ligne : les gels couvrent les jours manqués, puis la série est perdue', () => {
+    const later = at('2026-12-02T10:00:00Z'); // un jour manqué (le 1er)
+    expect(homeAt(active, RECEIVED, later).streak).toMatchObject({
+      status: 'broken',
+      current: 0,
+      longest: 9,
+    });
+    const frozen = home({ status: 'active', last_active_date: '2026-11-30', freezes: 1 });
+    expect(homeAt(frozen, RECEIVED, later).streak).toMatchObject({ status: 'at_risk', current: 4 });
+    expect(homeAt(frozen, RECEIVED, at('2026-12-03T10:00:00Z')).streak.status).toBe('broken');
+  });
+
+  it('une leçon faite hors ligne garde la série en vie avant même son envoi', () => {
+    const lesson = [at('2026-12-01T18:00:00Z')];
+    expect(homeAt(active, RECEIVED, at('2026-12-01T19:00:00Z'), lesson).streak).toMatchObject({
+      status: 'active',
+      current: 5,
+    });
+    expect(homeAt(active, RECEIVED, at('2026-12-02T08:00:00Z'), lesson).streak).toMatchObject({
+      status: 'at_risk',
+      current: 5,
+    });
+    // Déjà comptée par le serveur (même jour) : rien de plus.
+    expect(homeAt(active, RECEIVED, RECEIVED, [RECEIVED]).streak.current).toBe(4);
+    // Après une série perdue, elle repart à 1.
+    expect(
+      homeAt(active, RECEIVED, at('2026-12-05T19:00:00Z'), [at('2026-12-05T18:00:00Z')]).streak,
+    ).toMatchObject({
+      status: 'active',
+      current: 1,
+    });
+  });
+
+  it('cache d’une version plus ancienne (sans fuseau ni dernier jour actif)', () => {
+    const { timezone: _tz, ...rest } = active;
+    const old = { ...rest, streak: { ...active.streak, lastActive: undefined } };
+    expect(homeAt(old, RECEIVED, RECEIVED + 24 * 3600 * 1000).streak.status).toBe('at_risk');
+    expect(homeAt(old, RECEIVED, RECEIVED + 48 * 3600 * 1000).streak.status).toBe('broken');
+    const none = { ...old, streak: { ...old.streak, status: 'none' as const, current: 0 } };
+    expect(homeAt(none, RECEIVED, RECEIVED + 48 * 3600 * 1000).streak.status).toBe('none');
+  });
+
+  it('horloge du téléphone en avance ou reculée : la date du serveur reste la référence', () => {
+    const fast = at('2026-12-09T12:00:00Z');
+    expect(homeAt(active, fast, fast + 60_000)).toBe(active);
+    expect(homeAt(active, RECEIVED, RECEIVED - 72 * 3600 * 1000)).toBe(active);
+  });
+
+  it('localDay suit le fuseau demandé, sinon celui du téléphone', () => {
+    const late = at('2026-12-31T23:30:00Z');
+    expect(localDay(late, 'Africa/Niamey')).toBe('2027-01-01');
+    expect(localDay(late, 'Africa/Accra')).toBe('2026-12-31');
+    expect(localDay(late, 'Pas/UnFuseau')).toBe(localDay(late));
+  });
+});
+
 describe('parseStreak', () => {
   it('ramène un statut inconnu à « none »', () => {
     expect(parseStreak({ status: 'weird', current: 3 }).status).toBe('none');
-    expect(parseStreak(undefined)).toEqual({ status: 'none', current: 0, longest: 0, freezes: 0, today: null });
+    expect(parseStreak(undefined)).toEqual({
+      status: 'none',
+      current: 0,
+      longest: 0,
+      freezes: 0,
+      today: null,
+    });
   });
 });
 
@@ -89,8 +184,22 @@ describe('parseCalendar', () => {
 
 describe('mergeBadges', () => {
   const all = [
-    { key: 'streak_3', name: { fr: 'Série de 3', en: '3-day streak' }, description: {}, icon: 'flame', category: 'consistency', display_order: 20 },
-    { key: 'first_lesson', name: { fr: 'Premier pas' }, description: { fr: 'Terminer.' }, icon: 'footprints', category: 'start', display_order: 10 },
+    {
+      key: 'streak_3',
+      name: { fr: 'Série de 3', en: '3-day streak' },
+      description: {},
+      icon: 'flame',
+      category: 'consistency',
+      display_order: 20,
+    },
+    {
+      key: 'first_lesson',
+      name: { fr: 'Premier pas' },
+      description: { fr: 'Terminer.' },
+      icon: 'footprints',
+      category: 'start',
+      display_order: 10,
+    },
   ];
   it('trie par ordre d’affichage et marque les badges gagnés', () => {
     const badges = mergeBadges(all, [{ badge_key: 'first_lesson', earned_at: '2026-11-20T10:00:00Z' }]);
@@ -99,7 +208,10 @@ describe('mergeBadges', () => {
     expect(badges[1]?.earnedAt).toBeNull();
   });
   it('affiche le nom dans la langue, avec repli FR', () => {
-    const [first, streak] = mergeBadges(all, []) as [ReturnType<typeof mergeBadges>[number], ReturnType<typeof mergeBadges>[number]];
+    const [first, streak] = mergeBadges(all, []) as [
+      ReturnType<typeof mergeBadges>[number],
+      ReturnType<typeof mergeBadges>[number],
+    ];
     expect(localizedText(streak.name, 'en')).toBe('3-day streak');
     expect(localizedText(first.name, 'ha')).toBe('Premier pas');
     expect(localizedText({}, 'ha', 'key')).toBe('key');

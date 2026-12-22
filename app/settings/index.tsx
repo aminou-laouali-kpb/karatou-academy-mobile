@@ -7,18 +7,13 @@ import { Pressable, View } from 'react-native';
 import { SettingSwitch } from '@/components/SettingSwitch';
 import { Screen, Text } from '@/components/ui';
 import { useDownloads } from '@/features/downloads/store';
+import { useParentGate } from '@/features/kids/components';
 import { useIsKidsMode } from '@/features/kids/store';
 import { useLeaderboardVisibility, useSetLeaderboardVisibility } from '@/features/gamification/api';
 import { useReminderPrefs } from '@/features/reminders/hooks';
-import { env } from '@/lib/env';
+import { LEGAL } from '@/lib/legal';
 import { useIsOffline } from '@/lib/network';
 import { colors } from '@/theme/tokens';
-
-/** Pages légales de la web app (mêmes textes que sur le web, cf. son sitemap). */
-const LEGAL = {
-  terms: `${env.verifyBaseUrl}/terms`,
-  privacy: `${env.verifyBaseUrl}/privacy`,
-} as const;
 
 /** E15 Paramètres : rappels, classements, vidéos, téléchargements, pages légales. */
 export default function SettingsScreen() {
@@ -32,6 +27,11 @@ export default function SettingsScreen() {
   const kids = useIsKidsMode();
   // En mode Kids, l'apprenant reste hors des classements : l'interrupteur est verrouillé.
   const hidden = kids || visibility.data === false;
+  // Le navigateur sort de l'app : en mode Kids, un parent répond d'abord.
+  const { requireParent, gate } = useParentGate();
+  const openPage = (url: string) => requireParent(() => void WebBrowser.openBrowserAsync(url));
+
+  if (gate) return gate;
 
   return (
     <Screen back>
@@ -95,13 +95,13 @@ export default function SettingsScreen() {
           testID="settings-terms"
           label={t('settings.terms')}
           external
-          onPress={() => void WebBrowser.openBrowserAsync(LEGAL.terms)}
+          onPress={() => openPage(LEGAL.terms)}
         />
         <LinkRow
           testID="settings-privacy"
           label={t('settings.privacy')}
           external
-          onPress={() => void WebBrowser.openBrowserAsync(LEGAL.privacy)}
+          onPress={() => openPage(LEGAL.privacy)}
         />
         <Text variant="meta" testID="settings-powered-by">
           {t('language.poweredBy')}

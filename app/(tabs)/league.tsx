@@ -1,22 +1,25 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, router } from 'expo-router';
+import type { TFunction } from 'i18next';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, ScrollView, View } from 'react-native';
+import { FlatList, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PendingState } from '@/components/PendingState';
 import { Avatar, Button, Card, Chip, ProgressBar, Text, cn } from '@/components/ui';
+import { countryLabel } from '@/features/auth/countries';
 import { useLearnerHome } from '@/features/gamification/api';
 import { useIsKidsMode } from '@/features/kids/store';
 import { useLeague, useMyOrganizations, useOrgLeaderboard } from '@/features/league/api';
 import { LEAGUE_UNLOCK_LESSONS, type LeagueMember, tierKey, timeLeft } from '@/features/league/model';
+import { formatLocale } from '@/i18n/format';
 import { track } from '@/lib/analytics';
 import { colors } from '@/theme/tokens';
 
 const TIER_COLORS = ['#B7793E', '#9CA3AF', colors.gold[500], '#2563EB', '#06B6D4'] as const;
 const NO_MEMBERS: LeagueMember[] = [];
 
-type TFn = ReturnType<typeof useTranslation>['t'];
 /** Ce qu'affiche l'onglet choisi : un bloc d'en-tête, puis le classement (virtualisé). */
 type Board = { body: ReactNode; members: LeagueMember[]; zones: boolean };
 
@@ -84,13 +87,9 @@ function LeagueBoard() {
               index === members.length - 1 && 'rounded-b-lg border-b pb-1',
             )}
           >
-            {m.rank === firstDemoted ? (
-              <ZoneLine label={t('league.demotionZone')} color={colors.red[500]} />
-            ) : null}
+            {m.rank === firstDemoted ? <ZoneLine label={t('league.demotionZone')} tone="red" /> : null}
             <Row member={m} zones={zones} />
-            {m.rank === lastPromoted ? (
-              <ZoneLine label={t('league.promotionZone')} color={colors.emerald[500]} />
-            ) : null}
+            {m.rank === lastPromoted ? <ZoneLine label={t('league.promotionZone')} tone="emerald" /> : null}
           </View>
         )}
       />
@@ -98,25 +97,11 @@ function LeagueBoard() {
   );
 }
 
-function Loading({ t }: { t: TFn }) {
-  return <ActivityIndicator color={colors.blue[500]} accessibilityLabel={t('common.loading')} />;
-}
-
-function ErrorCard({ t, onRetry }: { t: TFn; onRetry: () => void }) {
-  return (
-    <Card className="gap-3">
-      <Text variant="body">{t('common.error')}</Text>
-      <Button variant="secondary" label={t('common.retry')} onPress={onRetry} />
-    </Card>
-  );
-}
-
-function weeklyBoard(league: ReturnType<typeof useLeague>, lessonsCompleted: number, t: TFn): Board {
+function weeklyBoard(league: ReturnType<typeof useLeague>, lessonsCompleted: number, t: TFunction): Board {
   const only = (body: ReactNode): Board => ({ body, members: NO_MEMBERS, zones: false });
-  const { data, isPending, isError, refetch } = league;
+  const { data } = league;
 
-  if (isPending) return only(<Loading t={t} />);
-  if (isError || !data) return only(<ErrorCard t={t} onRetry={() => void refetch()} />);
+  if (!data) return only(<PendingState query={league} />);
 
   if (!data.unlocked) {
     const done = Math.min(LEAGUE_UNLOCK_LESSONS, lessonsCompleted);
@@ -171,31 +156,27 @@ function weeklyBoard(league: ReturnType<typeof useLeague>, lessonsCompleted: num
   };
 }
 
-function orgBoard(board: ReturnType<typeof useOrgLeaderboard>, t: TFn): Board {
-  if (board.isPending) return { body: <Loading t={t} />, members: NO_MEMBERS, zones: false };
-  if (board.isError || !board.data)
-    return {
-      body: <ErrorCard t={t} onRetry={() => void board.refetch()} />,
-      members: NO_MEMBERS,
-      zones: false,
-    };
+function orgBoard(board: ReturnType<typeof useOrgLeaderboard>, t: TFunction): Board {
+  if (!board.data) return { body: <PendingState query={board} />, members: NO_MEMBERS, zones: false };
   return { body: <Text variant="meta">{t('league.orgHelp')}</Text>, members: board.data, zones: false };
 }
 
-function ZoneLine({ label, color }: { label: string; color: string }) {
+function ZoneLine({ label, tone }: { label: string; tone: 'red' | 'emerald' }) {
+  const line = { backgroundColor: colors[tone][500] };
   return (
     <View className="flex-row items-center gap-2 px-4 py-1" importantForAccessibility="no-hide-descendants">
-      <View className="h-px flex-1" style={{ backgroundColor: color }} />
-      <Text variant="meta" style={{ color }}>
+      <View className="h-px flex-1" style={line} />
+      {/* Texte en teinte 700 : la 500 des traits n'est pas assez contrastée sur blanc. */}
+      <Text variant="meta" className={tone === 'red' ? 'text-red-700' : 'text-emerald-700'}>
         {label}
       </Text>
-      <View className="h-px flex-1" style={{ backgroundColor: color }} />
+      <View className="h-px flex-1" style={line} />
     </View>
   );
 }
 
 function Row({ member: m, zones }: { member: LeagueMember; zones: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const name = m.isMe ? t('league.you') : (m.displayName ?? t('league.hidden'));
   const zoneText = zones && m.zone !== 'stay' ? t(`league.zone.${m.zone}`) : '';
   const rankColor =
@@ -221,7 +202,11 @@ function Row({ member: m, zones }: { member: LeagueMember; zones: boolean }) {
         <Text variant="label" numberOfLines={1} className={m.isMe ? 'text-blue-700' : undefined}>
           {name}
         </Text>
-        {m.country ? <Text variant="meta">{m.country}</Text> : null}
+        {m.country ? (
+          <Text variant="meta">
+            {countryLabel(m.country, formatLocale(i18n.language), t('auth.fields.otherCountry'))}
+          </Text>
+        ) : null}
       </View>
       <Text variant="label">{t('league.xp', { xp: m.weeklyXp })}</Text>
     </View>

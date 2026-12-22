@@ -48,6 +48,14 @@ describe('enrollmentItems', () => {
     expect(items[2]?.kind).toBe('quiz');
   });
 
+  it('suit la place de la question dans la base quand une question illisible a été retirée', () => {
+    const gap = { ...lesson, quiz: lesson.quiz.slice(1).map((quiz, i) => ({ ...quiz, position: i + 3 })) };
+    const items = enrollmentItems('m', 'c1', gap, { q3: 'failed' }).filter((item) => item.kind === 'quiz');
+    expect(items.map((item) => item.itemKey)).toEqual(['q:c1:3']);
+    expect(reviewCard(items[0]!, gap, [], text)).toMatchObject({ prompt: 'Q2 ?' });
+    expect(reviewCard({ ...items[0]!, itemKey: 'q:c1:2' }, gap, [], text)).toBeNull();
+  });
+
   it('refuse un identifiant de cours que la base rejetterait', () => {
     expect(enrollmentItems('m', 'c 1', lesson, {})).toEqual([]);
     expect(enrollmentItems('', 'c1', lesson, {})).toEqual([]);

@@ -5,10 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { PendingState } from '@/components/PendingState';
 import { Button, ProgressBar, Screen, Text, cn } from '@/components/ui';
 import {
   useFollowTrack,
@@ -45,17 +46,17 @@ export default function TrackScreen() {
     if (track) trackEvent('track_opened', { track: track.slug });
   }, [track?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (tracks.isPending) {
+  if (!tracks.data) {
     return (
       <Screen back>
-        <ActivityIndicator size="large" color={colors.blue[500]} accessibilityLabel={t('common.loading')} />
+        <PendingState query={tracks} />
       </Screen>
     );
   }
   if (!track) {
     return (
       <Screen back footer={<Button label={t('common.retry')} onPress={() => void tracks.refetch()} />}>
-        <Text variant="body">{tracks.isError ? t('common.error') : t('tracks.notFound')}</Text>
+        <Text variant="body">{t('tracks.notFound')}</Text>
       </Screen>
     );
   }
@@ -106,7 +107,7 @@ export default function TrackScreen() {
                   {track.title}
                 </Text>
                 {track.subtitle ? (
-                  <Text variant="body" className="text-white/90">
+                  <Text variant="body" className="text-white">
                     {track.subtitle}
                   </Text>
                 ) : null}
@@ -118,7 +119,7 @@ export default function TrackScreen() {
                       </Text>
                     </View>
                     {track.price ? (
-                      <View className="rounded-full bg-white/20 px-3 py-1">
+                      <View className="rounded-full bg-black/20 px-3 py-1">
                         <Text variant="label" className="text-white">
                           {formatTrackPrice(track.price, i18n.language)}
                         </Text>
@@ -148,6 +149,7 @@ export default function TrackScreen() {
                 <Text variant="meta" className="text-center">
                   {isFollowing ? t('tracks.following') : t('tracks.followHint')}
                 </Text>
+                {follow.isError ? <SaveError testID="track-follow-error" className="text-center" /> : null}
               </View>
               {next === null && track.available > 0 && track.done === track.available ? (
                 <Text variant="label" className="text-emerald-700">
@@ -167,6 +169,7 @@ export default function TrackScreen() {
               index={index}
               isNext={step.id === next?.id}
               notifying={notify?.has(step.id) ?? false}
+              notifyFailed={toggleNotify.isError && toggleNotify.variables?.itemId === step.id}
               onOpen={() => onStepPress(step)}
               onNotify={(on) => toggleNotify.mutate({ itemId: step.id, on })}
             />
@@ -189,6 +192,22 @@ export default function TrackScreen() {
   );
 }
 
+/** Le choix affiché a été annulé (hors ligne, serveur) : on le dit au lieu de revenir en silence. */
+function SaveError({ testID, className }: { testID: string; className: string }) {
+  const { t } = useTranslation();
+  return (
+    <Text
+      variant="meta"
+      className={cn('text-red-700', className)}
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      testID={testID}
+    >
+      {t('tracks.saveError')}
+    </Text>
+  );
+}
+
 function StepConnector() {
   return <View className="ml-[42px] h-4 w-0.5 bg-gray-200" />;
 }
@@ -198,6 +217,7 @@ function StepRow({
   index,
   isNext,
   notifying,
+  notifyFailed,
   onOpen,
   onNotify,
 }: {
@@ -205,6 +225,7 @@ function StepRow({
   index: number;
   isNext: boolean;
   notifying: boolean;
+  notifyFailed: boolean;
   onOpen: () => void;
   onNotify: (on: boolean) => void;
 }) {
@@ -229,7 +250,7 @@ function StepRow({
       )}
     >
       {step.state === 'done' ? (
-        <Ionicons name="checkmark" size={22} color={colors.white} />
+        <Ionicons name="checkmark" size={22} color={colors.blue[900]} />
       ) : coming ? (
         <Ionicons name="time-outline" size={20} color={colors.gray[500]} />
       ) : (
@@ -262,10 +283,13 @@ function StepRow({
     return (
       <View
         testID={`track-step-${index + 1}`}
-        className="ml-5 flex-row items-center gap-3 rounded-lg border border-dashed border-gray-300 bg-white p-3"
+        className="ml-5 gap-2 rounded-lg border border-dashed border-gray-300 bg-white p-3"
       >
-        {badge}
-        {content}
+        <View className="flex-row items-center gap-3">
+          {badge}
+          {content}
+        </View>
+        {/* Sous le titre, aligné sur lui : à côté, un libellé long écrasait le titre du cours. */}
         <Pressable
           testID={`track-notify-${index + 1}`}
           accessibilityRole="button"
@@ -274,7 +298,7 @@ function StepRow({
           accessibilityState={{ checked: notifying }}
           onPress={() => onNotify(!notifying)}
           className={cn(
-            'min-h-[44px] flex-row items-center gap-1 rounded-full border px-3',
+            'ml-14 min-h-[44px] flex-row items-center gap-1 self-start rounded-full border px-3',
             notifying ? 'border-emerald-500 bg-emerald-50' : 'border-blue-500 bg-white',
           )}
         >
@@ -285,11 +309,12 @@ function StepRow({
           />
           <Text
             variant="meta"
-            className={cn('font-body-semibold', notifying ? 'text-emerald-700' : 'text-blue-700')}
+            className={cn('shrink font-body-semibold', notifying ? 'text-emerald-700' : 'text-blue-700')}
           >
             {notifying ? t('tracks.notifyOn') : t('tracks.notifyMe')}
           </Text>
         </Pressable>
+        {notifyFailed ? <SaveError testID={`track-notify-error-${index + 1}`} className="ml-14" /> : null}
       </View>
     );
   }

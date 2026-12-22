@@ -4,7 +4,7 @@
  */
 import { bankOrder, initialDraft } from './draft';
 import type { Phase } from './session';
-import type { Step } from './types';
+import { isGraded, type Step } from './types';
 
 /** Mots lus autour du contenu, dans la langue de l'interface. */
 export type SpeechLabels = {
@@ -91,8 +91,9 @@ export function stepSpeech(
   labels: SpeechLabels,
   state: { phase: Phase; revealed?: boolean } = { phase: 'answering' },
 ): SpeechBlocks {
-  if (state.phase !== 'answering' && 'explanation' in step) {
-    return blocks(sentence(labels.feedback(state.phase)), sentence(step.explanation));
+  if (state.phase !== 'answering' && isGraded(step)) {
+    // L'association n'a pas d'explication : le verdict seul.
+    return blocks(sentence(labels.feedback(state.phase)), sentence('explanation' in step ? step.explanation : ''));
   }
   switch (step.type) {
     case 'intro':
@@ -145,7 +146,7 @@ export function lessonSpeechBlocks(steps: Step[], labels: SpeechLabels): SpeechB
     if (step.type === 'predict_reveal') {
       stepSpeech(step, labels, { phase: 'answering', revealed: true }).forEach((b) => all.add(b));
     }
-    if ('explanation' in step) {
+    if (isGraded(step)) {
       for (const phase of ['correct', 'incorrect', 'revealed'] as const) {
         stepSpeech(step, labels, { phase }).forEach((b) => all.add(b));
       }

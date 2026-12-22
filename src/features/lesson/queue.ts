@@ -4,12 +4,20 @@ import { AppState, Platform } from 'react-native';
 
 import { useAuth } from '@/features/auth/store';
 import { issueCertificate } from '@/features/certificates/api';
-import { classifyStatus, createOfflineQueue, type QueueItem, type ReviewItemRef } from '@/lib/offlineQueue';
+import type { Language } from '@/i18n';
+import {
+  classifyStatus,
+  createOfflineQueue,
+  PermanentError,
+  type QueueItem,
+  type ReviewItemRef,
+} from '@/lib/offlineQueue';
 import { queryClient } from '@/lib/queryClient';
 import { Sentry } from '@/lib/sentry';
 import { storage } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 
+import { lessonQueryOptions } from './api';
 import { parseAttemptResult } from './attemptResult';
 import { checkAttemptStatus } from './attemptStatus';
 import { useLessonStore } from './store';
@@ -87,18 +95,53 @@ async function sendAttempt(item: Extract<QueueItem, { kind: 'lesson_completed' }
   // L'écran de fin remplace son estimation par ces chiffres officiels.
   const result = parseAttemptResult(data);
   if (result) useLessonStore.getState().setLastResult(item.id, result);
+  // Une ancienne tentative refusée de cette leçon n'est plus à refaire.
+  useLessonStore.getState().forgetRejected(payload);
   // Module bouclé : le certificat est émis tout de suite (§E14). Un échec
   // passager relance l'élément ; la tentative et l'émission sont idempotentes.
-  if (result?.moduleCompleted) await issueCertificate(payload.moduleSlug, item.userId);
+  if (result?.moduleCompleted) {
+    await afterRecorded(item, () => issueCertificate(payload.moduleSlug, item.userId));
+  }
   // Inscription au paquet de révision (`correct: null` : rien n'est noté ni crédité).
   // La clé de session est celle de la tentative ; une inscription rejouée ne change rien.
-  if (payload.reviewItems?.length) {
-    await recordReview(item.id, reviewRows(payload.reviewItems, () => null));
+  const { reviewItems } = payload;
+  if (reviewItems?.length) {
+    await afterRecorded(item, () => recordReview(item.id, reviewRows(reviewItems, () => null)));
   }
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ['progress', item.userId] }),
     queryClient.invalidateQueries({ queryKey: ['learner-home', item.userId] }),
   ]);
+}
+
+/**
+ * Suites d'une leçon déjà enregistrée : un refus définitif est signalé, mais ne
+ * doit pas faire passer la leçon elle-même pour refusée.
+ */
+async function afterRecorded(item: QueueItem, run: () => Promise<unknown>) {
+  try {
+    await run();
+  } catch (error) {
+    if (!(error instanceof PermanentError)) throw error;
+    capture(error, { kind: item.kind, id: item.id });
+  }
+}
+
+const capture = (error: unknown, extra: Record<string, unknown>) => Sentry.captureException(error, { extra });
+
+/**
+ * Leçon refusée pour de bon : on le retient (l'écran de fin et l'accueil proposent
+ * de la refaire) et on recharge son contenu, qui a sans doute changé : la refaire
+ * avec l'ancien, gardé en cache, donnerait le même refus.
+ */
+function onLessonRejected({ id, payload }: Extract<QueueItem, { kind: 'lesson_completed' }>) {
+  const { moduleSlug, courseId } = payload;
+  useLessonStore.getState().addRejected({ id, moduleSlug, courseId });
+  const queryKey = ['lesson', courseId];
+  void queryClient.invalidateQueries({ queryKey, refetchType: 'none' });
+  for (const cached of queryClient.getQueryCache().findAll({ queryKey })) {
+    void queryClient.prefetchQuery(lessonQueryOptions(courseId, cached.queryKey[2] as Language));
+  }
 }
 
 export const offlineQueue = createOfflineQueue({
@@ -113,7 +156,11 @@ export const offlineQueue = createOfflineQueue({
   isOnline: () => onlineManager.isOnline(),
   currentUserId: () => useAuth.getState().session?.user.id ?? null,
   send,
-  report: (error, item) => Sentry.captureException(error, { extra: { kind: item.kind, id: item.id } }),
+  report: (error, item) => {
+    if (error instanceof PermanentError && item.kind === 'lesson_completed') onLessonRejected(item);
+    capture(error, { kind: item.kind, id: item.id });
+  },
+  onSaveError: (error) => capture(error, { kind: 'offline_queue_save' }),
 });
 
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -125,10 +172,17 @@ function scheduleRetry() {
   const at = offlineQueue.nextRetryAt();
   if (at === null) return;
   // Petite marge : l'élément est bien « dû » quand le minuteur se déclenche.
-  retryTimer = setTimeout(() => void offlineQueue.flush().then(scheduleRetry), Math.max(0, at - Date.now()) + 500);
+  retryTimer = setTimeout(() => void flushAndSchedule(), Math.max(0, at - Date.now()) + 500);
 }
 
-const flushAndSchedule = (force = false) => offlineQueue.flush({ force }).then(scheduleRetry);
+/** Ne rejette jamais : les appelants n'attendent pas le résultat, et les nouveaux essais restent prévus. */
+function flushAndSchedule(force = false): Promise<void> {
+  return offlineQueue
+    .flush({ force })
+    .catch((error: unknown) => capture(error, { kind: 'offline_queue_flush' }))
+    .finally(scheduleRetry)
+    .then(() => undefined);
+}
 
 /** Envoie ce qui peut l'être (après une mise en file) et prévoit les nouveaux essais. */
 export function syncQueue() {
@@ -157,6 +211,14 @@ export function startOfflineQueue() {
     appState.remove();
     if (retryTimer) clearTimeout(retryTimer);
   };
+}
+
+/**
+ * Compte supprimé : retire ses éléments en attente du téléphone. À la simple
+ * déconnexion on les garde : ils partiront quand ce compte se reconnectera.
+ */
+export function purgeUserQueue(userId: string): void {
+  offlineQueue.purgeUser(userId);
 }
 
 /** Bouton « Réessayer maintenant » : envoie tout de suite, sans attendre le délai prévu. */

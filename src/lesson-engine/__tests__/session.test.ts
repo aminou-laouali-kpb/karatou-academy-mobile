@@ -7,10 +7,12 @@ import {
   estimateXp,
   isVideoWatched,
   markVideoWatched,
+  MAX_STEP_MS,
   isCorrect,
   isFinished,
   isGraded,
   progressOf,
+  progressSteps,
   resultsOf,
   retry,
   startSession,
@@ -163,6 +165,67 @@ describe('session', () => {
     expect(again.steps).toHaveLength(3);
     expect(isFinished(advance(again, 3))).toBe(true);
     expect(resultsOf(again)).toEqual(['failed']);
+  });
+
+  it('question reposée avant la réflexion et le récap, qui restent la fin de la leçon', () => {
+    const closing: Step[] = [
+      { type: 'reflection', id: 'reflection', prompt: '?' },
+      { type: 'recap', id: 'recap', points: ['a'] },
+    ];
+    let s = startSession([mcq('q1'), mcq('q2'), ...closing], 0);
+    s = check(retry(check(s, wrong)), wrong);
+    expect(s.steps.map((step) => step.id)).toEqual(['q1', 'q2', 'q1~again', 'reflection', 'recap']);
+    // Dernière question avant la clôture, ratée à son tour : reposée juste après.
+    s = advance(s, 1);
+    s = check(retry(check(s, wrong)), wrong);
+    expect(s.steps.map((step) => step.id)).toEqual([
+      'q1',
+      'q2',
+      'q1~again',
+      'q2~again',
+      'reflection',
+      'recap',
+    ]);
+  });
+
+  it('barre : même longueur du début à la fin, sans jamais reculer', () => {
+    const recap: Step = { type: 'recap', id: 'recap', points: ['a'] };
+    let s = startSession([explain, mcq('q1'), mcq('q2'), recap], 0);
+    const seen = [progressSteps(s)];
+    const step = (next: typeof s) => {
+      s = next;
+      seen.push(progressSteps(s));
+    };
+    step(advance(s, 1));
+    // q1 ratée deux fois : à revoir, donc pas encore terminée.
+    step(check(retry(check(s, wrong)), wrong));
+    step(advance(s, 1));
+    step(advance(check(s, right), 1));
+    expect(currentStep(s)?.id).toBe('q1~again');
+    step(advance(check(s, right), 1));
+    step(advance(s, 1));
+    expect(seen.map((p) => p.done)).toEqual([0, 1, 1, 1, 2, 3, 4]);
+    expect(new Set(seen.map((p) => p.total))).toEqual(new Set([4]));
+    expect(progressOf(s)).toBe(1);
+  });
+
+  it('le temps d’inactivité ne compte pas dans la durée', () => {
+    const minute = 60 * 1000;
+    let s = startSession([explain, mcq('q1'), { ...explain, id: 'e2' }], 0);
+    s = advance(s, 2 * minute);
+    expect(s.startedAt).toBe(0);
+    // App fermée 12 heures sur la question : 5 minutes au plus sont comptées pour cette étape.
+    const morning = 12 * 60 * minute;
+    s = advance(check(s, right), morning);
+    s = advance(s, morning + minute);
+    expect(s.finishedAt! - s.startedAt).toBe(2 * minute + MAX_STEP_MS + minute);
+  });
+
+  it('session gardée par une version sans `stepStartedAt` : reprise sans durée absurde', () => {
+    const { stepStartedAt: _, ...old } = startSession([explain, { ...explain, id: 'e2' }], 0);
+    const s = advance(old, 10 * MAX_STEP_MS);
+    expect(s.finishedAt).toBeNull();
+    expect(10 * MAX_STEP_MS - s.startedAt).toBe(MAX_STEP_MS);
   });
 
   it('leçon vide : terminée d’emblée', () => {

@@ -4,6 +4,8 @@ import { router } from 'expo-router';
 import TrackScreen from '../../../../app/track/[slug]';
 import i18n from '@/i18n';
 
+import { TrackList } from '../components/TrackList';
+
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => ({ slug: 'first' }),
@@ -24,6 +26,11 @@ const mockNotify = jest.fn();
 let mockFollowed = new Set<string>();
 let mockNotified = new Set<string>();
 let mockPaid = false;
+const mockRefetch = jest.fn();
+/** Remplace le résultat de useTracks (chargement, hors ligne, erreur). */
+let mockTracksState: object | null = null;
+let mockFollowState: object = {};
+let mockNotifyState: object = {};
 
 jest.mock('@/features/tracks/api', () => {
   const module = (slug: string) => ({ slug, emoji: '📱', title: `Module ${slug}` });
@@ -52,11 +59,11 @@ jest.mock('@/features/tracks/api', () => {
     price: mockPaid ? { amount: 5000, currency: 'XOF' } : null,
   });
   return {
-    useTracks: () => ({ data: [track()], isPending: false, isError: false, refetch: jest.fn() }),
+    useTracks: () => ({ data: [track()], isPending: false, isError: false, isRefetching: false, refetch: mockRefetch, ...mockTracksState }),
     useFollowedTracks: () => ({ data: mockFollowed }),
-    useFollowTrack: () => ({ mutate: mockFollow }),
+    useFollowTrack: () => ({ mutate: mockFollow, ...mockFollowState }),
     useNotifyRequests: () => ({ data: mockNotified }),
-    useToggleNotify: () => ({ mutate: mockNotify }),
+    useToggleNotify: () => ({ mutate: mockNotify, ...mockNotifyState }),
   };
 });
 
@@ -65,6 +72,9 @@ beforeEach(() => {
   mockFollowed = new Set();
   mockNotified = new Set();
   mockPaid = false;
+  mockTracksState = null;
+  mockFollowState = {};
+  mockNotifyState = {};
   jest.clearAllMocks();
 });
 
@@ -123,5 +133,45 @@ describe('Écran Parcours', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/module/[slug]', params: { slug: 'b' } });
     await fireEvent.press(screen.getByTestId('premium-redeem'));
     expect(router.push).toHaveBeenCalledWith('/settings/scholarship');
+  });
+});
+
+describe('Parcours : sans données, ou refus du serveur', () => {
+  it.each([
+    ['écran Parcours', TrackScreen],
+    ['liste des parcours', TrackList],
+  ])('%s : chargement, hors ligne sans cache, puis erreur', async (_name, Screen) => {
+    mockTracksState = { data: undefined, isPending: true };
+    const { rerender } = await render(<Screen />);
+    expect(screen.getByLabelText('Chargement…')).toBeOnTheScreen();
+    mockTracksState = { data: undefined, isPending: true, isPaused: true };
+    await rerender(<Screen />);
+    expect(screen.getByTestId('pending-offline')).toBeOnTheScreen();
+    mockTracksState = { data: undefined, isError: true };
+    await rerender(<Screen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(mockRefetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('parcours inconnu, et liste vide', async () => {
+    mockTracksState = { data: [] };
+    const { unmount } = await render(<TrackScreen />);
+    expect(screen.getByText('Ce parcours est introuvable.')).toBeOnTheScreen();
+    await unmount();
+    await render(<TrackList />);
+    expect(screen.getByText("Aucun parcours pour l'instant.")).toBeOnTheScreen();
+  });
+
+  it('dit quand « Suivre » n’a pas été enregistré', async () => {
+    mockFollowState = { isError: true };
+    await render(<TrackScreen />);
+    expect(screen.getByTestId('track-follow-error')).toHaveTextContent(/pas été enregistré/);
+  });
+
+  it('dit quand « Me prévenir » n’a pas été enregistré, sur l’étape concernée', async () => {
+    mockNotifyState = { isError: true, variables: { itemId: 's3', on: true } };
+    await render(<TrackScreen />);
+    expect(screen.getByTestId('track-notify-error-3')).toHaveTextContent(/pas été enregistré/);
+    expect(screen.queryByTestId('track-follow-error')).toBeNull();
   });
 });

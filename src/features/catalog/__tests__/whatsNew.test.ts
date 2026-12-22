@@ -66,6 +66,15 @@ describe('Nouveautés', () => {
     expect(whatsNew(modules, 'ha', NOW, null).map((m) => m.slug)).toEqual(['hausa']);
   });
 
+  it('garde un cours dont une petite partie seulement est dans une autre langue', () => {
+    const ha = row('mixte', '2026-12-06T10:00:00Z', 'ha');
+    const fr = row('fr', '2026-12-05T10:00:00Z', 'fr');
+    const lessons = [1, 2, 3].map((n) => ({ ...ha.karatou_courses[0]!, id: `h${n}` }));
+    const mixed = { ...ha, karatou_courses: [...lessons, ...fr.karatou_courses] };
+    const catalog = toCatalog([mixed, fr], [], 'ha').modules;
+    expect(whatsNew(catalog, 'ha', NOW, null).map((m) => m.slug)).toEqual(['mixte']);
+  });
+
   it('montre les autres langues quand rien n’est dans la sienne', () => {
     const onlyHausa = modules.filter((m) => m.slug === 'hausa' || m.slug === 'old');
     expect(whatsNew(onlyHausa, 'fr', NOW, null).map((m) => m.slug)).toEqual(['hausa']);

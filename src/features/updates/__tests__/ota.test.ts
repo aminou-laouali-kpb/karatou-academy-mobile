@@ -16,6 +16,9 @@ describe('mises à jour à distance', () => {
     expect(shouldCheck({ ...base, connectionType: 'cellular' })).toBe(false);
     expect(shouldCheck({ ...base, connectionType: null })).toBe(false);
     expect(shouldCheck({ ...base, enabled: false })).toBe(false);
+    // Portail captif : Wi-Fi sans Internet. Joignabilité inconnue : on essaie.
+    expect(shouldCheck({ ...base, internetReachable: false })).toBe(false);
+    expect(shouldCheck({ ...base, internetReachable: null })).toBe(true);
     expect(shouldCheck({ ...base, lastCheck: NOW - CHECK_EVERY_MS + 1 })).toBe(false);
     expect(shouldCheck({ ...base, lastCheck: NOW - CHECK_EVERY_MS })).toBe(true);
   });

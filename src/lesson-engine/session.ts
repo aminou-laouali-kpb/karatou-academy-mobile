@@ -1,5 +1,5 @@
 import { isCorrect } from './scoring';
-import { isGraded, type Answer, type Step, type StepResult } from './types';
+import { closingStart, isGraded, type Answer, type Step, type StepResult } from './types';
 
 /**
  * Machine d'état d'une leçon (fiche §6.4), en fonctions pures pour être
@@ -27,7 +27,10 @@ export type Session = {
    * fin de leçon ne la remplace pas : c'est elle que le serveur corrige.
    */
   answers?: Record<string, Answer>;
+  /** Début de la leçon, repoussé du temps d'inactivité : `finishedAt - startedAt` = temps passé. */
   startedAt: number;
+  /** Arrivée sur l'étape courante (absente d'une session gardée par une version plus ancienne). */
+  stepStartedAt?: number;
   finishedAt: number | null;
   /** La vidéo de la leçon a été regardée à 80 % au moins (bonus de 5 XP). */
   videoWatched?: boolean;
@@ -45,6 +48,9 @@ export const baseId = (id: string) =>
   id.endsWith(REQUEUE_SUFFIX) ? id.slice(0, -REQUEUE_SUFFIX.length) : id;
 export const isRequeued = (step: Step) => step.id.endsWith(REQUEUE_SUFFIX);
 
+/** Temps compté au plus par étape : au-delà, le téléphone était posé ou l'app fermée. */
+export const MAX_STEP_MS = 5 * 60 * 1000;
+
 export function startSession(steps: Step[], now: number): Session {
   return {
     steps,
@@ -53,6 +59,7 @@ export function startSession(steps: Step[], now: number): Session {
     misses: 0,
     results: {},
     startedAt: now,
+    stepStartedAt: now,
     finishedAt: steps.length === 0 ? now : null,
   };
 }
@@ -80,9 +87,15 @@ export function check(session: Session, answer: Answer): Session {
   if (session.misses === 0 && !isRequeued(step))
     return { ...session, phase: 'incorrect', misses: 1, answers };
 
+  // Reposée avant la réflexion et le récap : ils restent la fin de la leçon.
+  const cut = closingStart(session.steps);
   const steps = isRequeued(step)
     ? session.steps
-    : [...session.steps, { ...step, id: `${step.id}${REQUEUE_SUFFIX}` }];
+    : [
+        ...session.steps.slice(0, cut),
+        { ...step, id: `${step.id}${REQUEUE_SUFFIX}` },
+        ...session.steps.slice(cut),
+      ];
   return {
     ...session,
     steps,
@@ -110,8 +123,11 @@ export function canAdvance(session: Session): boolean {
 export function advance(session: Session, now: number): Session {
   if (!canAdvance(session)) return session;
   const index = session.index + 1;
+  const idle = Math.max(0, now - (session.stepStartedAt ?? session.startedAt) - MAX_STEP_MS);
   return {
     ...session,
+    startedAt: session.startedAt + idle,
+    stepStartedAt: now,
     index,
     phase: 'answering',
     misses: 0,
@@ -121,10 +137,20 @@ export function advance(session: Session, now: number): Session {
 
 export const isFinished = (session: Session) => session.finishedAt !== null;
 
-/** Avancement de 0 à 1 pour la barre segmentée. */
+/**
+ * Étapes terminées sur le total d'origine, pour la barre. Une question à revoir n'est
+ * terminée qu'une fois reposée : la barre ne change ni de longueur ni de sens.
+ */
+export function progressSteps(session: Session): { done: number; total: number } {
+  const count = (steps: Step[]) => new Set(steps.map((step) => baseId(step.id))).size;
+  const total = count(session.steps);
+  return { done: total - count(session.steps.slice(session.index)), total };
+}
+
+/** Avancement de 0 à 1. */
 export function progressOf(session: Session): number {
-  if (session.steps.length === 0) return 1;
-  return Math.min(1, session.index / session.steps.length);
+  const { done, total } = progressSteps(session);
+  return total === 0 ? 1 : done / total;
 }
 
 /** Résultats des étapes notées, dans l'ordre de la leçon. */

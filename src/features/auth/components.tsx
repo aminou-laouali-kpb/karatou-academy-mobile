@@ -1,18 +1,27 @@
 import { AntDesign, Ionicons } from '@expo/vector-icons';
 import { BottomSheetFlatList, type BottomSheetModal } from '@gorhom/bottom-sheet';
-import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, View } from 'react-native';
 
 import { Button, Chip, Sheet, Text } from '@/components/ui';
 import { isLanguage } from '@/i18n';
+import { LEGAL } from '@/lib/legal';
 import { colors } from '@/theme/tokens';
 
 import type { AuthErrorKey } from './authErrors';
 import { countryLabel, OTHER_COUNTRY_CODE, WEST_AFRICA_COUNTRIES } from './countries';
+import { enterApp } from './pendingLink';
 import { useEnabledProviders } from './providers';
-import { isAppleSignInAvailable, signInWithApple, signInWithGoogle, type AuthResult } from './service';
+import {
+  isAppleSignInAvailable,
+  resendConfirmation,
+  resendWaitMs,
+  signInWithApple,
+  signInWithGoogle,
+  type AuthResult,
+} from './service';
 import { GENDERS, type Gender } from './validation';
 
 /** Message d'erreur de formulaire, annoncé aux lecteurs d'écran. */
@@ -29,6 +38,82 @@ export function FormError({ error }: { error: AuthErrorKey | null }) {
       <Text variant="body" className="flex-1 text-red-700">
         {t(`auth.errors.${error}`)}
       </Text>
+    </View>
+  );
+}
+
+/** « Renvoyer l'e-mail » de confirmation, avec le compte à rebours d'une minute imposé par Supabase. */
+export function ResendConfirmation({ email }: { email: string }) {
+  const { t } = useTranslation();
+  const [waitMs, setWaitMs] = useState(() => resendWaitMs(email));
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<AuthErrorKey | null>(null);
+  const waiting = waitMs > 0;
+
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => setWaitMs(resendWaitMs(email)), 1000);
+    return () => clearInterval(timer);
+  }, [waiting, email]);
+
+  const resend = async () => {
+    setError(null);
+    setSent(false);
+    setSending(true);
+    const result = await resendConfirmation(email);
+    setSending(false);
+    if (result.ok) setSent(true);
+    else setError(result.error);
+    setWaitMs(resendWaitMs(email));
+  };
+
+  return (
+    <View className="gap-2 self-stretch">
+      {sent ? (
+        <Text variant="body" className="text-center text-emerald-700" accessibilityLiveRegion="polite">
+          {t('auth.resend.sent', { email })}
+        </Text>
+      ) : null}
+      <FormError error={error} />
+      <Button
+        testID="resend-confirmation"
+        variant="ghost"
+        label={
+          waiting ? t('auth.resend.wait', { seconds: Math.ceil(waitMs / 1000) }) : t('auth.resend.action')
+        }
+        loading={sending}
+        disabled={waiting}
+        onPress={() => void resend()}
+      />
+    </View>
+  );
+}
+
+/** Conditions et confidentialité, à lire avant de créer un compte. */
+export function LegalLinks() {
+  const { t } = useTranslation();
+  const links = [
+    { id: 'terms', label: t('settings.terms'), url: LEGAL.terms },
+    { id: 'privacy', label: t('settings.privacy'), url: LEGAL.privacy },
+  ];
+  return (
+    <View className="flex-row flex-wrap justify-center gap-x-4">
+      {links.map(({ id, label, url }) => (
+        <Pressable
+          key={id}
+          testID={`legal-${id}`}
+          accessibilityRole="link"
+          accessibilityLabel={label}
+          accessibilityHint={t('settings.opensBrowser')}
+          onPress={() => void WebBrowser.openBrowserAsync(url)}
+          className="min-h-[44px] justify-center px-1"
+        >
+          <Text variant="label" className="text-blue-700 underline">
+            {label}
+          </Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
@@ -57,7 +142,7 @@ export function SocialButtons({ onError }: { onError: (error: AuthErrorKey | nul
     const result = await action();
     setBusy(null);
     if (!result.ok && result.error !== 'cancelled') onError(result.error);
-    if (result.ok) router.replace('/home');
+    if (result.ok) enterApp();
   };
 
   if (!showGoogle && !showApple) return null;

@@ -248,6 +248,91 @@ describe('offlineQueue', () => {
     off();
   });
 
+  it('un élément ajouté pendant un envoi lent part dans la même passe', async () => {
+    let release = () => undefined as void;
+    const sent: string[] = [];
+    const t = setup({
+      send: (i) => {
+        sent.push(i.id);
+        return i.id === 'a' ? new Promise<void>((resolve) => (release = resolve)) : Promise.resolve();
+      },
+    });
+    t.queue.enqueue(item('a'));
+    const flushing = t.queue.flush();
+    t.queue.enqueue(item('b'));
+    // La 2e leçon rejoint l'envoi en cours : sans relecture de la file, elle resterait sur le téléphone.
+    expect(t.queue.flush()).toBe(flushing);
+    release();
+    await flushing;
+    expect(sent).toEqual(['a', 'b']);
+    expect(t.queue.items()).toEqual([]);
+  });
+
+  it('un élément en échec n’est essayé qu’une fois par passe, même en forçant', async () => {
+    const tried: string[] = [];
+    const t = setup({
+      now: () => 0,
+      send: async (i) => {
+        tried.push(i.id);
+        throw new Error('500');
+      },
+    });
+    t.queue.enqueue(item('a'));
+    t.queue.enqueue(item('b'));
+    await t.queue.flush({ force: true });
+    expect(tried).toEqual(['a', 'b']);
+  });
+
+  it('un changement de compte pendant un envoi : la suite part pour le nouveau compte', async () => {
+    let user = 'u1';
+    const sent: string[] = [];
+    const t = setup({
+      currentUserId: () => user,
+      send: async (i) => {
+        sent.push(i.id);
+        user = 'u2';
+      },
+    });
+    t.queue.enqueue(item('a', 'u1'));
+    t.queue.enqueue(item('b', 'u1'));
+    t.queue.enqueue(item('c', 'u2'));
+    await t.queue.flush();
+    expect(sent).toEqual(['a', 'c']);
+    expect(t.queue.items().map((i) => i.id)).toEqual(['b']);
+  });
+
+  it('un stockage plein ou un signalement en panne n’arrête pas la file', async () => {
+    const onSaveError = jest.fn();
+    const sent: string[] = [];
+    const t = setup({
+      save: () => {
+        throw new Error('disk full');
+      },
+      onSaveError,
+      report: () => {
+        throw new Error('sentry');
+      },
+      send: async (i) => {
+        if (i.id === 'a') throw new PermanentError('mismatch');
+        sent.push(i.id);
+      },
+    });
+    t.queue.enqueue(item('a'));
+    t.queue.enqueue(item('b'));
+    await expect(t.queue.flush()).resolves.toBeUndefined();
+    expect(sent).toEqual(['b']);
+    expect(t.queue.items()).toEqual([]);
+    expect(onSaveError).toHaveBeenCalled();
+  });
+
+  it('purgeUser retire les éléments d’un compte supprimé, pas ceux des autres', () => {
+    const t = setup();
+    t.queue.enqueue(item('a', 'u1'));
+    t.queue.enqueue(item('b', 'u2'));
+    t.queue.purgeUser('u1');
+    expect(t.saved().map((i) => i.id)).toEqual(['b']);
+  });
+
   it('classifyStatus', () => {
     expect(classifyStatus(0, { message: 'x' })).not.toBeInstanceOf(PermanentError);
     expect(classifyStatus(undefined, {})).not.toBeInstanceOf(PermanentError);

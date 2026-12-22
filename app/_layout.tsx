@@ -17,6 +17,7 @@ import { useSyncLearningPrefs } from '@/features/gamification/api';
 import { startOfflineQueue } from '@/features/lesson/queue';
 import { useSyncPreferredLanguage } from '@/features/profile/api';
 import { usePushRegistration } from '@/features/notifications/hooks';
+import { startPushTokenCleanup } from '@/features/notifications/push';
 import { useKidsPrivacy } from '@/features/kids/privacy';
 import { useOtaUpdates } from '@/features/updates/hooks';
 import { useReminders, useReminderTaps } from '@/features/reminders/hooks';
@@ -28,6 +29,7 @@ import { appFonts } from '@/theme/fonts';
 
 initSentry();
 void SplashScreen.preventAutoHideAsync();
+startPushTokenCleanup();
 startAuthListener();
 startOfflineQueue();
 

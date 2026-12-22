@@ -5,9 +5,10 @@ import { isBetaLanguage, setLanguage, UI_LANGUAGES } from '@/i18n';
 
 import { Chip, Text } from './ui';
 
-/** Choix de langue FR / EN / HA (+ zarma en bêta), appliqué à chaud. */
-export function LanguageSwitcher() {
+/** Choix de langue FR / EN / HA (+ zarma en bêta), appliqué à chaud. `onDark` : sur un fond sombre. */
+export function LanguageSwitcher({ tone = 'default' }: { tone?: 'default' | 'onDark' }) {
   const { t, i18n } = useTranslation();
+  const note = tone === 'onDark' ? 'text-blue-100' : undefined;
   return (
     <View className="gap-2">
       <View
@@ -29,9 +30,13 @@ export function LanguageSwitcher() {
         ))}
       </View>
       {isBetaLanguage(i18n.language) ? (
-        <Text variant="meta">{t('language.betaNotice')}</Text>
+        <Text variant="meta" className={note}>
+          {t('language.betaNotice')}
+        </Text>
       ) : null}
-      <Text variant="meta">{t('language.poweredBy')}</Text>
+      <Text variant="meta" className={note}>
+        {t('language.poweredBy')}
+      </Text>
     </View>
   );
 }

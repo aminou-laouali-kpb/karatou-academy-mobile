@@ -1,10 +1,12 @@
 import {
   BottomSheetBackdrop,
+  BottomSheetHandle,
   BottomSheetModal,
   BottomSheetView,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
-import { forwardRef, useCallback, type ReactNode } from 'react';
+import { forwardRef, useCallback, type ComponentProps, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -37,6 +39,22 @@ export type SheetProps = {
 };
 
 /**
+ * Poignée muette pour le lecteur d'écran : ses libellés par défaut sont en anglais, et le
+ * geste de glissement n'y sert pas (on ferme par le fond).
+ */
+function SheetHandle(props: ComponentProps<typeof BottomSheetHandle>) {
+  return (
+    <BottomSheetHandle
+      {...props}
+      accessible={false}
+      accessibilityRole={null}
+      accessibilityLabel={null}
+      accessibilityHint={null}
+    />
+  );
+}
+
+/**
  * Feuille du bas (feuille leçon, feedback juste/faux).
  * S'ouvre avec ref.current?.present(), se ferme avec ref.current?.dismiss().
  */
@@ -44,6 +62,7 @@ export const Sheet = forwardRef<BottomSheetModal, SheetProps>(function Sheet(
   { children, tone = 'default', onDismiss, dismissible = true, snapPoints, className },
   ref,
 ) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
 
@@ -54,9 +73,13 @@ export const Sheet = forwardRef<BottomSheetModal, SheetProps>(function Sheet(
         appearsOnIndex={0}
         disappearsOnIndex={-1}
         pressBehavior={dismissible ? 'close' : 'none'}
+        // Fond inerte : ignoré du lecteur d'écran (sinon la bibliothèque annonce un geste en anglais).
+        accessible={dismissible}
+        accessibilityLabel={dismissible ? t('common.close') : null}
+        accessibilityHint={t('common.closeSheet')}
       />
     ),
-    [dismissible],
+    [dismissible, t],
   );
 
   return (
@@ -69,6 +92,7 @@ export const Sheet = forwardRef<BottomSheetModal, SheetProps>(function Sheet(
       onDismiss={onDismiss}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: toneBg[tone], borderRadius: 24 }}
+      handleComponent={SheetHandle}
       handleIndicatorStyle={{ backgroundColor: colors.gray[300] }}
       animateOnMount={!reducedMotion}
       accessible={false}

@@ -7,6 +7,7 @@ export type AuthErrorKey =
   | 'rateLimited'
   | 'network'
   | 'linkExpired'
+  | 'otherDevice'
   | 'samePassword'
   | 'unavailable'
   | 'cancelled'
@@ -41,8 +42,13 @@ export function mapAuthError(error: MaybeAuthError): AuthErrorKey {
     message.includes('expired')
   )
     return 'linkExpired';
+  // PKCE : le lien s'ouvre sur un autre téléphone, ou après une demande plus récente.
+  if (code === 'pkce_code_verifier_not_found' || code === 'bad_code_verifier') return 'otherDevice';
   if (
     error.name === 'AuthRetryableFetchError' ||
+    // Edge Functions injoignables (`delete-account`).
+    error.name === 'FunctionsFetchError' ||
+    error.name === 'FunctionsRelayError' ||
     message.includes('network request failed') ||
     message.includes('fetch')
   )

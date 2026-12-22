@@ -5,7 +5,14 @@ import { View } from 'react-native';
 
 import { Button, Screen, Text, TextField } from '@/components/ui';
 import type { AuthErrorKey } from '@/features/auth/authErrors';
-import { CountryPicker, FormError, GenderPicker, SocialButtons } from '@/features/auth/components';
+import {
+  CountryPicker,
+  FormError,
+  GenderPicker,
+  LegalLinks,
+  SocialButtons,
+} from '@/features/auth/components';
+import { enterApp } from '@/features/auth/pendingLink';
 import { signUpWithEmail } from '@/features/auth/service';
 import {
   MIN_PASSWORD_LENGTH,
@@ -41,7 +48,7 @@ export default function SignUpScreen() {
     setLoading(false);
     if (!result.ok) return setError(result.error);
     if (result.pendingEmailConfirmation) router.replace({ pathname: '/check-email', params: { email } });
-    else router.replace('/home');
+    else enterApp();
   };
 
   return (
@@ -96,6 +103,7 @@ export default function SignUpScreen() {
         <Text variant="meta" className="text-center">
           {t('auth.signUp.terms')}
         </Text>
+        <LegalLinks />
       </View>
       <Link href="/sign-in" replace asChild>
         <Button variant="ghost" label={t('auth.signUp.haveAccount')} />

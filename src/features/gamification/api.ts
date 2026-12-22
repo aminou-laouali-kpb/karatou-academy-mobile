@@ -1,23 +1,45 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCalendars } from 'expo-localization';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 
 import { useAuth } from '@/features/auth/store';
+import { usePendingItems } from '@/features/lesson/queue';
 import { useOnboarding } from '@/features/onboarding/store';
 import type { DailyGoalXp } from '@/features/onboarding/options';
 import type { Json } from '@/lib/database.types';
 import { Sentry } from '@/lib/sentry';
 import { supabase } from '@/lib/supabase';
 
-import { deviceTimezone, mergeBadges, parseCalendar, parseLearnerHome } from './model';
+import { deviceTimezone, homeAt, mergeBadges, parseCalendar, parseLearnerHome } from './model';
 
 /** Même clé que celle invalidée par la file hors ligne après chaque leçon. */
 export const learnerHomeKey = (userId: string | undefined) => ['learner-home', userId] as const;
 
-/** Accueil gamifié : XP, niveau, série, objectif du jour, quêtes (RPC B2). */
+const QUARTER_MS = 15 * 60 * 1000;
+
+function subscribeClock(onChange: () => void) {
+  const timer = setInterval(onChange, 60 * 1000);
+  const appState = AppState.addEventListener('change', onChange);
+  return () => {
+    clearInterval(timer);
+    appState.remove();
+  };
+}
+
+/** Quart d'heure en cours : minuit en ouvre toujours un, quel que soit le fuseau. */
+const currentQuarter = () => Math.floor(Date.now() / QUARTER_MS) * QUARTER_MS;
+
+/**
+ * Accueil gamifié : XP, niveau, série, objectif du jour, quêtes (RPC B2). La réponse en
+ * cache est ramenée au jour présent (`homeAt`) : après minuit ou des jours hors ligne,
+ * l'objectif d'hier n'est jamais montré comme atteint aujourd'hui.
+ */
 export function useLearnerHome() {
   const userId = useAuth((s) => s.session?.user.id);
-  return useQuery({
+  const pending = usePendingItems();
+  const now = useSyncExternalStore(subscribeClock, currentQuarter);
+  const query = useQuery({
     queryKey: learnerHomeKey(userId),
     enabled: Boolean(userId),
     staleTime: 60 * 1000,
@@ -29,6 +51,12 @@ export function useLearnerHome() {
       return home;
     },
   });
+  const activity = pending.flatMap((item) =>
+    item.kind === 'lesson_completed' && item.userId === userId && item.payload.quizPassed !== false
+      ? [Date.parse(item.payload.completedAt)]
+      : [],
+  );
+  return { ...query, data: query.data && homeAt(query.data, query.dataUpdatedAt, now, activity) };
 }
 
 /** Jours actifs et gelés d'un mois (`month` = AAAA-MM-01). */
@@ -136,24 +164,27 @@ export function useSetLeaderboardVisibility() {
 const readTimezone = () => deviceTimezone(() => getCalendars()[0]?.timeZone);
 
 /**
- * Envoie une fois au serveur les réponses de l'onboarding (objectif quotidien,
+ * Envoie une fois par compte les réponses de l'onboarding (objectif quotidien,
  * réponses) et le fuseau de l'appareil, dont dépendent la série et l'objectif.
  * Réessaie à chaque ouverture tant que l'envoi n'a pas réussi.
  */
 export function useSyncLearningPrefs() {
   const userId = useAuth((s) => s.session?.user.id);
   const completedAt = useOnboarding((s) => s.completedAt);
-  const syncedAt = useOnboarding((s) => s.syncedAt);
+  const syncedFor = useOnboarding((s) => s.syncedFor);
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!userId || syncedAt) return;
+    if (!userId || syncedFor === userId) return;
     const { answers, markSynced } = useOnboarding.getState();
     const timezone = readTimezone();
+    // Réponses déjà envoyées (avant la mise à jour de l'app, voir `SYNCED_BEFORE_UPDATE`) :
+    // seul le fuseau repart.
+    const sendAnswers = completedAt && syncedFor === null;
     const prefs: LearningPrefs = {
       ...(timezone ? { timezone } : {}),
-      ...(completedAt && answers.dailyGoalXp ? { daily_goal_xp: answers.dailyGoalXp } : {}),
-      ...(completedAt
+      ...(sendAnswers && answers.dailyGoalXp ? { daily_goal_xp: answers.dailyGoalXp } : {}),
+      ...(sendAnswers
         ? {
             onboarding: {
               goal: answers.goal,
@@ -170,12 +201,12 @@ export function useSyncLearningPrefs() {
     updateLearningPrefs(prefs)
       .then(() => {
         if (cancelled) return;
-        markSynced();
+        markSynced(userId);
         void queryClient.invalidateQueries({ queryKey: learnerHomeKey(userId) });
       })
       .catch((error: unknown) => Sentry.captureException(error, { extra: { kind: 'learning_prefs' } }));
     return () => {
       cancelled = true;
     };
-  }, [userId, completedAt, syncedAt, queryClient]);
+  }, [userId, completedAt, syncedFor, queryClient]);
 }

@@ -16,7 +16,9 @@
     "or": "ko",
     "stepOf": "Mataki na {{current}} cikin {{total}}",
     "offlineCached": "Ba intanet: ana nuna abin da aka ajiye a wayar.",
-    "offlineEmpty": "Ba intanet. Haɗa sau ɗaya don loda abubuwan."
+    "offlineEmpty": "Ba intanet. Haɗa sau ɗaya don loda abubuwan.",
+    "closeSheet": "Yana rufe wannan shafi",
+    "percent": "{{percent}}%"
   },
   "language": {
     "label": "Harshe",
@@ -25,7 +27,7 @@
     "ha": "Hausa",
     "dje": "Zarma",
     "beta": "Gwaji",
-    "betaNotice": "Zarma yana cikin gwaji: ana fassara manhajar, kuma darussa suna cikin Faransanci.",
+    "betaNotice": "Zarma yana cikin gwaji: ana fassara manhajar. Darasin gwaji ɗaya yana cikin Zarma, sauran darussa suna cikin Faransanci.",
     "poweredBy": "Hausa da Zarma tare da haɗin gwiwar Namu AI"
   },
   "languageName": {
@@ -214,7 +216,8 @@
       "title": "Zaɓi sabuwar kalmar sirri",
       "submit": "Ajiye kalmar sirri",
       "done": "An canza kalmar sirri.",
-      "noSession": "Wannan hanyar ba ta aiki yanzu. Nemi sabuwa."
+      "noSession": "Wannan hanyar ba ta aiki yanzu. Nemi sabuwa.",
+      "linkUnusable": "Wannan hanyar ba ta cika ba ko an riga an yi amfani da ita. Kalmar sirrinka ba ta canza ba."
     },
     "callback": {
       "working": "Ana shigar da kai…",
@@ -239,7 +242,13 @@
       "cancelled": "An soke shiga.",
       "unknown": "Wani abu ya faru. Sake gwadawa.",
       "adminAccount": "Ana goge asusun mai gudanarwa ta shafin yanar gizo, ta hannun wani mai gudanarwa.",
-      "accountInUse": "Wannan asusun yana kula da wata ƙungiya har yanzu. Tuntuɓi tallafi don goge shi."
+      "accountInUse": "Wannan asusun yana kula da wata ƙungiya har yanzu. Tuntuɓi tallafi don goge shi.",
+      "otherDevice": "Wataƙila an riga an tabbatar da adireshinka: ka shiga. Idan ka manta kalmar sirri, sake neman hanyar daga wannan wayar."
+    },
+    "resend": {
+      "action": "Sake aika imel",
+      "wait": "Sake aika imel bayan daƙiƙa {{seconds}}",
+      "sent": "An sake aika imel zuwa {{email}}. Buɗe hanyar a wannan wayar."
     }
   },
   "tabs": {
@@ -329,12 +338,12 @@
     "contentIn": "Da {{language}}",
     "sections": {
       "main": "Darussa masu bidiyo da {{language}}",
-      "otherLanguages": "Darussan da bidiyoyinsu ba duka cikin harshenku suke ba",
+      "otherLanguages": "Darussan da bidiyoyinsu ba duka cikin harshenka suke ba",
       "noVideo": "Darussa marasa bidiyo"
     },
     "emptyLanguage": "Babu darussa masu bidiyo da {{language}} tukuna. Ga sauran darussan.",
     "emptyLanguageFiltered": "Babu darussa masu bidiyo da {{language}} da suka dace da zaɓinka. Ga sauran darussan.",
-    "emptyFiltered": "Babu darasin da ya dace da zaɓinka.",
+    "emptyFiltered": "Babu kwas da ya dace da zaɓinka.",
     "videoPill": {
       "in": "Bidiyo da {{language}}",
       "partial_one": "Bidiyo {{count}} cikin {{total}} da {{language}}",
@@ -347,7 +356,7 @@
       "active_one": "Tacewa {{count}} na aiki",
       "active_other": "Tacewa {{count}} na aiki",
       "reset": "Sake saitawa",
-      "show_one": "Duba darasi {{count}}",
+      "show_one": "Duba kwas {{count}}",
       "show_other": "Duba darussa {{count}}",
       "videoLanguage": "Harshen bidiyo",
       "allLanguages": "Duk harsuna",
@@ -358,7 +367,8 @@
       "inProgress": "Ana kan yi",
       "done": "An kammala"
     },
-    "new": "Sabo"
+    "new": "Sabo",
+    "contentPartlyIn": "Wani ɓangare da {{language}}"
   },
   "module": {
     "introVideo": "Bidiyon gabatarwa",
@@ -371,7 +381,7 @@
     "certificate": "Takardar shaida",
     "certificateHint": "Kammala dukkan darussa don samun ta.",
     "certificateReady": "An kammala dukkan darussa!",
-    "notFound": "Ba a sami wannan darasin ba.",
+    "notFound": "Ba a sami wannan kwas ba.",
     "state": {
       "done": "an kammala",
       "current": "ana yi",
@@ -457,7 +467,9 @@
       "on": "Ana sauraro",
       "stop": "Daina sauraro",
       "hint": "Yana karanta wannan mataki da ƙarfi, sannan na gaba, da muryar wayarka. Ba ya amfani da data.",
-      "noVoice": "Wayarka ba ta da murya a {{language}}. Za ka iya ƙara ɗaya a saitunan karatun murya na wayarka."
+      "noVoice": "Wayarka ba ta da murya a {{language}}. Za ka iya ƙara ɗaya a saitunan karatun murya na wayarka.",
+      "failed": "Ba a iya kunna sautin ba. Duba haɗin intanet ɗinka, sannan ka sake gwadawa.",
+      "hintRecorded": "Yana karanta wannan mataki da ƙarfi, sannan na gaba. Yana amfani da data: kusan KB 250 a kowane minti."
     }
   },
   "lessonComplete": {
@@ -466,7 +478,7 @@
     "xpLesson": "Kammala darasi",
     "xpSteps": "Atisaye",
     "xpPerfect": "Ba kuskure",
-    "replay": "An riga an yi darasin: kashi 25 na kari.",
+    "replay": "An riga an yi darasin: kashi 25 na ƙari.",
     "estimate": "Ƙiyasi ne: jimillar hukuma za ta bayyana bayan an daidaita.",
     "accuracy": "Daidaito",
     "duration": "Lokaci",
@@ -478,7 +490,7 @@
     "notPassedBody": "Ana buƙatar aƙalla kashi 70 na amsoshin tambayoyi daidai don kammala darasin. Sake karanta shi ka sake gwadawa: an adana ƙoƙarinka.",
     "attemptSynced": "An adana ƙoƙarin",
     "official": "Jimillar hukuma",
-    "xpBonus": "Karin atisaye",
+    "xpBonus": "Ƙarin atisaye",
     "xpQuests": "Ayyukan yau",
     "xpOther": "Wasu",
     "totalXp": "Jimilla XP {{xp}} · mataki na {{level}}",
@@ -503,20 +515,23 @@
       "daily_goal": "Cimma burin yau",
       "other": "Aiki"
     },
-    "xpVideo": "An kalli bidiyo"
+    "xpVideo": "An kalli bidiyo",
+    "rejectedTitle": "Ba a adana darasin ba",
+    "rejectedBody": "Ba a iya adana wannan darasin ba, sau da yawa saboda an canza abin da ke cikinsa. Sake yinsa don ka samu XP.",
+    "redo": "Sake yin darasin"
   },
   "downloads": {
     "title": "Abubuwan da aka sauke",
-    "download": "Sauke wannan darasi",
+    "download": "Sauke wannan kwas",
     "downloadHint_one": "Darasi {{count}} da Faransanci, Turanci da Hausa, don yi ba tare da intanet ba. Ba a haɗa bidiyo ba.",
     "downloadHint_other": "Darussa {{count}} da Faransanci, Turanci da Hausa, don yi ba tare da intanet ba. Ba a haɗa bidiyo ba.",
     "downloading": "Ana saukewa… {{done}}/{{total}}",
     "downloaded": "An sauke: ana iya amfani da shi ba tare da intanet ba",
     "manage": "Sarrafa abubuwan da aka sauke",
     "error": "Saukewa ta kasa. Duba haɗin intanet ɗinka, sannan ka sake gwadawa.",
-    "offline": "Haɗa da intanet don sauke wannan darasi.",
-    "emptyTitle": "Babu darasin da aka sauke",
-    "emptyBody": "A cikin darasi, buɗe wani sashe sannan ka taɓa “Sauke wannan darasi” don yi ba tare da intanet ba.",
+    "offline": "Haɗa da intanet don sauke wannan kwas.",
+    "emptyTitle": "Babu kwas da aka sauke",
+    "emptyBody": "A cikin kwas, buɗe wani darasi sannan ka taɓa “Sauke wannan kwas” don yi ba tare da intanet ba.",
     "size": "≈ {{size}}",
     "total": "Wurin da aka yi amfani da shi: {{size}}",
     "kb": "KB",
@@ -525,8 +540,8 @@
     "incomplete": "Wasu darussa ba sa kan wayar kuma.",
     "redownload": "Sake saukewa",
     "delete": "Goge",
-    "deleteLabel": "Goge darasin “{{title}}”",
-    "deleteTitle": "A goge wannan darasi?",
+    "deleteLabel": "Goge kwas “{{title}}”",
+    "deleteTitle": "A goge wannan kwas?",
     "deleteBody": "Ba za a iya buɗe darussansa ba tare da intanet ba. Ci gabanka yana nan.",
     "wifiOnly": "Bidiyo ta Wi-Fi kawai",
     "wifiOnlyHint": "Bidiyo ba za su kunna da data ta waya ba.",
@@ -623,7 +638,7 @@
     "shareMessage": "Na samu takardar shaidar \"{{module}}\" a Karatou Academy! Duba ta nan: {{url}}",
     "openVerify": "Buɗe shafin tabbatarwa",
     "eyebrow": "Takardar shaidar kammalawa",
-    "completed": "ya kammala kwas ɗin cikin nasara",
+    "completed": "an tabbatar da kammala kwas ɗin cikin nasara",
     "uid": "Lambar takardar shaida",
     "pdf": {
       "download": "Sauke PDF",
@@ -631,7 +646,8 @@
       "scanToVerify": "Duba don tabbatarwa",
       "tagline": "Koyo, aiki, nasara"
     },
-    "completedTrack": "ya kammala hanyar koyo cikin nasara"
+    "completedTrack": "an tabbatar da kammala hanyar koyo cikin nasara",
+    "notFound": "Ba a sami wannan takardar shaida ba."
   },
   "league": {
     "weekTab": "Gasar wannan mako",
@@ -675,7 +691,9 @@
     "homeHint": "Mintuna kaɗan don kada ka manta.",
     "start": "Yi bita",
     "offlineTitle": "Ba a iya bita ba tare da intanet ba",
-    "offlineBody": "Katunan yau suna lodawa da intanet. Darussan da ka sauke suna nan."
+    "offlineBody": "Katunan yau suna lodawa da intanet. Darussan da ka sauke suna nan.",
+    "quitTitle": "Za ka fita daga bita?",
+    "quitBody": "An ajiye katunan da ka gani. Sauran za su jira ka."
   },
   "sync": {
     "pending_one": "Abu {{count}} na jiran daidaitawa",
@@ -683,7 +701,9 @@
     "synced": "An daidaita komai",
     "syncing": "Ana daidaitawa…",
     "waitingNetwork": "Za a aika kai tsaye idan intanet ta dawo.",
-    "retry": "Sake gwadawa yanzu"
+    "retry": "Sake gwadawa yanzu",
+    "rejected_one": "Ba a iya adana darasi {{count}} ba. Sake yinsa don a ƙirga shi.",
+    "rejected_other": "Ba a iya adana darussa {{count}} ba. Sake yinsu don a ƙirga su."
   },
   "reminders": {
     "title": "Tunatarwa",
@@ -725,7 +745,7 @@
     "tabTracks": "Hanyoyi",
     "listIntro": "Hanya jerin darussa ne da ke kai ka ga wata sana'a. Ana ƙara sababbin darussa yayin da aka shirya su.",
     "forYou": "Don burinka",
-    "availableCount_one": "Darasi {{count}} a shirye cikin {{total}}",
+    "availableCount_one": "Kwas {{count}} a shirye cikin {{total}}",
     "availableCount_other": "Darussa {{count}} a shirye cikin {{total}}",
     "doneCount": "An kammala {{done}} cikin {{available}}",
     "follow": "Bi wannan hanya",
@@ -737,9 +757,9 @@
     "comingSoon": "Nan ba da jimawa ba",
     "notifyMe": "Sanar da ni",
     "notifyOn": "Za mu sanar da kai",
-    "notifyHint": "Ana shirya wannan darasi. Danna « Sanar da ni » za ka sami sanarwa idan ya fito.",
+    "notifyHint": "Ana shirya wannan kwas. Danna « Sanar da ni » za ka sami sanarwa idan ya fito.",
     "stateDone": "An kammala",
-    "stateInProgress": "Ana kan yi · {{percent}} %",
+    "stateInProgress": "Ana kan yi · {{percent}}%",
     "stateTodo": "Ba a fara ba",
     "start": "Fara",
     "resume": "Ci gaba",
@@ -762,28 +782,29 @@
     "offer": {
       "free": "Kyauta",
       "premium": "Premium",
-      "headerBadge": "Premium · darasi na farko kyauta",
+      "headerBadge": "Premium · kwas na farko kyauta",
       "sheetTitle": "Darasin Premium",
-      "sheetBody": "Wannan hanyar koyo za ta zama ta biya; darasinta na farko zai kasance kyauta. A lokacin gwaji, duk darussa a buɗe suke.",
+      "sheetBody": "Wannan hanyar koyo za ta zama ta biya; kwas ɗinta na farko zai kasance kyauta. A lokacin gwaji, duk darussa a buɗe suke.",
       "sheetPrice": "Farashin da aka tsara: {{price}}",
       "continue": "Ci gaba (a buɗe lokacin gwaji)",
       "haveCode": "Ina da lambar abokin hulɗa ko tallafin karatu"
-    }
+    },
+    "saveError": "Ba a ajiye zaɓinka ba. Duba haɗin intanet ɗinka, sannan ka sake gwadawa."
   },
   "notifications": {
     "newCourses": "Sababbin darussa",
-    "newCoursesHint": "Sanarwa idan sabon darasi ya fito, da kuma idan darasin da kake jira ya samu.",
+    "newCoursesHint": "Sanarwa idan sabon kwas ya fito, da kuma idan kwas ɗin da kake jira ya samu.",
     "coursesChannel": "Sababbin darussa"
   },
   "whatsNew": {
     "title": "Me ya sabunta",
-    "count_one": "Sabon darasi {{count}} tun ziyararka ta ƙarshe.",
+    "count_one": "Sabon kwas {{count}} tun ziyararka ta ƙarshe.",
     "count_other": "Sababbin darussa {{count}} tun ziyararka ta ƙarshe.",
     "dismiss": "Ɓoye sabbin abubuwa",
     "seeAll": "Duba duk darussa"
   },
   "share": {
-    "course": "Raba wannan darasi a WhatsApp",
+    "course": "Raba wannan kwas a WhatsApp",
     "courseMessage": "Ina koyon \"{{title}}\" a Karatou Academy, kyauta ne kuma da gajerun bidiyo. Zo mu koya tare: {{url}}",
     "invite": "Gayyaci aboki a WhatsApp",
     "inviteMessage": "Ina koyo a Karatou Academy: gajerun darussa da Faransanci, Turanci da Hausa, tare da takardar shaida. Yi rajista a nan: {{url}}"
@@ -825,16 +846,25 @@
       "title": "Na iyaye kawai",
       "hint": "Don fita daga yanayin Kids, babban mutum ya amsa tambayar.",
       "question": "Nawa ne {{a}} × {{b}}?",
-      "wrong": "Ba wannan ce amsar ba. Gwada sabuwar tambayar."
-    }
+      "wrong": "Ba wannan ce amsar ba. Gwada sabuwar tambayar.",
+      "actionHint": "Babban mutum ya amsa tambayar don ci gaba.",
+      "locked": "Gwaje-gwaje sun yi yawa. Ka ɗan dakata.",
+      "retryIn": "Sake gwadawa bayan daƙiƙa {{seconds}}"
+    },
+    "staysOn": "Yanayin Kids zai ci gaba da aiki a wannan wayar. Iyaye za su iya fita daga gare shi a Saituna."
   },
   "zarmaPilot": {
     "badge": "Gwaji",
     "title": "Darasi na farko da Zarma",
-    "body": "Gane kiran zamba, wanda muryar Namu AI ta karanta. Sigar farko ce: ku gaya mana abin da za a gyara.",
+    "body": "Gane kiran zamba, wanda muryar Namu AI ta karanta. Sigar farko ce: ka gaya mana abin da za a gyara.",
     "cta": "Buɗe darasin",
     "doneTitle": "An gama darasin!",
-    "doneBody": "Wannan darasin gwaji ne: ba a ƙidaya shi a ci gabanku ko a XP ɗinku ba tukuna.",
+    "doneBody": "Wannan darasin gwaji ne: ba a ƙidaya shi a ci gabanka ko a XP ɗinka ba tukuna.",
     "back": "Koma ga darussa"
+  },
+  "notFound": {
+    "title": "Ba a sami shafin ba",
+    "body": "Wannan hanyar ba ta kai ko'ina a manhajar ba. Nemi darussanka daga shafin farko.",
+    "action": "Je shafin farko"
   }
 }

@@ -1,11 +1,12 @@
-import { Link, router } from 'expo-router';
+import { Link } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button, Screen, Text, TextField } from '@/components/ui';
 import type { AuthErrorKey } from '@/features/auth/authErrors';
-import { FormError, SocialButtons } from '@/features/auth/components';
+import { FormError, ResendConfirmation, SocialButtons } from '@/features/auth/components';
+import { enterApp } from '@/features/auth/pendingLink';
 import { signInWithEmail } from '@/features/auth/service';
 import { validateEmail } from '@/features/auth/validation';
 
@@ -16,6 +17,7 @@ export default function SignInScreen() {
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
   const [error, setError] = useState<AuthErrorKey | null>(null);
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState('');
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {
@@ -26,8 +28,9 @@ export default function SignInScreen() {
     setLoading(true);
     const result = await signInWithEmail(email, password);
     setLoading(false);
-    if (result.ok) router.replace('/home');
-    else setError(result.error);
+    if (result.ok) return enterApp();
+    setError(result.error);
+    setUnconfirmedEmail(email);
   };
 
   return (
@@ -71,6 +74,9 @@ export default function SignInScreen() {
       </View>
 
       <FormError error={error} />
+      {error === 'emailNotConfirmed' ? (
+        <ResendConfirmation key={unconfirmedEmail} email={unconfirmedEmail} />
+      ) : null}
       <Button testID="sign-in-submit" label={t('auth.signIn.submit')} loading={loading} onPress={() => void submit()} />
       <Link href="/sign-up" replace asChild>
         <Button variant="ghost" label={t('auth.signIn.noAccount')} />

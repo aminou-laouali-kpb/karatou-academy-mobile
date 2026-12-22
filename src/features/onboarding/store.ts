@@ -16,18 +16,25 @@ export type OnboardingAnswers = {
   reminderTime?: ReminderTime | null;
 };
 
+/**
+ * Réponses envoyées par une version de l'app qui ne notait pas pour quel compte :
+ * on ne les renvoie pas (elles écraseraient un objectif changé depuis).
+ */
+export const SYNCED_BEFORE_UPDATE = 'before-update';
+
 type OnboardingState = {
   answers: OnboardingAnswers;
   /** Date ISO de fin de l'onboarding (plan affiché). */
   completedAt: string | null;
   /**
-   * Date ISO de l'envoi au serveur. Les réponses restent locales tant que la RPC
-   * `karatou_update_learning_prefs` (piste B2) n'existe pas.
+   * Compte qui a déjà reçu ces réponses et le fuseau du téléphone (RPC
+   * `karatou_update_learning_prefs`). Par compte : un 2e compte sur le même
+   * téléphone doit recevoir les siens.
    */
-  syncedAt: string | null;
+  syncedFor: string | null;
   setAnswer: <K extends keyof OnboardingAnswers>(key: K, value: OnboardingAnswers[K]) => void;
   complete: () => void;
-  markSynced: () => void;
+  markSynced: (userId: string) => void;
   reset: () => void;
 };
 
@@ -36,12 +43,22 @@ export const useOnboarding = create<OnboardingState>()(
     (set) => ({
       answers: {},
       completedAt: null,
-      syncedAt: null,
+      syncedFor: null,
       setAnswer: (key, value) => set((state) => ({ answers: { ...state.answers, [key]: value } })),
-      complete: () => set({ completedAt: new Date().toISOString() }),
-      markSynced: () => set({ syncedAt: new Date().toISOString() }),
-      reset: () => set({ answers: {}, completedAt: null, syncedAt: null }),
+      // Nouvelles réponses : à envoyer, même si d'anciennes l'ont déjà été.
+      complete: () => set({ completedAt: new Date().toISOString(), syncedFor: null }),
+      markSynced: (userId) => set({ syncedFor: userId }),
+      reset: () => set({ answers: {}, completedAt: null, syncedFor: null }),
     }),
-    { name: 'onboarding.v1', storage: mmkvJSONStorage, version: 1 },
+    {
+      name: 'onboarding.v1',
+      storage: mmkvJSONStorage,
+      version: 2,
+      // v1 : `syncedAt`, une date commune à tous les comptes du téléphone.
+      migrate: (persisted) => {
+        const { syncedAt, ...rest } = persisted as Partial<OnboardingState> & { syncedAt?: string | null };
+        return { ...rest, syncedFor: syncedAt ? SYNCED_BEFORE_UPDATE : null } as OnboardingState;
+      },
+    },
   ),
 );

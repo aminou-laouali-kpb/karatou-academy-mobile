@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { PendingState } from '@/components/PendingState';
 import { Button, Card, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/store';
 import { issueTrackCertificate, useCertificates } from '@/features/certificates/api';
@@ -25,6 +26,9 @@ export function TrackCertificateCard({ track }: { track: Track }) {
   const key = trackCertificateKey(track.slug);
   const existing = certificates.data?.find((c) => c.moduleSlug === key && c.status !== 'revoked');
   const state = trackCertificateState(track, Boolean(existing));
+  // Tant que la liste des certificats n'est pas lue, on ne sait pas s'il est déjà délivré :
+  // pas de bouton « Obtenir » (ni de « ton certificat t'attend »).
+  const unknown = state === 'ready' && !certificates.data;
 
   const open = (uid: string) => router.push({ pathname: '/certificates/[uid]', params: { uid } });
   const claim = async () => {
@@ -53,7 +57,7 @@ export function TrackCertificateCard({ track }: { track: Track }) {
         />
         <View className="flex-1 gap-1">
           <Text variant="label">{t('tracks.certificate.title')}</Text>
-          <Text variant="meta">{t(`tracks.certificate.${state}`)}</Text>
+          {unknown ? null : <Text variant="meta">{t(`tracks.certificate.${state}`)}</Text>}
         </View>
       </View>
       {state === 'earned' && existing ? (
@@ -64,7 +68,8 @@ export function TrackCertificateCard({ track }: { track: Track }) {
           onPress={() => open(existing.uid)}
         />
       ) : null}
-      {state === 'ready' ? (
+      {unknown ? <PendingState query={certificates} /> : null}
+      {state === 'ready' && !unknown ? (
         <Button
           testID="track-certificate-claim"
           label={offline ? t('common.offline') : t('tracks.certificate.claim')}

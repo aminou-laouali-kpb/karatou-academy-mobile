@@ -1,8 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import { ScrollView } from 'react-native';
 
 import i18n from '@/i18n';
-import { useLessonStore } from '@/features/lesson/store';
+import { finishLesson } from '@/features/lesson/finish';
+import { useLessonStore, type LessonSummary } from '@/features/lesson/store';
 import { parseLessonContent, type LessonContent, type Step } from '@/lesson-engine';
 import { SAMPLE_STEPS } from '@/lesson-engine/samples/steps';
 
@@ -21,10 +24,12 @@ jest.mock('react-native-safe-area-context', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
 });
+const mockProgress: { data: object[] | undefined; dataUpdatedAt: number } = { data: [], dataUpdatedAt: 1 };
 jest.mock('@/features/catalog/api', () => ({
   useCatalog: () => ({ data: undefined }),
-  useProgress: () => ({ data: [] }),
+  useProgress: () => mockProgress,
 }));
+jest.mock('@/features/lesson/finish', () => ({ finishLesson: jest.fn() }));
 jest.mock('@/features/catalog/components/IntroVideo', () => ({ IntroVideo: () => null }));
 
 const body = { title: 'Démo' } as LessonContent;
@@ -38,7 +43,10 @@ async function play(steps: Step[], id: string) {
 }
 
 beforeAll(() => i18n.changeLanguage('fr'));
-beforeEach(() => useLessonStore.getState().setActive(null));
+beforeEach(() => {
+  useLessonStore.getState().setActive(null);
+  Object.assign(mockProgress, { data: [], dataUpdatedAt: 1 });
+});
 
 describe('Player : exercices S5', () => {
   it('vrai/faux : Vérifier désactivé, puis feuille verte avec +2 XP', async () => {
@@ -112,5 +120,119 @@ describe('Player : vidéo dans la langue du texte seulement', () => {
 
   it('garde une vidéo haoussa sous un texte haoussa', async () => {
     expect(await playedTypes([video('ha'), SAMPLE_STEPS.recap], 'video-ha')).toContain('video');
+  });
+});
+
+const tf = SAMPLE_STEPS.true_false;
+const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+/** Répond à la question vrai/faux affichée (la bonne réponse est « Faux »). */
+async function answer(good: boolean) {
+  await fireEvent.press(screen.getByRole('radio', { name: good ? 'Faux' : 'Vrai' }));
+  await press('Vérifier');
+}
+
+describe('Player : fin de leçon', () => {
+  it('double appui sur « Terminer la leçon » : une seule tentative, un seul écran de fin', async () => {
+    (finishLesson as jest.Mock).mockReturnValue({} as LessonSummary);
+    await play([SAMPLE_STEPS.recap], 'double');
+    const cta = screen.getByTestId('lesson-cta');
+    // Les deux appuis arrivent avant que React n'ait redessiné l'écran (téléphone lent).
+    await act(async () => {
+      void fireEvent.press(cta);
+      void fireEvent.press(cta);
+    });
+    expect(finishLesson).toHaveBeenCalledTimes(1);
+    expect(router.replace).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Player : « +2 XP » seulement s’ils seront crédités', () => {
+  it('leçon rejouée : pas de gain promis', async () => {
+    mockProgress.data = [{ moduleSlug: 'dev', courseId: 'replay', completedAt: '' }];
+    await play([tf], 'replay');
+    await answer(true);
+    expect(screen.getByText(/Bien joué/)).toBeOnTheScreen();
+    expect(screen.queryByTestId('xp-gain')).toBeNull();
+  });
+
+  it('progression jamais lue : rien plutôt qu’un chiffre faux', async () => {
+    // Seule une autre leçon, en attente d'envoi, est connue.
+    Object.assign(mockProgress, { data: [{ moduleSlug: 'dev', courseId: 'x', completedAt: '' }], dataUpdatedAt: 0 });
+    await play([tf], 'unknown');
+    await answer(true);
+    expect(screen.queryByTestId('xp-gain')).toBeNull();
+  });
+
+  it('quiz déjà perdu : plus de gain promis', async () => {
+    const quiz = (n: number): Step => ({
+      type: 'mcq',
+      id: `q${n}`,
+      prompt: `Question ${n}`,
+      options: [
+        { key: 'a', text: 'Oui' },
+        { key: 'b', text: 'Non' },
+      ],
+      answer: 'a',
+      explanation: '',
+    });
+    const pick = async (key: string) => {
+      await fireEvent.press(screen.getByTestId(`mcq-${key}`));
+      await press('Vérifier');
+    };
+    await play([quiz(1), quiz(2)], 'lost');
+    await pick('b');
+    await press('Réessayer');
+    await pick('b');
+    await press('Continuer');
+    // 1 bonne réponse sur 2 au mieux : moins de 70 %.
+    await pick('a');
+    expect(screen.getByText(/Bien joué/)).toBeOnTheScreen();
+    expect(screen.queryByTestId('xp-gain')).toBeNull();
+  });
+});
+
+describe('Player : question ratée deux fois', () => {
+  const bar = () => screen.getByLabelText(/^Étape \d sur 2$/).props.accessibilityValue as { max: number; now: number };
+
+  it('reposée avant le récap, et la barre ne change pas de longueur ni ne recule', async () => {
+    await play([tf, SAMPLE_STEPS.recap], 'requeue');
+    const seen = [bar()];
+    await answer(false);
+    await press('Réessayer');
+    await answer(false);
+    seen.push(bar());
+    await press('Continuer');
+    seen.push(bar());
+    expect(screen.getByText('Question revue')).toBeOnTheScreen();
+    await answer(true);
+    await press('Continuer');
+    seen.push(bar());
+    expect(screen.getByText(/À retenir/)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Terminer la leçon' })).toBeOnTheScreen();
+    expect(seen).toEqual([0, 0, 0, 1].map((now) => ({ min: 0, max: 2, now })));
+  });
+
+  it('bonne réponse montrée sous l’exercice : l’écran défile jusqu’à elle', async () => {
+    const scrollToEnd = jest.spyOn(ScrollView.prototype as { scrollToEnd: () => void }, 'scrollToEnd').mockClear();
+    const step: Step = { type: 'order', id: 'o', prompt: 'Range', itemsInOrder: ['A1', 'B2'], explanation: '' };
+    await play([step], 'scroll');
+    await press('Vérifier');
+    await press('Réessayer');
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    await press('Vérifier');
+    expect(screen.getByTestId('correct-answer')).toBeOnTheScreen();
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Player : leçon haoussa dans une app en français', () => {
+  it('les titres prennent la police qui a les lettres haoussa', async () => {
+    const step: Step = { type: 'explain', id: 'e', title: 'Ƙa’idar ɗalibai', body: 'Rubutu' };
+    await render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Player moduleSlug="dev" courseId="ha" lang="fr" body={body} bodyLang="ha" steps={[step]} stepsAsIs preview />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText('Ƙa’idar ɗalibai').props.className).toContain('font-body-bold');
   });
 });

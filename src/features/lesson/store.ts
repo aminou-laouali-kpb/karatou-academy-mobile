@@ -31,6 +31,17 @@ export type LessonSummary = {
   sent: boolean;
 };
 
+/** Leçon que le serveur a refusée pour de bon (contenu modifié, par exemple) : elle est à refaire. */
+export type RejectedLesson = {
+  /** Clé d'idempotence de la tentative refusée. */
+  id: string;
+  moduleSlug: string;
+  courseId: string;
+};
+
+/** Au-delà, les refus les plus anciens sont oubliés. */
+export const MAX_REJECTED = 20;
+
 type LessonState = {
   active: ActiveLesson | null;
   /** Réponses aux questions de réflexion, gardées sur le téléphone (v1). */
@@ -38,11 +49,31 @@ type LessonState = {
   lastSummary: LessonSummary | null;
   /** Réponse du serveur pour la dernière tentative envoyée (chiffres officiels). */
   lastResult: { attemptId: string; result: AttemptResult } | null;
+  /** Leçons refusées par le serveur, de la plus ancienne à la plus récente. */
+  rejected: RejectedLesson[];
   setActive: (active: ActiveLesson | null) => void;
   setReflection: (key: string, text: string) => void;
   setLastSummary: (summary: LessonSummary | null) => void;
   setLastResult: (attemptId: string, result: AttemptResult) => void;
+  addRejected: (lesson: RejectedLesson) => void;
+  /** Leçon refaite et enregistrée. */
+  forgetRejected: (lesson: Pick<RejectedLesson, 'moduleSlug' | 'courseId'>) => void;
+  /** L'apprenant a lu l'avertissement et ne veut pas refaire ces leçons. */
+  dismissRejected: () => void;
+  /** Efface tout ce qui appartient à l'apprenant (changement de compte). */
+  reset: () => void;
 };
+
+const sameLesson = (a: Pick<RejectedLesson, 'moduleSlug' | 'courseId'>, b: typeof a) =>
+  a.moduleSlug === b.moduleSlug && a.courseId === b.courseId;
+
+const EMPTY = {
+  active: null,
+  reflections: {},
+  lastSummary: null,
+  lastResult: null,
+  rejected: [],
+} satisfies Partial<LessonState>;
 
 export const lessonKey = (moduleSlug: string, courseId: string, lang: string) =>
   `${moduleSlug}/${courseId}/${lang}`;
@@ -50,14 +81,19 @@ export const lessonKey = (moduleSlug: string, courseId: string, lang: string) =>
 export const useLessonStore = create<LessonState>()(
   persist(
     (set) => ({
-      active: null,
-      reflections: {},
-      lastSummary: null,
-      lastResult: null,
+      ...EMPTY,
       setActive: (active) => set({ active }),
       setReflection: (key, text) => set((state) => ({ reflections: { ...state.reflections, [key]: text } })),
       setLastSummary: (lastSummary) => set({ lastSummary }),
       setLastResult: (attemptId, result) => set({ lastResult: { attemptId, result } }),
+      addRejected: (lesson) =>
+        set((state) => ({
+          rejected: [...state.rejected.filter((r) => !sameLesson(r, lesson)), lesson].slice(-MAX_REJECTED),
+        })),
+      forgetRejected: (lesson) =>
+        set((state) => ({ rejected: state.rejected.filter((r) => !sameLesson(r, lesson)) })),
+      dismissRejected: () => set({ rejected: [] }),
+      reset: () => set(EMPTY),
     }),
     { name: 'lesson-v1', storage: mmkvJSONStorage },
   ),

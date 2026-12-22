@@ -13,6 +13,8 @@ jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
 // Trois modules : vidéos en français et en haoussa, vidéos en français seulement, texte sans vidéo.
+// `mockState` remplace le résultat de la requête (chargement, hors ligne, erreur).
+let mockState: object | null = null;
 jest.mock('@/features/catalog/api', () => {
   const { toCatalog } = jest.requireActual<typeof import('../localize')>('../localize');
   const i18next = jest.requireActual<typeof import('@/i18n')>('@/i18n').default;
@@ -57,9 +59,16 @@ jest.mock('@/features/catalog/api', () => {
   const cache = new Map<string, unknown>();
   return {
     useCatalog: () => {
-      const lang = i18next.language as 'fr' | 'en' | 'ha';
+      const lang = i18next.language === 'dje' ? 'fr' : (i18next.language as 'fr' | 'en' | 'ha');
       if (!cache.has(lang)) cache.set(lang, toCatalog(rows, [], lang));
-      return { data: cache.get(lang), isPending: false, isError: false, isRefetching: false, refetch: jest.fn() };
+      return {
+        data: cache.get(lang),
+        isPending: false,
+        isError: false,
+        isRefetching: false,
+        refetch: jest.fn(),
+        ...mockState,
+      };
     },
     useProgress: () => ({ data: undefined }),
   };
@@ -67,12 +76,16 @@ jest.mock('@/features/catalog/api', () => {
 
 const shown = (slug: string) => screen.queryByText(`Module ${slug}`) !== null;
 
-async function open(lang: 'fr' | 'en' | 'ha') {
+async function open(lang: 'fr' | 'en' | 'ha' | 'dje') {
   await i18n.changeLanguage(lang);
   await render(<LearnScreen />);
 }
 
-beforeEach(() => jest.mocked(track).mockClear());
+beforeEach(() => {
+  mockState = null;
+  jest.mocked(track).mockClear();
+});
+afterAll(() => i18n.changeLanguage('fr'));
 
 describe('Écran Apprendre : cours dans ma langue d’abord', () => {
   it('en haoussa, ne montre que les cours avec vidéos en haoussa, les autres à un geste', async () => {
@@ -143,5 +156,31 @@ describe('Écran Apprendre : filtres', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Terminés' }));
     expect(screen.getByText('Aucun cours ne correspond à ces filtres.')).toBeOnTheScreen();
     expect([shown('fr-seul'), shown('fr-ha'), shown('texte')]).toEqual([false, false, false]);
+  });
+});
+
+describe('Écran Apprendre : sans catalogue', () => {
+  const PENDING = { data: undefined, isPending: true };
+  const STATES = [
+    ['chargement', PENDING],
+    ['hors ligne sans cache', { ...PENDING, isPaused: true }],
+    ['erreur', { data: undefined, isError: true }],
+    ['catalogue chargé', null],
+  ] as const;
+
+  it.each(STATES)('en zarma, la leçon pilote reste visible : %s', async (_name, state) => {
+    mockState = state;
+    await open('dje');
+    expect(screen.getByTestId('zarma-pilot-card')).toBeOnTheScreen();
+  });
+
+  it('dans les autres langues, pas de carte pilote ; hors ligne et erreur sont dits', async () => {
+    mockState = { ...PENDING, isPaused: true };
+    await open('fr');
+    expect(screen.queryByTestId('zarma-pilot-card')).toBeNull();
+    expect(screen.getByTestId('pending-offline')).toBeOnTheScreen();
+    mockState = { data: undefined, isError: true };
+    await screen.rerender(<LearnScreen />);
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeOnTheScreen();
   });
 });

@@ -77,6 +77,8 @@ export type QueueDeps = {
   currentUserId: () => string | null;
   send: (item: QueueItem) => Promise<void>;
   report: (error: unknown, item: QueueItem) => void;
+  /** Écriture sur le téléphone impossible (stockage plein) : la file continue en mémoire. */
+  onSaveError?: (error: unknown) => void;
   /** Horloge (ms), remplaçable en test. */
   now?: () => number;
   /** Au-delà, un envoi sans réponse (réseau qui ne répond plus) compte comme une erreur passagère. */
@@ -117,34 +119,54 @@ export function createOfflineQueue(deps: QueueDeps) {
 
   const commit = (next: QueueItem[]) => {
     items = next;
-    deps.save(items);
+    try {
+      deps.save(items);
+    } catch (error) {
+      deps.onSaveError?.(error);
+    }
     notify();
+  };
+
+  /** Un signalement qui échoue ne doit pas interrompre l'envoi des éléments suivants. */
+  const report = (error: unknown, item: QueueItem) => {
+    try {
+      deps.report(error, item);
+    } catch {
+      // Rien de plus à faire.
+    }
   };
 
   /**
    * Un élément en échec passager ne bloque pas les suivants : il attend son
    * prochain essai (délai croissant) et la file passe à l'élément suivant.
    * Sa clé d'idempotence ne change jamais : un renvoi ne crée pas de doublon.
+   *
+   * La file est relue à chaque tour : un élément ajouté pendant un envoi lent (2G)
+   * part dans la même passe. Chaque élément n'est essayé qu'une fois par passe.
    */
   async function runFlush(force: boolean) {
-    const userId = deps.currentUserId();
-    // Seuls les éléments du compte connecté partent ; les autres attendent leur compte.
-    for (const { id } of items.filter((i) => i.userId === userId)) {
-      if (!deps.isOnline()) return;
-      const item = items.find((i) => i.id === id);
-      if (!item) continue;
-      if (!force && item.retryAt !== undefined && item.retryAt > now()) continue;
+    const tried = new Set<string>();
+    while (deps.isOnline()) {
+      // Seuls les éléments du compte connecté partent ; les autres attendent leur compte.
+      const userId = deps.currentUserId();
+      const item = items.find(
+        (i) =>
+          i.userId === userId && !tried.has(i.id) && (force || i.retryAt === undefined || i.retryAt <= now()),
+      );
+      if (!item) return;
+      const { id } = item;
+      tried.add(id);
       try {
         await withTimeout(deps.send(item), sendTimeoutMs);
         commit(items.filter((i) => i.id !== id));
       } catch (error) {
         if (error instanceof PermanentError) {
-          deps.report(error, item);
+          report(error, item);
           commit(items.filter((i) => i.id !== id));
         } else {
           // Erreur passagère (réseau, serveur, délai dépassé) : nouvel essai plus tard.
           const attempts = item.attempts + 1;
-          if (attempts === REPORT_AFTER_ATTEMPTS) deps.report(error, item);
+          if (attempts === REPORT_AFTER_ATTEMPTS) report(error, item);
           commit(
             items.map((i) => (i.id === id ? { ...i, attempts, retryAt: now() + retryDelay(attempts) } : i)),
           );
@@ -171,6 +193,10 @@ export function createOfflineQueue(deps: QueueDeps) {
         notify();
       }
       return flushing;
+    },
+    /** Compte supprimé : ses éléments ne pourront plus jamais partir. */
+    purgeUser(userId: string) {
+      if (items.some((i) => i.userId === userId)) commit(items.filter((i) => i.userId !== userId));
     },
     items: () => items,
     /** Vrai pendant un envoi. */

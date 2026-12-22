@@ -1,6 +1,6 @@
 import type { Language } from '@/i18n';
 
-import { hasVideoIn } from './localize';
+import { hasVideoIn, moduleContentLanguage } from './localize';
 import { buildPath, completedSet } from './path';
 import type { LevelKey, Module, ProgressRow } from './types';
 
@@ -106,13 +106,16 @@ export function availableLevels(modules: Module[]): LevelKey[] {
 
 /**
  * Modules rangés pour proposer d'abord ceux de la langue de l'apprenant (carte
- * « Commencer » de l'accueil) : vidéos dans sa langue, puis cours sans vidéo, puis
- * vidéos dans d'autres langues. L'ordre du catalogue est gardé dans chaque groupe.
+ * « Commencer » de l'accueil) : d'abord ceux dont le texte est (surtout) dans sa langue,
+ * même règle que la pastille « En haoussa » ; puis, dans chaque groupe, vidéos dans sa
+ * langue, cours sans vidéo, vidéos dans d'autres langues. L'ordre du catalogue départage.
  */
 export function languageFirst(modules: Module[], lang: Language): Module[] {
-  const rank: Record<VideoStatus, number> = { own: 0, unknown: 0, none: 1, other: 2 };
+  const videoRank: Record<VideoStatus, number> = { own: 0, unknown: 0, none: 1, other: 2 };
+  const rank = (module: Module) =>
+    (moduleContentLanguage(module, lang) ? 3 : 0) + videoRank[moduleVideos(module, lang).status];
   return modules
-    .map((module, index) => ({ module, index, rank: rank[moduleVideos(module, lang).status] }))
+    .map((module, index) => ({ module, index, rank: rank(module) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
     .map((entry) => entry.module);
 }

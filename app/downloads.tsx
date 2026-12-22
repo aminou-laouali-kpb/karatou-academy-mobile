@@ -9,6 +9,7 @@ import { useModuleDownload, useRemoveDownload } from '@/features/downloads/hooks
 import { formatSize } from '@/features/downloads/logic';
 import { cachedLessonCount } from '@/features/downloads/service';
 import { useDownloads, type DownloadedModule } from '@/features/downloads/store';
+import { formatDate, formatLocale } from '@/i18n/format';
 import { useIsOffline } from '@/lib/network';
 import { colors } from '@/theme/tokens';
 
@@ -82,10 +83,7 @@ function DownloadRow({ entry }: { entry: DownloadedModule }) {
   const cached = cachedLessonCount(queryClient, entry);
   const incomplete = cached < entry.lessonIds.length && state.status !== 'downloading';
   const units = { kb: t('downloads.kb'), mb: t('downloads.mb') };
-  const date = new Date(entry.downloadedAt).toLocaleDateString(i18n.language, {
-    day: 'numeric',
-    month: 'long',
-  });
+  const date = formatDate(new Date(entry.downloadedAt).toISOString(), i18n.language);
 
   const confirm = () =>
     Alert.alert(t('downloads.deleteTitle'), t('downloads.deleteBody'), [
@@ -103,7 +101,7 @@ function DownloadRow({ entry }: { entry: DownloadedModule }) {
           <Text variant="label">{entry.title}</Text>
           <Text variant="meta">
             {t('catalog.lessons', { count: entry.lessonIds.length })} ·{' '}
-            {t('downloads.size', { size: formatSize(entry.bytes, i18n.language, units) })}
+            {t('downloads.size', { size: formatSize(entry.bytes, formatLocale(i18n.language), units) })}
           </Text>
           <Text variant="meta">{t('downloads.downloadedOn', { date })}</Text>
         </View>

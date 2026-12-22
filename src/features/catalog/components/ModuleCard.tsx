@@ -7,9 +7,10 @@ import { isLanguage, type Language } from '@/i18n';
 import { moduleGradient } from '@/theme/moduleGradients';
 
 import { moduleVideos } from '../filters';
-import { levelKey, moduleContentLanguage } from '../localize';
+import { levelKey } from '../localize';
 import type { Module } from '../types';
 import { useMountTime, isNewModule } from '../whatsNew';
+import { ContentLanguagePill, useContentLanguageText } from './ContentLanguagePill';
 
 /**
  * Carte module (E05) : dégradé + emoji, durée, nombre de leçons, niveau, progression.
@@ -42,10 +43,7 @@ export function ModuleCard({
     level ? t(`catalog.levels.${level}`) : module.level,
   ].join(' · ');
   // Module pas (encore) écrit dans la langue de l'apprenant : on le dit avant qu'il l'ouvre.
-  const contentLang = moduleContentLanguage(module, lang);
-  const contentIn = contentLang
-    ? t('catalog.contentIn', { language: t(`languageName.${contentLang}`) })
-    : null;
+  const contentIn = useContentLanguageText(module);
   // Vidéos absentes de la langue attendue : on dit ce que l'apprenant trouvera à la place.
   const expected = videoLanguage ?? lang;
   const videos = moduleVideos(module, expected);
@@ -115,13 +113,7 @@ export function ModuleCard({
           <View className="gap-2 p-4">
             {contentIn || videoNote ? (
               <View className="flex-row flex-wrap gap-2">
-                {contentIn ? (
-                  <View testID="module-content-lang" className="rounded-full bg-blue-50 px-3 py-1">
-                    <Text variant="meta" className="font-body-semibold text-blue-900">
-                      🗣️ {contentIn}
-                    </Text>
-                  </View>
-                ) : null}
+                <ContentLanguagePill text={contentIn} />
                 {videoNote ? (
                   <View testID="module-video-note" className="rounded-full bg-gray-100 px-3 py-1">
                     <Text variant="meta" className="font-body-semibold text-gray-700">
