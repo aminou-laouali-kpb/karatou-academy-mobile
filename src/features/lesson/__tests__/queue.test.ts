@@ -2,6 +2,7 @@
  * File hors ligne branchée sur Supabase : ce qu'il advient d'une leçon acceptée,
  * refusée pour de bon, ou dont seules les suites échouent.
  */
+import { onlineManager } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react-native';
 
 import { useAuth } from '@/features/auth/store';
@@ -136,4 +137,16 @@ describe('file et comptes', () => {
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
     flush.mockRestore();
   });
+});
+
+it('hors ligne, un nouvel essai déjà dû n’arme pas de minuteur en boucle', async () => {
+  mockRpc.mockResolvedValue({ data: null, error: { message: '503' }, status: 503 });
+  enqueue('a');
+  await syncQueue();
+  jest.useFakeTimers({ now: Date.now() + 3_600_000 });
+  onlineManager.setOnline(false);
+  await syncQueue();
+  expect(jest.getTimerCount()).toBe(0);
+  jest.useRealTimers();
+  onlineManager.setOnline(true);
 });

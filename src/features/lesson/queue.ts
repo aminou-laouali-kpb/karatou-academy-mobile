@@ -169,6 +169,8 @@ let retryTimer: ReturnType<typeof setTimeout> | null = null;
 function scheduleRetry() {
   if (retryTimer) clearTimeout(retryTimer);
   retryTimer = null;
+  // Hors ligne, rien à prévoir : le retour du réseau relance la file.
+  if (!onlineManager.isOnline()) return;
   const at = offlineQueue.nextRetryAt();
   if (at === null) return;
   // Petite marge : l'élément est bien « dû » quand le minuteur se déclenche.

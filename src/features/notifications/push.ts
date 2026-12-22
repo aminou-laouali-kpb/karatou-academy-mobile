@@ -101,7 +101,8 @@ async function retryPushTokenRemoval() {
     // Sinon expo-notifications redemanderait un jeton au prochain démarrage.
     await Notifications.setAutoServerRegistrationEnabledAsync(false);
     await Notifications.unregisterForNotificationsAsync();
-    clearPushToken();
+    // Un compte connecté entre-temps a repris le jeton : ne pas effacer le sien.
+    if (storage.getString(PENDING_KEY)) clearPushToken();
   } catch {
     // Android a besoin du réseau : nouvel essai à son retour.
   }

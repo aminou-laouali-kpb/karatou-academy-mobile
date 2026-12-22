@@ -132,6 +132,19 @@ describe('jeton push non retiré', () => {
     expect(pending()).toBeUndefined();
   });
 
+  it('un compte connecté pendant le retrait garde son jeton', async () => {
+    let finish = () => undefined as void;
+    jest
+      .mocked(Notifications.unregisterForNotificationsAsync)
+      .mockImplementationOnce(() => new Promise<void>((resolve) => (finish = resolve)));
+    await signOut();
+    await flush();
+    rememberPushToken('ExponentPushToken[b]');
+    finish();
+    await flush();
+    expect(storage.getString('push.token')).toBe('ExponentPushToken[b]');
+  });
+
   it('ne touche pas au téléphone si un compte s’est connecté entre-temps', async () => {
     await forgetPushToken(new AbortController().signal);
     expect(pending()).toBe('1');

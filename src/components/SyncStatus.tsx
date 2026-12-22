@@ -40,7 +40,14 @@ function RejectedLessons({ count, latest }: { count: number; latest: RejectedLes
       accessibilityLiveRegion="polite"
     >
       <View className="flex-row items-center gap-2">
-        <Ionicons name="alert-circle-outline" size={18} color={colors.red[700]} />
+        <Ionicons
+          name="alert-circle-outline"
+          size={18}
+          color={colors.red[700]}
+          accessible={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
         <Text variant="label" className="flex-1 text-red-700">
           {t('sync.rejected', { count })}
         </Text>
@@ -84,7 +91,14 @@ function QueueStatus({ showSynced, hideSynced }: { showSynced: boolean; hideSync
         className="flex-row items-center gap-2 self-start rounded-full bg-emerald-50 px-3 py-1.5"
         accessibilityLiveRegion="polite"
       >
-        <Ionicons name="cloud-done-outline" size={16} color={colors.emerald[700]} />
+        <Ionicons
+          name="cloud-done-outline"
+          size={16}
+          color={colors.emerald[700]}
+          accessible={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
         <Text variant="meta" className="text-emerald-700">
           {t('sync.synced')}
         </Text>
@@ -102,7 +116,14 @@ function QueueStatus({ showSynced, hideSynced }: { showSynced: boolean; hideSync
         {syncing ? (
           <ActivityIndicator size="small" color={colors.orange[700]} />
         ) : (
-          <Ionicons name="cloud-upload-outline" size={18} color={colors.orange[700]} />
+          <Ionicons
+            name="cloud-upload-outline"
+            size={18}
+            color={colors.orange[700]}
+            accessible={false}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
         )}
         <Text variant="label" className="flex-1 text-orange-700">
           {t('sync.pending', { count: pending })}

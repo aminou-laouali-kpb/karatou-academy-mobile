@@ -220,8 +220,11 @@ function StatTile({
   return (
     <Pressable
       testID={testID}
-      accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={`${label} : ${value}`}
+      accessible
+      accessibilityRole={onPress ? 'button' : 'text'}
+      accessibilityLabel={`${label}, ${value}`}
+      // Une simple valeur n'est pas un bouton « désactivé » pour le lecteur d'écran.
+      accessibilityState={{ disabled: false }}
       disabled={!onPress}
       onPress={onPress}
       className="min-h-[72px] flex-1 justify-center gap-1 rounded-lg border-2 border-gray-200 bg-white p-3"
