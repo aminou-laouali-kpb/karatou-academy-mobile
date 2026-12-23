@@ -330,10 +330,13 @@
     "rubriques": {
       "ai-data": "IA & Données",
       "culture-numerique": "Culture numérique",
-      "employabilite": "Employabilité",
+      "employabilite": "Emploi & études",
       "entrepreneuriat": "Entrepreneuriat",
       "productivite": "Productivité",
-      "agriculture": "Agriculture"
+      "agriculture": "Agriculture",
+      "creation-marketing": "Création & marketing",
+      "applications": "Créer des applications",
+      "ia-metiers": "IA par métier"
     },
     "contentIn": "En {{language}}",
     "sections": {
@@ -791,7 +794,28 @@
       "continue": "Continuer (ouvert pendant la bêta)",
       "haveCode": "J'ai un code partenaire ou une bourse"
     },
-    "saveError": "Ce choix n'a pas été enregistré. Vérifie ta connexion, puis réessaie."
+    "saveError": "Ce choix n'a pas été enregistré. Vérifie ta connexion, puis réessaie.",
+    "outcomes": "Ce que tu sauras faire",
+    "skills": "Compétences",
+    "tools": "Outils utilisés",
+    "project": "Projet final",
+    "aboutMinutes": "Environ {{minutes}} min",
+    "aboutHours": "Environ {{hours}} h",
+    "levels": {
+      "beginner": "Débutant",
+      "intermediate": "Débutant à intermédiaire",
+      "advanced": "Débutant à avancé"
+    },
+    "families": {
+      "basics": "Les bases",
+      "career": "Les métiers",
+      "sector": "Les secteurs"
+    },
+    "stages": {
+      "foundations": "Fondations",
+      "practice": "Pratique",
+      "advanced": "Approfondir"
+    }
   },
   "notifications": {
     "newCourses": "Nouveaux cours",

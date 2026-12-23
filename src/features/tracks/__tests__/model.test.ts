@@ -82,7 +82,12 @@ const rows: TrackRow[] = [
     goals: ['career'],
     display_order: 1,
     // Ordre volontairement mélangé, et une étape vers un module non publié (absent du catalogue).
-    karatou_track_items: [item('s3', 3, null, 'Publicité'), item('s1', 1, 'id-a'), item('s2', 2, 'id-b'), item('s4', 4, 'id-ghost')],
+    karatou_track_items: [
+      item('s3', 3, null, 'Publicité'),
+      item('s1', 1, 'id-a'),
+      item('s2', 2, 'id-b'),
+      item('s4', 4, 'id-ghost'),
+    ],
   },
 ];
 
@@ -141,7 +146,9 @@ describe('parcours', () => {
   it('dit où en est le certificat du parcours', () => {
     const step = { state: 'done' } as never;
     expect(trackCertificateState({ steps: [step, step], available: 2, done: 2 }, false)).toBe('ready');
-    expect(trackCertificateState({ steps: [step, step, step], available: 2, done: 2 }, false)).toBe('waiting');
+    expect(trackCertificateState({ steps: [step, step, step], available: 2, done: 2 }, false)).toBe(
+      'waiting',
+    );
     expect(trackCertificateState({ steps: [step, step], available: 2, done: 1 }, false)).toBe('locked');
     expect(trackCertificateState({ steps: [step], available: 0, done: 0 }, false)).toBe('locked');
     expect(trackCertificateState({ steps: [step, step], available: 2, done: 1 }, true)).toBe('earned');
@@ -182,11 +189,20 @@ describe('parcours dans la langue de l’app d’abord', () => {
     const video = { fr, en: '', ha };
     return {
       ...row,
-      karatou_courses: row.karatou_courses.map((c) => ({ ...c, video_fr: video, video_en: video, video_ha: video })),
+      karatou_courses: row.karatou_courses.map((c) => ({
+        ...c,
+        video_fr: video,
+        video_en: video,
+        video_ha: video,
+      })),
     };
   };
   const catalog = (lang: 'fr' | 'ha') =>
-    toCatalog([withVideos('hausa', '', HA), withVideos('french', FR, ''), withVideos('text', '', '')], [], lang).modules;
+    toCatalog(
+      [withVideos('hausa', '', HA), withVideos('french', FR, ''), withVideos('text', '', '')],
+      [],
+      lang,
+    ).modules;
   const trackRow = (slug: string, order: number, moduleSlugs: string[]): TrackRow => ({
     ...rows[0]!,
     id: slug,
@@ -214,5 +230,50 @@ describe('parcours dans la langue de l’app d’abord', () => {
   it('ne recule jamais un parcours quand un ancien cache ne dit pas quelles vidéos existent', () => {
     const tracks = toTracks(rows, modules('ha'), [], 'ha');
     expect(tracksLanguageFirst(tracks, 'ha').map((t) => t.slug)).toEqual(tracks.map((t) => t.slug));
+  });
+});
+
+describe('fiche du parcours (migration « parcours v2 »)', () => {
+  const details = {
+    fr: { outcomes: ['Vendre'], skills: ['Prix'], project: 'Plan de vente' },
+    ha: { outcomes: ['Sayarwa'] },
+    tools: ['WhatsApp', 3],
+  };
+
+  it('sans les nouvelles colonnes, tout reste vide', () => {
+    const [track] = toTracks(rows, modules(), [], 'fr');
+    expect(track).toMatchObject({
+      family: null,
+      level: null,
+      outcomes: [],
+      skills: [],
+      tools: [],
+      project: null,
+    });
+    expect(track!.steps.every((s) => s.stage === null)).toBe(true);
+  });
+
+  it('lit la fiche dans la langue, avec repli champ par champ sur le français', () => {
+    const row = {
+      ...rows[0]!,
+      family: 'sector',
+      level: 'beginner',
+      details,
+      karatou_track_items: [
+        { ...item('x', 1, 'id-a'), stage: 'foundations' },
+        { ...item('y', 2, null), stage: 'inconnue' },
+      ],
+    };
+    const [track] = toTracks([row], modules('ha'), [], 'ha');
+    expect(track).toMatchObject({
+      family: 'sector',
+      level: 'beginner',
+      minutes: 10,
+      outcomes: ['Sayarwa'],
+      skills: ['Prix'],
+      tools: ['WhatsApp'],
+      project: 'Plan de vente',
+    });
+    expect(track!.steps.map((s) => s.stage)).toEqual(['foundations', null]);
   });
 });
