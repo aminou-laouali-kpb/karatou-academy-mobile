@@ -14,6 +14,7 @@ import { useIsOffline } from '@/lib/network';
 import { colors } from '@/theme/tokens';
 
 import { youtubeId } from '../localize';
+import { useVideoOrientation } from '../useVideoOrientation';
 
 /**
  * Vidéo d'introduction du module. Sobre en data (fiche §1.4) : rien n'est chargé
@@ -36,7 +37,10 @@ export function IntroVideo({
   onWatched?: () => void;
 }) {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
+  const window = useWindowDimensions();
+  // Le petit côté : en plein écran paysage, le lecteur gardé dessous ne doit pas changer de taille.
+  const width = Math.min(window.width, window.height);
+  const onFullScreenChange = useVideoOrientation();
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const player = useRef<YoutubeIframeRef>(null);
@@ -99,6 +103,7 @@ export function IntroVideo({
             height={height}
             videoId={id}
             play
+            onFullScreenChange={onFullScreenChange}
             onChangeState={(state: string) => {
               setPlaying(state === 'playing');
               if (state === 'ended' && !reported.current) {
