@@ -330,10 +330,13 @@
     "rubriques": {
       "ai-data": "AI da Bayanai",
       "culture-numerique": "Ilimin Dijital",
-      "employabilite": "Samun Aikin Yi",
+      "employabilite": "Aiki da Karatu",
       "entrepreneuriat": "Kasuwanci",
       "productivite": "Ƙwazon Aiki",
-      "agriculture": "Noma"
+      "agriculture": "Noma",
+      "creation-marketing": "Ƙirƙira da Talla",
+      "applications": "Ƙirƙirar Manhajoji",
+      "ia-metiers": "AI bisa Sana'a"
     },
     "contentIn": "Da {{language}}",
     "sections": {
@@ -791,7 +794,28 @@
       "continue": "Ci gaba (a buɗe lokacin gwaji)",
       "haveCode": "Ina da lambar abokin hulɗa ko tallafin karatu"
     },
-    "saveError": "Ba a ajiye zaɓinka ba. Duba haɗin intanet ɗinka, sannan ka sake gwadawa."
+    "saveError": "Ba a ajiye zaɓinka ba. Duba haɗin intanet ɗinka, sannan ka sake gwadawa.",
+    "outcomes": "Abin da za ka iya yi",
+    "skills": "Ƙwarewa",
+    "tools": "Kayan aikin da ake amfani da su",
+    "project": "Aikin ƙarshe",
+    "aboutMinutes": "Kusan minti {{minutes}}",
+    "aboutHours": "Kusan awa {{hours}}",
+    "levels": {
+      "beginner": "Mai farawa",
+      "intermediate": "Daga farko zuwa matsakaici",
+      "advanced": "Daga farko zuwa ƙwarewa"
+    },
+    "families": {
+      "basics": "Abubuwan farko",
+      "career": "Sana'o'i",
+      "sector": "Fannoni"
+    },
+    "stages": {
+      "foundations": "Tushe",
+      "practice": "Aiwatarwa",
+      "advanced": "Zurfafawa"
+    }
   },
   "notifications": {
     "newCourses": "Sababbin darussa",

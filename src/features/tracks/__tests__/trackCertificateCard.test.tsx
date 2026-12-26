@@ -21,7 +21,7 @@ jest.mock('@/features/certificates/api', () => ({
   issueTrackCertificate: jest.fn(),
 }));
 
-const step = { id: 's', position: 1, title: 'x', module: null, state: 'done', progress: 1, access: 'open' } as const;
+const step = { id: 's', position: 1, title: 'x', module: null, state: 'done', progress: 1, access: 'open', stage: null } as const;
 const track = (done: number): Track => ({
   id: 't1',
   slug: 'marketer',
@@ -31,6 +31,13 @@ const track = (done: number): Track => ({
   subtitle: '',
   description: '',
   goals: [],
+  family: null,
+  level: null,
+  minutes: 0,
+  outcomes: [],
+  skills: [],
+  tools: [],
+  project: null,
   steps: [step, step],
   available: 2,
   done,

@@ -26,10 +26,10 @@ function useTrackRows() {
       const { data, error } = await supabase
         .from('karatou_tracks')
         .select(
-          // « * » plutôt qu'une liste : les colonnes d'offre (is_paid, price_amount…) arrivent
-          // par une migration du dépôt web ; les nommer avant qu'elle soit appliquée ferait
+          // « * » plutôt qu'une liste : les colonnes d'offre (is_paid, price_amount…) et la fiche
+          // du parcours (family, level, details, stage) arrivent par des migrations du dépôt web ; les nommer avant qu'elles soient appliquées ferait
           // échouer la requête.
-          '*, karatou_track_items(id, position, module_id, planned_title, planned_translations)',
+          '*, karatou_track_items(*)',
         )
         .eq('status', 'published')
         .order('display_order');

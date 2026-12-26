@@ -8,6 +8,7 @@ import { moduleGradient } from '@/theme/moduleGradients';
 import { colors } from '@/theme/tokens';
 
 import type { Track } from '../model';
+import { useTrackFacts } from '../useTrackFacts';
 
 /** Carte d'un parcours dans la liste (onglet Apprendre › Parcours). */
 export function TrackCard({
@@ -20,6 +21,7 @@ export function TrackCard({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
+  const facts = useTrackFacts(track);
   const total = track.steps.length;
   const available = t('tracks.availableCount', { count: track.available, total });
   const done =
@@ -34,6 +36,7 @@ export function TrackCard({
       accessibilityLabel={[
         track.title,
         track.subtitle,
+        facts,
         available,
         done,
         following ? t('tracks.following') : null,
@@ -84,6 +87,11 @@ export function TrackCard({
                 />
               ))}
             </View>
+            {facts ? (
+              <Text variant="meta" className="font-body-semibold text-gray-900">
+                {facts}
+              </Text>
+            ) : null}
             <Text variant="meta" className="text-gray-700">
               {available}
             </Text>

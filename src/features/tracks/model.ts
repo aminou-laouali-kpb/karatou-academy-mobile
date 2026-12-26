@@ -2,6 +2,7 @@ import { moduleVideos } from '@/features/catalog/filters';
 import { buildPath, completedSet } from '@/features/catalog/path';
 import type { Module, ProgressRow } from '@/features/catalog/types';
 import type { Language } from '@/i18n';
+import { parseMinutes } from '@/lesson-engine/lessonToSteps';
 
 /** Ligne `karatou_tracks` avec ses étapes, telle que la renvoie Supabase. */
 export type TrackItemRow = {
@@ -10,7 +11,17 @@ export type TrackItemRow = {
   module_id: string | null;
   planned_title: string;
   planned_translations: unknown;
+  /** Absente tant que la migration « parcours v2 » du dépôt web n'est pas appliquée. */
+  stage?: string | null;
 };
+
+export const TRACK_FAMILIES = ['basics', 'career', 'sector'] as const;
+export type TrackFamily = (typeof TRACK_FAMILIES)[number];
+export const TRACK_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
+/** Niveau atteint à la fin : tous les parcours partent de zéro. */
+export type TrackLevel = (typeof TRACK_LEVELS)[number];
+export const TRACK_STAGES = ['foundations', 'practice', 'advanced'] as const;
+export type TrackStage = (typeof TRACK_STAGES)[number];
 
 export type TrackRow = {
   id: string;
@@ -32,6 +43,10 @@ export type TrackRow = {
   price_amount?: number | null;
   price_currency?: string | null;
   free_preview_course_id?: string | null;
+  /** Fiche du parcours, ajoutée par la même migration que `stage` : `null` = inconnue. */
+  family?: string | null;
+  level?: string | null;
+  details?: unknown;
 };
 
 /**
@@ -56,6 +71,7 @@ export type TrackStep = {
   /** 0 à 1, avancement dans le module. */
   progress: number;
   access: StepAccess;
+  stage: TrackStage | null;
 };
 
 export type Track = {
@@ -75,6 +91,14 @@ export type Track = {
   progress: number;
   isPaid: boolean;
   price: { amount: number; currency: string } | null;
+  family: TrackFamily | null;
+  level: TrackLevel | null;
+  /** Durée des cours disponibles, en minutes. */
+  minutes: number;
+  outcomes: string[];
+  skills: string[];
+  tools: string[];
+  project: string | null;
 };
 
 type Texts = Partial<Record<Language, { title?: string; subtitle?: string; description?: string }>>;
@@ -88,6 +112,26 @@ function translated(
   if (lang === 'fr' || !raw || typeof raw !== 'object') return fallback;
   const value = (raw as Texts)[lang]?.[key];
   return typeof value === 'string' && value.trim() ? value : fallback;
+}
+
+/** Valeur connue de l'app, sinon `null` : une valeur ajoutée plus tard en base n'affiche rien. */
+function known<T extends string>(values: readonly T[], value: string | null | undefined): T | null {
+  return values.find((v) => v === value) ?? null;
+}
+
+const strings = (raw: unknown): string[] =>
+  Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string' && v.trim() !== '') : [];
+
+/** Fiche dans la langue de l'app ; chaque champ manquant retombe sur le français. */
+function trackDetails(raw: unknown, lang: Language) {
+  const all = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const texts = (key: string) => (all[key] ?? {}) as Record<string, unknown>;
+  const list = (field: string) => {
+    const own = strings(texts(lang)[field]);
+    return own.length ? own : strings(texts('fr')[field]);
+  };
+  const project = strings([texts(lang).project])[0] ?? strings([texts('fr').project])[0] ?? null;
+  return { outcomes: list('outcomes'), skills: list('skills'), tools: strings(all.tools), project };
 }
 
 /**
@@ -117,6 +161,7 @@ export function toTracks(
               state: 'comingSoon',
               progress: 0,
               access: 'open',
+              stage: known(TRACK_STAGES, item.stage),
             };
           }
           const path = buildPath(module, completedSet(progress, module.slug));
@@ -128,6 +173,7 @@ export function toTracks(
             state: path.completed ? 'done' : path.doneCount > 0 ? 'inProgress' : 'todo',
             progress: path.progress,
             access: 'open',
+            stage: known(TRACK_STAGES, item.stage),
           };
         });
       const isPaid = row.is_paid === true;
@@ -152,6 +198,12 @@ export function toTracks(
           isPaid && typeof row.price_amount === 'number' && row.price_amount > 0
             ? { amount: row.price_amount, currency: row.price_currency || 'XOF' }
             : null,
+        family: known(TRACK_FAMILIES, row.family),
+        level: known(TRACK_LEVELS, row.level),
+        minutes: ready
+          .flatMap((s) => s.module?.lessons ?? [])
+          .reduce((sum, lesson) => sum + parseMinutes(lesson.duration), 0),
+        ...trackDetails(row.details, lang),
       };
     });
 }
@@ -163,8 +215,7 @@ export function toTracks(
 function markAccess(steps: TrackStep[], freeCourseId: string | null) {
   const ready = steps.filter((s) => s.module);
   const free =
-    (freeCourseId && ready.find((s) => s.module?.lessons.some((l) => l.id === freeCourseId))) ||
-    ready[0];
+    (freeCourseId && ready.find((s) => s.module?.lessons.some((l) => l.id === freeCourseId))) || ready[0];
   for (const step of ready) step.access = step === free ? 'free' : 'premium';
 }
 
@@ -182,7 +233,9 @@ export function nextStep(track: Track): TrackStep | null {
  */
 export function tracksLanguageFirst(tracks: Track[], lang: Language): Track[] {
   const rank = (track: Track) => {
-    const statuses = track.steps.flatMap((step) => (step.module ? [moduleVideos(step.module, lang).status] : []));
+    const statuses = track.steps.flatMap((step) =>
+      step.module ? [moduleVideos(step.module, lang).status] : [],
+    );
     // Ancien cache : on ne sait pas, le parcours n'est jamais reculé.
     if (statuses.includes('unknown')) return 0;
     if (!statuses.includes('own')) return 2;

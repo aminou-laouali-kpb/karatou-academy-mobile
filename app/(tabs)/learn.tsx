@@ -58,11 +58,12 @@ export default function LearnScreen() {
   const [chosenRubrique, setRubrique] = useState<string | null>(null);
   const [chosen, setChoices] = useState<FilterChoices>(NO_FILTER_CHOICES);
   const [opened, setOpened] = useState<Partial<Record<ExtraSection, boolean>>>({});
-  const [chosenTab, setTab] = useState<'courses' | 'tracks'>('courses');
+  const [chosenTab, setTab] = useState<'courses' | 'tracks' | null>(null);
   // Un choix fait avant le mode Kids ne doit pas laisser un écran vide.
   const rubrique = kids ? null : chosenRubrique;
   const choices = kids ? NO_FILTER_CHOICES : chosen;
-  const tab = kids ? 'courses' : chosenTab;
+  // Sur les parcours d'abord ; en zarma, sur les cours, où se trouve la leçon pilote.
+  const tab = kids ? 'courses' : (chosenTab ?? (showsZarmaPilot(i18n.language) ? 'courses' : 'tracks'));
 
   const all = catalog.data?.modules;
   const active = activeChoiceCount(choices);
@@ -186,7 +187,7 @@ export default function LearnScreen() {
         </View>
         {kids ? null : (
           <View className="flex-row gap-2" accessibilityRole="tablist">
-            {(['courses', 'tracks'] as const).map((value) => (
+            {(['tracks', 'courses'] as const).map((value) => (
               <Pressable
                 key={value}
                 testID={`learn-tab-${value}`}

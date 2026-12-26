@@ -10,12 +10,12 @@ import { useOnboarding } from '@/features/onboarding/store';
 import { isLanguage } from '@/i18n';
 
 import { useFollowedTracks, useTracks } from '../api';
-import { tracksForGoal, tracksLanguageFirst, type Track } from '../model';
+import { TRACK_FAMILIES, tracksForGoal, tracksLanguageFirst, type Track } from '../model';
 import { TrackCard } from './TrackCard';
 
 type Row = { kind: 'heading'; key: string; text: string } | { kind: 'track'; key: string; track: Track };
 
-/** Onglet Apprendre › Parcours : parcours suivis, puis ceux de l'objectif, puis les autres. */
+/** Onglet Apprendre › Parcours : parcours suivis, puis ceux de l'objectif, puis les autres par famille. */
 export function TrackList() {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : 'fr';
@@ -38,7 +38,14 @@ export function TrackList() {
     };
     add(mine, t('tracks.homeTitle'));
     add(forGoal, t('tracks.forYou'));
-    add(others, mine.length || forGoal.length ? t('tracks.tabTracks') : undefined);
+    for (const family of TRACK_FAMILIES) {
+      add(
+        others.filter((track) => track.family === family),
+        t(`tracks.families.${family}`),
+      );
+    }
+    const unsorted = others.filter((track) => !track.family);
+    add(unsorted, out.length ? t('tracks.tabTracks') : undefined);
     return out;
   }, [tracks.data, followed, goal, lang, t]);
 

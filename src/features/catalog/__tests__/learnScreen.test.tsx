@@ -86,6 +86,9 @@ const shown = (slug: string) => screen.queryByText(`Module ${slug}`) !== null;
 async function open(lang: 'fr' | 'en' | 'ha' | 'dje') {
   await i18n.changeLanguage(lang);
   await render(<LearnScreen />);
+  // L'écran s'ouvre sur les parcours : ces tests portent sur le catalogue.
+  const courses = screen.queryByRole('tab', { name: i18n.t('tracks.tabCourses') });
+  if (courses) await fireEvent.press(courses);
 }
 
 beforeEach(() => {
@@ -94,6 +97,14 @@ beforeEach(() => {
 });
 afterEach(() => useKidsMode.getState().setEnabled(false));
 afterAll(() => i18n.changeLanguage('fr'));
+
+it('s’ouvre sur les parcours, et sur les cours en zarma (leçon pilote)', async () => {
+  await i18n.changeLanguage('fr');
+  await render(<LearnScreen />);
+  expect(screen.getByRole('tab', { name: 'Parcours', selected: true })).toBeOnTheScreen();
+  await act(() => i18n.changeLanguage('dje'));
+  expect(screen.getByTestId('zarma-pilot-card')).toBeOnTheScreen();
+});
 
 describe('Écran Apprendre en mode Kids', () => {
   it('liste simple : ni filtres, ni parcours, tous les cours dépliés même sans vidéo', async () => {
@@ -106,7 +117,7 @@ describe('Écran Apprendre en mode Kids', () => {
 
   it('un choix fait avant (onglet Parcours) ne laisse pas un écran vide', async () => {
     await open('fr');
-    await fireEvent.press(screen.getAllByRole('tab')[1]!);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Parcours' }));
     expect(shown('fr-ha')).toBe(false);
     await act(() => useKidsMode.getState().setEnabled(true));
     expect(shown('fr-ha')).toBe(true);

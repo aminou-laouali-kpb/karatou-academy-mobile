@@ -24,6 +24,7 @@ import {
 } from '@/features/catalog/components/ContentLanguagePill';
 import { useIsKidsMode } from '@/features/kids/store';
 import { formatTrackPrice, PremiumSheet } from '@/features/tracks/components/PremiumSheet';
+import { TrackDetails, TrackProject } from '@/features/tracks/components/TrackDetails';
 import { TrackCertificateCard } from '@/features/tracks/components/TrackCertificateCard';
 import { nextStep, type TrackStep } from '@/features/tracks/model';
 import { track as trackEvent } from '@/lib/analytics';
@@ -152,6 +153,7 @@ export default function TrackScreen() {
             <View className="gap-4 px-5 pt-5">
               <OfflineBanner />
               {track.description ? <Text variant="body">{track.description}</Text> : null}
+              <TrackDetails track={track} />
               <View className="gap-2">
                 <Button
                   testID="track-follow"
@@ -169,14 +171,24 @@ export default function TrackScreen() {
                   {t('tracks.allDone')}
                 </Text>
               ) : null}
-              <TrackCertificateCard track={track} />
               <Text variant="eyebrow">{t('tracks.steps')}</Text>
             </View>
           </>
         }
         ListHeaderComponentStyle={{ paddingBottom: 16 }}
+        ListFooterComponent={
+          <View className="gap-4 px-5 pt-6">
+            {track.project ? <TrackProject project={track.project} /> : null}
+            <TrackCertificateCard track={track} />
+          </View>
+        }
         renderItem={({ item: step, index }) => (
           <View className="px-5">
+            {step.stage && step.stage !== track.steps[index - 1]?.stage ? (
+              <Text variant="h3" accessibilityRole="header" className="pb-3">
+                {t(`tracks.stages.${step.stage}`)}
+              </Text>
+            ) : null}
             <StepRow
               step={step}
               index={index}

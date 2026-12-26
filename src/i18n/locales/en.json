@@ -330,10 +330,13 @@
     "rubriques": {
       "ai-data": "AI & Data",
       "culture-numerique": "Digital Skills",
-      "employabilite": "Employability",
+      "employabilite": "Jobs & Studies",
       "entrepreneuriat": "Entrepreneurship",
       "productivite": "Productivity",
-      "agriculture": "Agriculture"
+      "agriculture": "Agriculture",
+      "creation-marketing": "Creation & Marketing",
+      "applications": "Building Apps",
+      "ia-metiers": "AI by Profession"
     },
     "contentIn": "In {{language}}",
     "sections": {
@@ -791,7 +794,28 @@
       "continue": "Continue (open during the beta)",
       "haveCode": "I have a partner code or a scholarship"
     },
-    "saveError": "Your choice was not saved. Check your connection and try again."
+    "saveError": "Your choice was not saved. Check your connection and try again.",
+    "outcomes": "What you'll be able to do",
+    "skills": "Skills",
+    "tools": "Tools used",
+    "project": "Final project",
+    "aboutMinutes": "About {{minutes}} min",
+    "aboutHours": "About {{hours}} h",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Beginner to intermediate",
+      "advanced": "Beginner to advanced"
+    },
+    "families": {
+      "basics": "The basics",
+      "career": "Careers",
+      "sector": "Sectors"
+    },
+    "stages": {
+      "foundations": "Foundations",
+      "practice": "Practice",
+      "advanced": "Going further"
+    }
   },
   "notifications": {
     "newCourses": "New courses",

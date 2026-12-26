@@ -26,6 +26,8 @@ const mockNotify = jest.fn();
 let mockFollowed = new Set<string>();
 let mockNotified = new Set<string>();
 let mockPaid = false;
+let mockDetails: object = {};
+let mockStages: string[] = [];
 const mockRefetch = jest.fn();
 /** Remplace le résultat de useTracks (chargement, hors ligne, erreur). */
 let mockTracksState: object | null = null;
@@ -52,20 +54,59 @@ jest.mock('@/features/tracks/api', () => {
     available: 2,
     done: 1,
     progress: 0.6,
+    family: null,
+    level: null,
+    minutes: 0,
+    outcomes: [],
+    skills: [],
+    tools: [],
+    project: null,
   };
   const steps = (paid: boolean) => [
-    { id: 's1', position: 1, title: 'Module a', module: module('a'), state: 'done', progress: 1, access: paid ? 'free' : 'open' },
-    { id: 's2', position: 2, title: 'Module b', module: module('b'), state: 'inProgress', progress: 0.2, access: paid ? 'premium' : 'open' },
-    { id: 's3', position: 3, title: 'Publicité Facebook', module: null, state: 'comingSoon', progress: 0, access: 'open' },
+    {
+      id: 's1',
+      position: 1,
+      title: 'Module a',
+      module: module('a'),
+      state: 'done',
+      progress: 1,
+      access: paid ? 'free' : 'open',
+    },
+    {
+      id: 's2',
+      position: 2,
+      title: 'Module b',
+      module: module('b'),
+      state: 'inProgress',
+      progress: 0.2,
+      access: paid ? 'premium' : 'open',
+    },
+    {
+      id: 's3',
+      position: 3,
+      title: 'Publicité Facebook',
+      module: null,
+      state: 'comingSoon',
+      progress: 0,
+      access: 'open',
+    },
   ];
   const track = () => ({
     ...base,
-    steps: steps(mockPaid),
+    steps: steps(mockPaid).map((step, i) => ({ ...step, stage: mockStages[i] ?? null })),
     isPaid: mockPaid,
     price: mockPaid ? { amount: 5000, currency: 'XOF' } : null,
+    ...mockDetails,
   });
   return {
-    useTracks: () => ({ data: [track()], isPending: false, isError: false, isRefetching: false, refetch: mockRefetch, ...mockTracksState }),
+    useTracks: () => ({
+      data: [track()],
+      isPending: false,
+      isError: false,
+      isRefetching: false,
+      refetch: mockRefetch,
+      ...mockTracksState,
+    }),
     useFollowedTracks: () => ({ data: mockFollowed }),
     useFollowTrack: () => ({ mutate: mockFollow, ...mockFollowState }),
     useNotifyRequests: () => ({ data: mockNotified }),
@@ -78,6 +119,8 @@ beforeEach(() => {
   mockFollowed = new Set();
   mockNotified = new Set();
   mockPaid = false;
+  mockDetails = {};
+  mockStages = [];
   mockTracksState = null;
   mockFollowState = {};
   mockNotifyState = {};
@@ -90,7 +133,9 @@ describe('Écran Parcours', () => {
     expect(screen.getByText('Digital marketer')).toBeOnTheScreen();
     expect(screen.getByText('Bientôt')).toBeOnTheScreen();
     // L'étape en cours est la prochaine : « Continuer ».
-    expect(screen.getByRole('button', { name: 'Étape 2, Module b, En cours · 20 %, En haoussa' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Étape 2, Module b, En cours · 20 %, En haoussa' }),
+    ).toBeOnTheScreen();
     expect(screen.getByText('Continuer')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId('track-step-2'));
@@ -98,7 +143,38 @@ describe('Écran Parcours', () => {
 
     await fireEvent.press(screen.getByTestId('track-follow'));
     expect(mockFollow).toHaveBeenCalledWith({ trackId: 't1', follow: true });
-    expect(screen.getByText('Termine toutes les étapes pour obtenir le certificat du parcours.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Termine toutes les étapes pour obtenir le certificat du parcours.'),
+    ).toBeOnTheScreen();
+  });
+
+  it('fiche complète : compétences, outils, étapes, projet ; rien de vide sans la migration', async () => {
+    const { rerender } = await render(<TrackScreen />);
+    for (const id of ['track-facts', 'track-outcomes', 'track-project'])
+      expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.queryByText('Fondations')).toBeNull();
+
+    mockStages = ['foundations', 'foundations', 'practice'];
+    mockDetails = {
+      level: 'intermediate',
+      minutes: 200,
+      outcomes: ['Lancer une publicité'],
+      skills: ['Mesure'],
+      tools: ['Canva'],
+      project: 'Une campagne menée et mesurée',
+    };
+    await rerender(<TrackScreen />);
+    expect(screen.getByText('Débutant à intermédiaire · Environ 3 h')).toBeOnTheScreen();
+    for (const text of [
+      'Lancer une publicité',
+      'Mesure',
+      'Canva',
+      'Une campagne menée et mesurée',
+      'Pratique',
+    ]) {
+      expect(screen.getByText(text)).toBeOnTheScreen();
+    }
+    expect(screen.getAllByText('Fondations')).toHaveLength(1);
   });
 
   it('« Me prévenir » sur un cours à venir, et l’annule', async () => {
@@ -124,7 +200,9 @@ describe('Écran Parcours', () => {
     await render(<TrackScreen />);
     expect(screen.getByText('Premium · 1er cours offert')).toBeOnTheScreen();
     expect(screen.getByTestId('access-free')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /Étape 2, Module b, En cours · 20 %, En haoussa, Premium/ })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: /Étape 2, Module b, En cours · 20 %, En haoussa, Premium/ }),
+    ).toBeOnTheScreen();
 
     // L'étape gratuite s'ouvre directement.
     await fireEvent.press(screen.getByTestId('track-step-1'));
