@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { ProgressBar, Text, EmojiText } from '@/components/ui';
+import { isCertifying } from '@/features/certificates/model';
 import { isLanguage, type Language } from '@/i18n';
 import { moduleGradient } from '@/theme/moduleGradients';
 
@@ -102,11 +103,13 @@ export function ModuleCard({
                     </EmojiText>
                   </View>
                 ) : null}
-                <View className="rounded-full bg-white/90 px-3 py-1">
-                  <EmojiText emoji="🎓" variant="meta" className="font-body-semibold text-blue-900">
-                    {t('catalog.certifying')}
-                  </EmojiText>
-                </View>
+                {isCertifying(module) ? (
+                  <View testID="module-certifying" className="rounded-full bg-white/90 px-3 py-1">
+                    <EmojiText emoji="🎓" variant="meta" className="font-body-semibold text-blue-900">
+                      {t('catalog.certifying')}
+                    </EmojiText>
+                  </View>
+                ) : null}
               </View>
             </View>
           </LinearGradient>

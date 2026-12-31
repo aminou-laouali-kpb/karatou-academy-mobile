@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, View } from 'react-native';
@@ -99,16 +99,19 @@ export default function NotificationsScreen() {
         </View>
       ) : null}
 
-      <SettingSwitch
-        testID="notify-new-courses"
-        label={t('notifications.newCourses')}
-        hint={t('notifications.newCoursesHint')}
-        value={newCourses}
-        onValueChange={(value) => {
-          setNewCourses(value);
-          if (value && permission !== 'granted') void askReminderPermission();
-        }}
-      />
+      {/* Mode Kids : aucune annonce de nouveaux cours, elles parlent aussi des cours pour adultes. */}
+      {kids ? null : (
+        <SettingSwitch
+          testID="notify-new-courses"
+          label={t('notifications.newCourses')}
+          hint={t('notifications.newCoursesHint')}
+          value={newCourses}
+          onValueChange={(value) => {
+            setNewCourses(value);
+            if (value && permission !== 'granted') void askReminderPermission();
+          }}
+        />
+      )}
     </Screen>
   );
 }

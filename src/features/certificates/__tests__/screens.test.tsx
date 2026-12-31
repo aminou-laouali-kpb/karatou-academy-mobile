@@ -36,6 +36,10 @@ const mockQuery = (over: object) => ({
 });
 let mockCertificates = mockQuery({});
 jest.mock('@/features/certificates/api', () => ({ useCertificates: () => mockCertificates }));
+let mockModules: object[] = [];
+let mockTracks: object[] = [];
+jest.mock('@/features/catalog/api', () => ({ useCatalog: () => ({ data: { modules: mockModules } }) }));
+jest.mock('@/features/tracks/api', () => ({ useTracks: () => ({ data: mockTracks }) }));
 
 // 23 h 30 UTC : le lendemain à Niamey (UTC+1). L'écran et le PDF doivent dire le même jour.
 const [certificate] = parseCertificates([
@@ -54,6 +58,8 @@ const [certificate] = parseCertificates([
 beforeEach(async () => {
   await i18n.changeLanguage('fr');
   jest.clearAllMocks();
+  mockModules = [];
+  mockTracks = [];
 });
 afterAll(() => i18n.changeLanguage('fr'));
 
@@ -73,6 +79,29 @@ describe.each([
     await rerender(<Screen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Réessayer' }));
     expect(mockRefetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Titre du certificat', () => {
+  it('dans la langue de l’app, à l’écran et dans le PDF ; à défaut, celui de la base', async () => {
+    mockCertificates = mockQuery({ data: [certificate] });
+    mockModules = [{ slug: 'ia', title: 'Tushen AI' }];
+    const { rerender } = await render(<CertificateScreen />);
+    expect(screen.getByText('Tushen AI')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('certificate-pdf'));
+    await waitFor(() => expect(Print.printToFileAsync).toHaveBeenCalled());
+    expect(jest.mocked(Print.printToFileAsync).mock.calls[0]?.[0]?.html).toContain('Tushen AI');
+
+    mockModules = [];
+    await rerender(<CertificateScreen />);
+    expect(screen.getByText('Bases de l’IA')).toBeOnTheScreen();
+  });
+
+  it('un certificat de parcours prend le titre du parcours', async () => {
+    mockCertificates = mockQuery({ data: [{ ...certificate, moduleSlug: 'track:marketer' }] });
+    mockTracks = [{ slug: 'marketer', title: 'Digital marketer' }];
+    await render(<CertificatesScreen />);
+    expect(screen.getByText('Digital marketer')).toBeOnTheScreen();
   });
 });
 

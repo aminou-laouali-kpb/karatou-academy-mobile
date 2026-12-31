@@ -25,16 +25,13 @@ function useTrackRows() {
     queryFn: async (): Promise<TrackRow[]> => {
       const { data, error } = await supabase
         .from('karatou_tracks')
-        .select(
-          // « * » plutôt qu'une liste : les colonnes d'offre (is_paid, price_amount…) et la fiche
-          // du parcours (family, level, details, stage) arrivent par des migrations du dépôt web ; les nommer avant qu'elles soient appliquées ferait
-          // échouer la requête.
-          '*, karatou_track_items(*)',
-        )
+        // « * » plutôt qu'une liste : nommer une colonne avant que sa migration (dépôt web) soit
+        // appliquée ferait échouer la requête, et l'app publiée ne se met pas à jour toute seule.
+        .select('*, karatou_track_items(*)')
         .eq('status', 'published')
         .order('display_order');
       if (error) throw error;
-      return data as unknown as TrackRow[];
+      return data;
     },
   });
 }

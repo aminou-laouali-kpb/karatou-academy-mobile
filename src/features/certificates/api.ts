@@ -6,7 +6,7 @@ import { classifyStatus } from '@/lib/offlineQueue';
 import { queryClient } from '@/lib/queryClient';
 import { supabase } from '@/lib/supabase';
 
-import { isRevokedError, parseCertificates } from './model';
+import { isRefusedForGood, parseCertificates } from './model';
 
 export const certificatesKey = (userId: string | undefined) => ['certificates', userId] as const;
 
@@ -20,6 +20,8 @@ export function useCertificates() {
       const { data, error } = await supabase
         .from('karatou_certificates')
         .select('id, uid, user_name, module_slug, module_name, issued_at, expires_at, status')
+        // La base laisse un administrateur lire les certificats de tout le monde.
+        .eq('user_id', userId!)
         .order('issued_at', { ascending: false });
       if (error) throw error;
       return parseCertificates(data);
@@ -30,14 +32,14 @@ export function useCertificates() {
 /**
  * Émission à la fin d'un module (RPC idempotente). Appelée depuis la file hors
  * ligne : une erreur passagère fait rejouer la tentative (idempotente elle
- * aussi), donc l'émission finit par passer. Un certificat révoqué est définitif.
+ * aussi), donc l'émission finit par passer. `null` : la base refuse pour de bon.
  */
 export async function issueCertificate(moduleSlug: string, userId: string) {
   const { data, error, status } = await supabase.rpc('karatou_issue_certificate', {
     input_module_slug: moduleSlug,
   });
   if (error) {
-    if (isRevokedError(error)) return null;
+    if (isRefusedForGood(error)) return null;
     throw classifyStatus(status, error);
   }
   const [certificate] = parseCertificates(data);
@@ -55,7 +57,7 @@ export async function issueTrackCertificate(trackSlug: string, userId: string) {
     p_track_slug: trackSlug,
   });
   if (error) {
-    if (isRevokedError(error)) return null;
+    if (isRefusedForGood(error)) return null;
     throw classifyStatus(status, error);
   }
   const [certificate] = parseCertificates(data);

@@ -1,7 +1,8 @@
 /** Enregistrement du téléphone pour les notifications « nouveau cours ». */
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useAuth } from '@/features/auth/store';
+import { useKidsMode } from '@/features/kids/store';
 import { useReminderSettings } from '@/features/reminders/store';
 import i18n from '@/i18n';
 
@@ -49,6 +50,16 @@ it('en zarma, le serveur reçoit le français', async () => {
   await i18n.changeLanguage('dje');
   await renderHook(() => usePushRegistration());
   await waitFor(() => expect(registerPushToken).toHaveBeenCalledWith('jeton', 'fr', true));
+});
+
+it('en mode Kids, ne demande pas les nouveaux cours, puis les redemande à la sortie', async () => {
+  useKidsMode.getState().setEnabled(true);
+  await renderHook(() => usePushRegistration());
+  await waitFor(() => expect(registerPushToken).toHaveBeenLastCalledWith('jeton', 'fr', false));
+  await act(async () => useKidsMode.getState().setEnabled(false));
+  await waitFor(() => expect(registerPushToken).toHaveBeenLastCalledWith('jeton', 'fr', true));
+  // Le choix de l'apprenant n'a pas bougé.
+  expect(useReminderSettings.getState().newCourses).toBe(true);
 });
 
 it('sans jeton (Android sans Firebase), n’enregistre rien', async () => {

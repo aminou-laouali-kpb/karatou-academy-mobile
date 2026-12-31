@@ -5,6 +5,8 @@
 export type RedeemOutcome =
   | 'redeemed'
   | 'already_claimed'
+  /** Code à usage unique, déjà utilisé par quelqu'un d'autre. */
+  | 'claimed'
   | 'invalid'
   | 'expired'
   | 'role_not_allowed'
@@ -21,6 +23,7 @@ export type RedeemResult = {
 const OUTCOMES: readonly RedeemOutcome[] = [
   'redeemed',
   'already_claimed',
+  'claimed',
   'invalid',
   'expired',
   'role_not_allowed',

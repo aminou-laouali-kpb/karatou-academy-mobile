@@ -26,8 +26,8 @@
     "en": "English",
     "ha": "Hausa",
     "dje": "Zarma",
-    "beta": "Gwaji",
-    "betaNotice": "Zarma yana cikin gwaji: ana fassara manhajar. Darasin gwaji ɗaya yana cikin Zarma, sauran darussa suna cikin Faransanci.",
+    "beta": "Wani ɓangare",
+    "betaNotice": "An fassara wani ɓangare na manhajar kawai. Darasi ɗaya yana cikin Zarma, sauran darussa suna cikin Faransanci.",
     "poweredBy": "Hausa da Zarma tare da haɗin gwiwar Namu AI"
   },
   "languageName": {
@@ -173,7 +173,10 @@
       "subtitle": "Asusu ɗaya ne a yanar gizo da a manhaja.",
       "submit": "Ƙirƙiri asusuna",
       "haveAccount": "Kana da asusu? Shiga",
-      "terms": "Ta ƙirƙirar asusu, ka amince da sharuɗɗan amfani da manufar sirri."
+      "terms": "Ta ƙirƙirar asusu, ka amince da sharuɗɗan amfani da manufar sirri.",
+      "parentTitle": "Babban mutum ne ke ƙirƙirar asusun",
+      "parentBody": "Yi amfani da imel ɗin mahaifi. Ga yaro, suna na farko ya isa.",
+      "parentConsent": "Ni ne mahaifi ko mai kula da yaron, kuma na yarda ya yi amfani da wannan asusun."
     },
     "fields": {
       "fullName": "Cikakken suna",
@@ -210,7 +213,8 @@
       "title": "Kalmar sirri da aka manta",
       "subtitle": "Shigar da imel ɗinka: za mu aiko maka da hanyar zaɓar sabuwa.",
       "submit": "Aika hanyar",
-      "sent": "Idan akwai asusu na {{email}}, an aika hanya. Buɗe ta a wannan wayar."
+      "sent": "Idan akwai asusu na {{email}}, an aika hanya. Buɗe ta a wannan wayar.",
+      "otherDevice": "Kana karanta imel ɗinka a wata na'ura? Ka nemi hanyar daga waccan na'urar, a {{url}}"
     },
     "reset": {
       "title": "Zaɓi sabuwar kalmar sirri",
@@ -243,7 +247,8 @@
       "unknown": "Wani abu ya faru. Sake gwadawa.",
       "adminAccount": "Ana goge asusun mai gudanarwa ta shafin yanar gizo, ta hannun wani mai gudanarwa.",
       "accountInUse": "Wannan asusun yana kula da wata ƙungiya har yanzu. Tuntuɓi tallafi don goge shi.",
-      "otherDevice": "Wataƙila an riga an tabbatar da adireshinka: ka shiga. Idan ka manta kalmar sirri, sake neman hanyar daga wannan wayar."
+      "otherDevice": "Wataƙila an riga an tabbatar da adireshinka: ka shiga. Idan ka manta kalmar sirri, sake neman hanyar daga wannan wayar.",
+      "parentRequired": "Dole mahaifi ko mai kula ya yi alama a wannan akwatin."
     },
     "resend": {
       "action": "Sake aika imel",
@@ -553,7 +558,9 @@
     "videoBlocked": "Bidiyo ta Wi-Fi kawai: kana amfani da bayanan waya.",
     "settings": "Saituna",
     "modules": "Kwasa-kwasan da aka sauke",
-    "playAnyway": "Kunna duk da haka"
+    "playAnyway": "Kunna duk da haka",
+    "missing": "Sababbin darussa ba sa kan wayar tukuna.",
+    "complete": "Sauke sababbin darussa"
   },
   "streak": {
     "title_one": "kwanan jeri",
@@ -600,18 +607,23 @@
       "learning": "Koyo",
       "privacy": "Sirri",
       "data": "Bayanan waya",
-      "legal": "Bayanan doka"
+      "legal": "Bayanan doka",
+      "help": "Taimako"
     },
     "hideFromLeaderboards": "Ɓoye ni daga jerin gwanaye",
     "hideFromLeaderboardsHint": "Sunanka da XP ɗinka ba za su ƙara bayyana a gasa ko jerin gwanaye ba.",
     "offlineHint": "Haɗa da intanet don canza wannan saitin.",
     "terms": "Sharuɗɗan amfani",
     "privacy": "Manufar sirri",
-    "opensBrowser": "Yana buɗewa a burauza"
+    "opensBrowser": "Yana buɗewa a burauza",
+    "contact": "Rubuto mana",
+    "contactHint": "Yana buɗe manhajar imel ɗinka",
+    "contactFailed": "Babu manhajar imel a wannan wayar. Rubuto mana a {{email}}."
   },
   "scholarship": {
     "title": "Lambar tallafin karatu",
     "hint": "Shigar da lambar da ka samu daga ƙungiyarka ko shirin tallafin karatu.",
+    "privacy": "Ƙungiyar da ta bayar da tallafin za ta ga sunanka, adireshin imel ɗinka, ci gabanka, sakamakonka da takardun shaidarka.",
     "offline": "Haɗa da intanet don amfani da lamba.",
     "label": "Lamba",
     "submit": "Tabbatar da lamba",
@@ -625,7 +637,8 @@
       "role_not_allowed": "Ba za a iya amfani da wannan lambar da wannan asusun ba.",
       "rate_limited": "Ƙoƙari ya yi yawa. Sake gwadawa bayan awa ɗaya.",
       "auth_required": "Shiga don amfani da lamba.",
-      "unknown": "Ba mu iya duba lambar ba. Sake gwadawa."
+      "unknown": "Ba mu iya duba lambar ba. Sake gwadawa.",
+      "claimed": "Wani ya riga ya yi amfani da wannan lambar."
     }
   },
   "certificates": {
@@ -782,16 +795,17 @@
       "waiting": "Madalla! Takardar shaida za ta zo idan an buga darussan da ke tafe kuma ka gama su.",
       "ready": "Ka gama duk matakai: takardar shaidarka na jiranka.",
       "earned": "Ka sami takardar shaidar wannan hanyar koyo.",
-      "claim": "Karɓi takardar shaidata"
+      "claim": "Karɓi takardar shaidata",
+      "syncFirst": "Ba a aika darussanka na ƙarshe ba tukuna. Duba haɗinka, sannan ka sake gwadawa."
     },
     "offer": {
       "free": "Kyauta",
       "premium": "Premium",
       "headerBadge": "Premium · kwas na farko kyauta",
       "sheetTitle": "Darasin Premium",
-      "sheetBody": "Wannan hanyar koyo za ta zama ta biya; kwas ɗinta na farko zai kasance kyauta. A lokacin gwaji, duk darussa a buɗe suke.",
+      "sheetBody": "Wannan hanyar koyo za ta zama ta biya; kwas ɗinta na farko zai kasance kyauta. A yanzu, duk darussa a buɗe suke.",
       "sheetPrice": "Farashin da aka tsara: {{price}}",
-      "continue": "Ci gaba (a buɗe lokacin gwaji)",
+      "continue": "Ci gaba (a buɗe yanzu)",
       "haveCode": "Ina da lambar abokin hulɗa ko tallafin karatu"
     },
     "saveError": "Ba a ajiye zaɓinka ba. Duba haɗin intanet ɗinka, sannan ka sake gwadawa.",
@@ -883,17 +897,30 @@
     "notForKids": "Babu wannan abun a yanayin Kids."
   },
   "zarmaPilot": {
-    "badge": "Gwaji",
+    "badge": "Sabo",
     "title": "Darasi na farko da Zarma",
-    "body": "Gane kiran zamba, wanda muryar Namu AI ta karanta. Sigar farko ce: ka gaya mana abin da za a gyara.",
+    "body": "Gane kiran zamba, wanda muryar Namu AI ta karanta. Ka gaya mana ra'ayinka.",
     "cta": "Buɗe darasin",
     "doneTitle": "An gama darasin!",
-    "doneBody": "Wannan darasin gwaji ne: ba a ƙidaya shi a ci gabanka ko a XP ɗinka ba tukuna.",
+    "doneBody": "Wannan darasi na daban ne: ba a ƙidaya shi a ci gabanka ko a XP ɗinka.",
     "back": "Koma ga darussa"
   },
   "notFound": {
     "title": "Ba a sami shafin ba",
     "body": "Wannan hanyar ba ta kai ko'ina a manhajar ba. Nemi darussanka daga shafin farko.",
     "action": "Je shafin farko"
+  },
+  "errorScreen": {
+    "title": "An sami matsala a wannan shafin",
+    "body": "Ci gabanka yana nan a ajiye. Sake gwadawa, ko ka koma shafin farko.",
+    "repair": "Gyara manhajar",
+    "repairHint": "Gyara yana goge darussan da aka ajiye a wannan wayar: za ka iya sake sauke su. Ci gabanka yana nan."
+  },
+  "updates": {
+    "title": "Akwai sabuntawar manhaja",
+    "body": "Tana gyara matsaloli. Shigar da ita yanzu zai yi amfani da ƴan MB na data ɗinka; da Wi-Fi, tana shiga da kanta.",
+    "install": "Shigar da ita yanzu",
+    "later": "Daga baya",
+    "error": "Ba a iya sauke sabuntawar ba. Sake gwadawa."
   }
 }

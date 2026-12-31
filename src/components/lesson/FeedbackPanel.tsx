@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   ReduceMotion,
@@ -16,12 +16,15 @@ import type { Phase } from '@/lesson-engine';
 /** Durées sobres (fiche §10.4) : la feuille monte vite, la pastille XP « pop » juste après. */
 const SHEET_MS = 220;
 const XP_DELAY_MS = 140;
+/** Part de l'écran laissée à l'explication ; au-delà, elle défile. */
+const EXPLANATION_MAX = 0.35;
 
 /**
  * Feuille de feedback d'une étape notée (fiche §6.4) : verte si juste,
  * rouge sinon, avec l'explication et le bouton suivant. Elle glisse depuis le
  * bas et la pastille « +2 XP » apparaît en zoom, sauf si « Réduire les
- * animations » est activé (simple fondu court, puis rien).
+ * animations » est activé (simple fondu court, puis rien). Une explication longue
+ * défile sur un petit écran ou en gros caractères : le bouton reste toujours visible.
  */
 export function FeedbackPanel({
   phase,
@@ -45,6 +48,7 @@ export function FeedbackPanel({
 }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
+  const { height } = useWindowDimensions();
   const good = phase === 'correct';
   const title =
     phase === 'correct'
@@ -96,7 +100,15 @@ export function FeedbackPanel({
             </Animated.View>
           ) : null}
         </View>
-        {explanation ? <Text variant="body">{explanation}</Text> : null}
+        {explanation ? (
+          <ScrollView
+            testID="feedback-explanation"
+            style={{ maxHeight: height * EXPLANATION_MAX }}
+            persistentScrollbar
+          >
+            <Text variant="body">{explanation}</Text>
+          </ScrollView>
+        ) : null}
         {phase === 'revealed' && !again ? <Text variant="meta">{t('lesson.revealedLater')}</Text> : null}
         <Button
           testID="feedback-cta"

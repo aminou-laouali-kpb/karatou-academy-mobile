@@ -41,6 +41,7 @@ jest.mock('@/features/catalog/api', () => {
     order: number,
     video: Record<string, string> | null,
     level = 'Débutant',
+    lessons = 1,
   ) => ({
     id: `id-${slug}`,
     slug,
@@ -56,11 +57,11 @@ jest.mock('@/features/catalog/api', () => {
     display_order: order,
     intro_video: {},
     translations: {},
-    karatou_courses: [course(`${slug}-1`, video)],
+    karatou_courses: Array.from({ length: lessons }, (_, i) => course(`${slug}-${i + 1}`, video)),
   });
   const rows = [
     moduleRow('fr-seul', 1, { fr: url('frfrfrfrfr1') }),
-    moduleRow('fr-ha', 2, { fr: url('frfrfrfrfr1'), ha: url('hahahahaha1') }),
+    moduleRow('fr-ha', 2, { fr: url('frfrfrfrfr1'), ha: url('hahahahaha1') }, 'Débutant', 3),
     moduleRow('texte', 3, null, 'Intermédiaire'),
   ];
   const cache = new Map<string, unknown>();
@@ -160,6 +161,12 @@ describe('Écran Apprendre : cours dans ma langue d’abord', () => {
     expect([shown('fr-seul'), shown('fr-ha'), shown('texte')]).toEqual([true, true, false]);
     expect(screen.queryByTestId('catalog-section-otherLanguages')).toBeNull();
     expect(screen.getByRole('button', { name: 'Cours sans vidéo, 1' })).toBeOnTheScreen();
+  });
+
+  it('n’annonce un certificat qu’à partir de 3 leçons', async () => {
+    await open('fr');
+    expect([shown('fr-seul'), shown('fr-ha')]).toEqual([true, true]);
+    expect(screen.getAllByTestId('module-certifying')).toHaveLength(1);
   });
 
   it('en anglais, sans aucune vidéo en anglais, montre d’emblée les autres cours', async () => {

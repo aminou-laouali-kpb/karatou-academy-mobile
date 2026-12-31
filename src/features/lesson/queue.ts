@@ -95,6 +95,8 @@ async function sendAttempt(item: Extract<QueueItem, { kind: 'lesson_completed' }
   // L'écran de fin remplace son estimation par ces chiffres officiels.
   const result = parseAttemptResult(data);
   if (result) useLessonStore.getState().setLastResult(item.id, result);
+  // Quiz réussi ici mais pas pour le serveur : le corrigé du téléphone n'est plus le bon.
+  if (result?.status === 'failed' && payload.quizPassed !== false) reloadLesson(payload.courseId);
   // Une ancienne tentative refusée de cette leçon n'est plus à refaire.
   useLessonStore.getState().forgetRejected(payload);
   // Module bouclé : le certificat est émis tout de suite (§E14). Un échec
@@ -137,6 +139,11 @@ const capture = (error: unknown, extra: Record<string, unknown>) => Sentry.captu
 function onLessonRejected({ id, payload }: Extract<QueueItem, { kind: 'lesson_completed' }>) {
   const { moduleSlug, courseId } = payload;
   useLessonStore.getState().addRejected({ id, moduleSlug, courseId });
+  reloadLesson(courseId);
+}
+
+/** Reprend sur le serveur le contenu d'une leçon, dans chaque langue gardée sur le téléphone. */
+function reloadLesson(courseId: string) {
   const queryKey = ['lesson', courseId];
   void queryClient.invalidateQueries({ queryKey, refetchType: 'none' });
   for (const cached of queryClient.getQueryCache().findAll({ queryKey })) {

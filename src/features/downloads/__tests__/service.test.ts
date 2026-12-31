@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 
-import { cachedLessonCount, downloadModule, removeModule } from '../service';
+import { cachedLessonCount, downloadModule, missingLessons, removeModule } from '../service';
 import { useDownloads } from '../store';
 
 /** Base factice : `lesson_content` par leçon ; l2 n'a pas de haoussa (repli français). */
@@ -91,6 +91,22 @@ describe('downloadModule', () => {
     expect(both.langs).toEqual(['fr', 'en']);
     expect(both.bytes).toBeGreaterThan(french.bytes);
     expect(cachedLessonCount(qc, both)).toBe(2);
+  });
+
+  it('leçon ajoutée au cours depuis : ne prend que ce qui manque, dans les langues déjà là', async () => {
+    const qc = new QueryClient();
+    const before = await downloadModule(qc, module, ['fr', 'en']);
+    const longer = { ...module, lessons: [...module.lessons, { ...module.lessons[0]!, id: 'l3' }] };
+    expect(missingLessons(module, before)).toBe(0);
+    expect(missingLessons(longer, before)).toBe(1);
+    expect(missingLessons(longer, undefined)).toBe(0);
+
+    mockCalls.length = 0;
+    const after = await downloadModule(qc, longer, ['fr'], { previous: before });
+    expect(new Set(mockCalls.map((call) => call.split(':')[0]))).toEqual(new Set(['l3']));
+    expect(after.lessonIds).toEqual(['l1', 'l2', 'l3']);
+    expect(after.langs).toEqual(['fr', 'en']);
+    expect(cachedLessonCount(qc, after)).toBe(3);
   });
 
   it('module téléchargé par une version précédente : les trois langues', () => {

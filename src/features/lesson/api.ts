@@ -44,7 +44,7 @@ export async function fetchLessonBody(courseId: string, lang: Language): Promise
   return null;
 }
 
-/** Options de requête d'un corps de leçon (gardé 30 jours dans le cache persisté). */
+/** Options de requête d'un corps de leçon (gardé dans le cache persisté). */
 export const lessonQueryOptions = (courseId: string, lang: Language) => ({
   queryKey: lessonQueryKey(courseId, lang),
   staleTime: DAY,

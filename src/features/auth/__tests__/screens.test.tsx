@@ -3,13 +3,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
 import CheckEmailScreen from '../../../../app/(auth)/check-email';
+import ForgotPasswordScreen from '../../../../app/(auth)/forgot-password';
 import SignInScreen from '../../../../app/(auth)/sign-in';
 import SignUpScreen from '../../../../app/(auth)/sign-up';
 import ResetPasswordScreen from '../../../../app/reset-password';
 import i18n from '@/i18n';
 import { storage } from '@/lib/storage';
 
-import { exchangeCode, RESEND_COOLDOWN_MS, signUpWithEmail } from '../service';
+import { exchangeCode, keepGuardianConsent, RESEND_COOLDOWN_MS, signUpWithEmail } from '../service';
 import { useAuth } from '../store';
 
 const mockAuth = {
@@ -18,6 +19,8 @@ const mockAuth = {
   signInWithPassword: jest.fn(),
   exchangeCodeForSession: jest.fn(),
   getSession: jest.fn(),
+  resetPasswordForEmail: jest.fn(),
+  updateUser: jest.fn(),
 };
 jest.mock('@/lib/supabase', () => ({
   authStorageKey: 'k',
@@ -129,6 +132,18 @@ describe('inscription', () => {
   });
 });
 
+it('garde la date du premier accord d’un parent, sans la réécrire ensuite', async () => {
+  const session = (user_metadata: object) =>
+    mockAuth.getSession.mockResolvedValue({ data: { session: { user: { user_metadata } } } });
+  session({});
+  await keepGuardianConsent();
+  expect(mockAuth.updateUser).toHaveBeenCalledWith({ data: { guardian_consent_at: expect.any(String) } });
+
+  session({ guardian_consent_at: '2027-01-02T10:00:00Z' });
+  await keepGuardianConsent();
+  expect(mockAuth.updateUser).toHaveBeenCalledTimes(1);
+});
+
 describe('lien de réinitialisation', () => {
   const signIn = () => useAuth.setState({ status: 'signedIn' });
 
@@ -154,6 +169,26 @@ describe('lien de réinitialisation', () => {
     await fireEvent.press(screen.getByTestId('reset-cancel'));
     expect(useAuth.getState().recovering).toBe(false);
     expect(router.replace).toHaveBeenCalledWith('/home');
+  });
+
+  it('lien périmé ouvert par un apprenant connecté : pas de formulaire', async () => {
+    signIn();
+    jest.mocked(useLocalSearchParams).mockReturnValue({ code: 'vieux' });
+    mockAuth.exchangeCodeForSession.mockResolvedValue({ data: {}, error: { code: 'flow_state_not_found' } });
+    mockAuth.getSession.mockResolvedValue({ data: { session: { user: { id: 'u1' } } } });
+    await render(<ResetPasswordScreen />);
+    expect(await screen.findByText(/Ton mot de passe n'a pas changé/)).toBeOnTheScreen();
+    expect(screen.queryByText('Confirme le mot de passe')).toBeNull();
+    // Retour de connexion (Google) reçu deux fois : là, une session ouverte suffit.
+    await expect(exchangeCode('vieux')).resolves.toEqual({ ok: true });
+  });
+
+  it('e-mail lu sur un autre appareil : donne l’adresse du site', async () => {
+    mockAuth.resetPasswordForEmail.mockResolvedValue({ error: null });
+    await render(<ForgotPasswordScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Adresse e-mail'), 'awa@example.com');
+    await fireEvent.press(screen.getByRole('button', { name: 'Envoyer le lien' }));
+    expect(await screen.findByText(/course\.karatou\.academy\/forgot-password/)).toBeOnTheScreen();
   });
 
   it('pas connecté et sans code : redemande un lien', async () => {

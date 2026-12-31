@@ -1,4 +1,4 @@
-import { effectiveStatus, isRevokedError, parseCertificates, verifyUrl } from '../model';
+import { effectiveStatus, isCertifying, isRefusedForGood, parseCertificates, verifyUrl } from '../model';
 
 describe('certificats', () => {
   const now = new Date('2026-11-30T12:00:00Z');
@@ -29,9 +29,15 @@ describe('certificats', () => {
     expect(verifyUrl('KA-2026-ANA-AAAAAA')).toBe('https://verify.karatou.academy/verify/KA-2026-ANA-AAAAAA');
   });
 
-  it('reconnaît une révocation', () => {
-    expect(isRevokedError({ message: 'certificate revoked' })).toBe(true);
-    expect(isRevokedError({ message: 'module not completed (1 / 3)' })).toBe(false);
-    expect(isRevokedError(null)).toBe(false);
+  it('reconnaît un refus définitif : révoqué, ou module trop court', () => {
+    expect(isRefusedForGood({ message: 'certificate revoked' })).toBe(true);
+    expect(isRefusedForGood({ message: 'module not certifying' })).toBe(true);
+    expect(isRefusedForGood({ message: 'module not completed (1 / 3)' })).toBe(false);
+    expect(isRefusedForGood(null)).toBe(false);
+  });
+
+  it('un module de moins de trois leçons ne certifie pas', () => {
+    expect(isCertifying({ lessons: ['l1', 'l2'] })).toBe(false);
+    expect(isCertifying({ lessons: ['l1', 'l2', 'l3'] })).toBe(true);
   });
 });

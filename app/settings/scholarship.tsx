@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +25,11 @@ export default function ScholarshipScreen() {
       back
       footer={
         success ? (
-          <Button testID="scholarship-done" label={t('scholarship.start')} onPress={() => router.replace('/learn')} />
+          <Button
+            testID="scholarship-done"
+            label={t('scholarship.start')}
+            onPress={() => router.replace('/learn')}
+          />
         ) : (
           <Button
             testID="scholarship-submit"
@@ -45,18 +49,28 @@ export default function ScholarshipScreen() {
       </View>
 
       {!success ? (
-        <TextField
-          testID="scholarship-code"
-          label={t('scholarship.label')}
-          value={code}
-          onChangeText={(v) => setCode(normalizeCode(v))}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          autoComplete="off"
-          returnKeyType="go"
-          onSubmitEditing={() => !offline && redeem.mutate(code)}
-          error={result && !success ? t(`scholarship.result.${result.outcome}`) : redeem.isError ? t('common.error') : null}
-        />
+        <View className="gap-3">
+          <TextField
+            testID="scholarship-code"
+            label={t('scholarship.label')}
+            value={code}
+            onChangeText={(v) => setCode(normalizeCode(v))}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            autoComplete="off"
+            returnKeyType="go"
+            onSubmitEditing={() => !offline && redeem.mutate(code)}
+            error={
+              result && !success
+                ? t(`scholarship.result.${result.outcome}`)
+                : redeem.isError
+                  ? t('common.error')
+                  : null
+            }
+          />
+          {/* Dit avant de valider : l'apprenant sait à qui il ouvre ses résultats. */}
+          <Text variant="meta">{t('scholarship.privacy')}</Text>
+        </View>
       ) : null}
 
       {result && success ? (

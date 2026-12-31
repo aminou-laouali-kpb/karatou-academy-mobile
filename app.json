@@ -15,7 +15,8 @@
         "applinks:course.karatou.academy"
       ],
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "fr"
       },
       "usesAppleSignIn": true
     },
@@ -47,6 +48,11 @@
       ],
       "permissions": [
         "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
     "web": {
@@ -55,7 +61,12 @@
     },
     "plugins": [
       "expo-router",
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["fr", "en", "ha"]
+        }
+      ],
       "expo-font",
       [
         "expo-splash-screen",
@@ -95,7 +106,10 @@
     "updates": {
       "url": "https://u.expo.dev/94f930b8-28a3-4ee6-97b2-6bcb150d6a9a",
       "checkAutomatically": "NEVER",
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
     },
     "extra": {
       "router": {

@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import Animated, {
@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { colors } from '@/theme/tokens';
 
 import type { PathNode as PathNodeModel } from '../path';
@@ -109,35 +109,65 @@ export function PathNode({ node, onPress }: { node: PathNodeModel; onPress: () =
   );
 }
 
-/** Nœud final « Certificat » (médaille), plein quand tout est fait. */
-export function CertificateNode({ ready }: { ready: boolean }) {
+/**
+ * Nœud final « Certificat » (médaille), plein quand tout est fait, avec le bouton qui l'ouvre.
+ * `children` : le message d'erreur éventuel, sous le bouton.
+ */
+export function CertificateNode({
+  ready,
+  label,
+  busy,
+  disabled,
+  onOpen,
+  children,
+}: {
+  ready: boolean;
+  label: string;
+  busy: boolean;
+  disabled: boolean;
+  onOpen: () => void;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
-    <View
-      className="items-center gap-1"
-      accessible
-      accessibilityLabel={`${t('module.certificate')}. ${ready ? t('module.certificateReady') : t('module.certificateHint')}`}
-    >
+    <View className="items-center gap-3">
       <View
-        style={{
-          width: NODE_SIZE + 8,
-          height: NODE_SIZE + 8,
-          borderRadius: (NODE_SIZE + 8) / 2,
-          backgroundColor: ready ? colors.gold[400] : colors.gray[100],
-          borderWidth: 3,
-          borderColor: ready ? colors.gold[700] : colors.gray[300],
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        className="items-center gap-1"
+        accessible
+        accessibilityLabel={`${t('module.certificate')}. ${ready ? t('module.certificateReady') : t('module.certificateHint')}`}
       >
-        <Ionicons name="ribbon" size={32} color={ready ? colors.blue[900] : colors.gray[400]} />
+        <View
+          style={{
+            width: NODE_SIZE + 8,
+            height: NODE_SIZE + 8,
+            borderRadius: (NODE_SIZE + 8) / 2,
+            backgroundColor: ready ? colors.gold[400] : colors.gray[100],
+            borderWidth: 3,
+            borderColor: ready ? colors.gold[700] : colors.gray[300],
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Ionicons name="ribbon" size={32} color={ready ? colors.blue[900] : colors.gray[400]} />
+        </View>
+        <Text variant="label" className="font-body-semibold">
+          {t('module.certificate')}
+        </Text>
+        <Text variant="meta" className="text-center">
+          {ready ? t('module.certificateReady') : t('module.certificateHint')}
+        </Text>
       </View>
-      <Text variant="label" className="font-body-semibold">
-        {t('module.certificate')}
-      </Text>
-      <Text variant="meta" className="text-center">
-        {ready ? t('module.certificateReady') : t('module.certificateHint')}
-      </Text>
+      {ready ? (
+        <Button
+          testID="module-certificate"
+          variant="secondary"
+          label={label}
+          loading={busy}
+          disabled={disabled}
+          onPress={onOpen}
+        />
+      ) : null}
+      {children}
     </View>
   );
 }

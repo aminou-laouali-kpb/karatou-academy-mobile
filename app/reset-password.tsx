@@ -39,7 +39,7 @@ export default function ResetPasswordScreen() {
   useEffect(() => {
     if (parsed.kind !== 'code') return;
     useAuth.getState().setRecovering(true);
-    void exchangeCode(parsed.code).then((result) => {
+    void exchangeCode(parsed.code, { sessionIsEnough: false }).then((result) => {
       if (!result.ok) setLinkError(result.error);
       setChecking(false);
     });

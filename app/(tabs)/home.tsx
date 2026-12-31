@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
@@ -25,10 +25,13 @@ import { useProfile } from '@/features/profile/api';
 import { kidsLast } from '@/features/kids/catalog';
 import { useIsKidsMode } from '@/features/kids/store';
 import { useReviewsDue } from '@/features/review/api';
+import { UpdateCard } from '@/features/updates/components/UpdateCard';
 import { isLanguage } from '@/i18n';
 import { useIsOffline } from '@/lib/network';
 import { moduleGradient } from '@/theme/moduleGradients';
 import { colors } from '@/theme/tokens';
+
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
 
 /**
  * E04 Accueil : série et XP en haut, une action principale « Continuer »,
@@ -67,6 +70,7 @@ export default function HomeScreen() {
         </Text>
         <OfflineBanner />
         <SyncStatus />
+        <UpdateCard />
         {reviewsDue > 0 ? (
           <Card className="flex-row items-center gap-3 border-blue-200 bg-blue-50">
             <Ionicons name="albums" size={28} color={colors.blue[500]} />

@@ -32,8 +32,14 @@ if (Platform.OS !== 'web') {
 // restauré au démarrage (téléchargé ou déjà ouvert) retomberait à 7 jours.
 queryClient.setQueryDefaults(['lesson'], { gcTime: 30 * DAY });
 
-/** Durée de vie du cache persisté (le catalogue reste lisible un mois en mode avion). */
-export const PERSIST_MAX_AGE = 30 * DAY;
+/**
+ * Durée de vie du cache persisté : sans limite. Passé une limite, TanStack Query efface tout
+ * au lancement, leçons téléchargées comprises, alors qu'un apprenant peut rester des semaines
+ * sans ouvrir l'app ni avoir de réseau. Ce qui est périmé se rafraîchit dès qu'il y en a.
+ */
+export const PERSIST_MAX_AGE = Infinity;
+/** À changer quand la forme des données en cache change : l'ancien cache est alors ignoré. */
+export const PERSIST_BUSTER = 'v1';
 
 /**
  * Requêtes enregistrées dans MMKV : toutes celles qui ont des données, même si
@@ -95,6 +101,20 @@ export function flushQueryCache() {
   } catch {
     // Stockage plein : comme pour l'enregistrement différé, le cache reste en mémoire.
   }
+}
+
+/**
+ * Repart d'un cache vide, en mémoire et sur le téléphone. Un enregistrement encore en attente
+ * réécrirait l'ancien contenu : il est remplacé par un cache vide.
+ */
+export function eraseQueryCache() {
+  queryClient.clear();
+  void queryPersister.persistClient({
+    timestamp: Date.now(),
+    buster: PERSIST_BUSTER,
+    clientState: { queries: [], mutations: [] },
+  });
+  flushQueryCache();
 }
 
 if (Platform.OS !== 'web') {

@@ -222,9 +222,16 @@ export type OfflineQueue = ReturnType<typeof createOfflineQueue>;
  * Statut HTTP d'une réponse Supabase → erreur passagère ou définitive.
  * 401 est passagère : un jeton expiré au retour du réseau sera rafraîchi,
  * la tentative ne doit pas être perdue pour autant.
+ *
+ * `P0002` (leçon ou carte introuvable, dépubliée depuis) arrive en HTTP 500, comme une panne
+ * du serveur, mais ne passera jamais : l'élément serait renvoyé sans fin.
  */
-export function classifyStatus(status: number | undefined, error: { message?: string }): Error {
+export function classifyStatus(
+  status: number | undefined,
+  error: { message?: string; code?: string },
+): Error {
   const message = error.message ?? 'offline queue error';
+  if (error.code === 'P0002') return new PermanentError(message);
   if (!status || status >= 500 || status === 401 || status === 408 || status === 429) {
     return new Error(message);
   }

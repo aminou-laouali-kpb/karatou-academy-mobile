@@ -11,6 +11,7 @@ import {
   FormError,
   GenderPicker,
   LegalLinks,
+  ParentConsent,
   SocialButtons,
 } from '@/features/auth/components';
 import { enterApp } from '@/features/auth/pendingLink';
@@ -22,10 +23,12 @@ import {
   type Gender,
 } from '@/features/auth/validation';
 import { useParentGate } from '@/features/kids/components';
+import { useIsKidsMode } from '@/features/kids/store';
 
 /**
  * E03 Inscription : nom complet, e-mail, mot de passe, pays, genre facultatif.
  * Mêmes métadonnées que le web, pour que le trigger crée le profil.
+ * En mode Kids, un parent ou un tuteur donne d'abord son accord.
  */
 export default function SignUpScreen() {
   const { t } = useTranslation();
@@ -37,19 +40,40 @@ export default function SignUpScreen() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, FieldError>>>({});
   const [error, setError] = useState<AuthErrorKey | null>(null);
   const [loading, setLoading] = useState(false);
+  const [consent, setConsent] = useState(false);
 
+  const kids = useIsKidsMode();
   // Mode Kids choisi pendant l'onboarding : ouvrir le navigateur demande un parent.
   const { requireParent, gate } = useParentGate();
 
   const msg = (key?: FieldError) => (key ? t(`auth.errors.${key}`, { count: MIN_PASSWORD_LENGTH }) : null);
 
+  const consentGiven = () => {
+    const given = !kids || consent;
+    setFieldErrors((errors) => ({ ...errors, consent: given ? undefined : 'parentRequired' }));
+    return given;
+  };
+
+  const acceptAsParent = () => {
+    setConsent(true);
+    setFieldErrors((errors) => ({ ...errors, consent: undefined }));
+  };
+
   const submit = async () => {
-    const errors = validateSignUp({ fullName, email, password, country, gender });
+    const errors: typeof fieldErrors = validateSignUp({ fullName, email, password, country, gender });
+    if (kids && !consent) errors.consent = 'parentRequired';
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
     setError(null);
     setLoading(true);
-    const result = await signUpWithEmail({ fullName, email, password, country, gender });
+    const result = await signUpWithEmail({
+      fullName,
+      email,
+      password,
+      country,
+      gender,
+      guardianConsent: kids && consent,
+    });
     setLoading(false);
     if (!result.ok) return setError(result.error);
     if (result.pendingEmailConfirmation) router.replace({ pathname: '/check-email', params: { email } });
@@ -67,7 +91,16 @@ export default function SignUpScreen() {
         </Text>
       </View>
 
-      <SocialButtons onError={setError} />
+      {kids ? (
+        <ParentConsent
+          checked={consent}
+          error={msg(fieldErrors.consent)}
+          // Un enfant ne coche pas à la place de l'adulte : la question réservée aux parents d'abord.
+          onChange={(checked) => (checked ? requireParent(acceptAsParent) : setConsent(false))}
+        />
+      ) : null}
+
+      <SocialButtons onError={setError} ready={consentGiven} guardianConsent={kids && consent} />
 
       <View className="gap-4">
         <TextField

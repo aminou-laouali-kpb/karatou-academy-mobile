@@ -167,14 +167,27 @@ describe('offre du parcours (Gratuit / Premium, affichage seulement)', () => {
     expect(off!.steps.every((s) => s.access === 'open')).toBe(true);
   });
 
-  it('offre la première étape disponible et passe la suite en Premium', () => {
+  it('éteinte dans l’app : un parcours payant en base s’affiche comme les autres, sans prix', () => {
     const [track] = toTracks(paid({ is_paid: true, price_amount: 5000 }), modules(), [], 'fr');
+    expect(track!.isPaid).toBe(false);
+    expect(track!.price).toBeNull();
+    expect(track!.steps.every((s) => s.access === 'open')).toBe(true);
+  });
+
+  it('offre la première étape disponible et passe la suite en Premium', () => {
+    const [track] = toTracks(paid({ is_paid: true, price_amount: 5000 }), modules(), [], 'fr', true);
     expect(track!.steps.map((s) => s.access)).toEqual(['free', 'premium', 'open', 'open']);
     expect(track!.price).toEqual({ amount: 5000, currency: 'XOF' });
   });
 
   it('offre l’étape qui contient le cours d’essai choisi', () => {
-    const [track] = toTracks(paid({ is_paid: true, free_preview_course_id: 'b-1' }), modules(), [], 'fr');
+    const [track] = toTracks(
+      paid({ is_paid: true, free_preview_course_id: 'b-1' }),
+      modules(),
+      [],
+      'fr',
+      true,
+    );
     expect(track!.steps.map((s) => s.access)).toEqual(['premium', 'free', 'open', 'open']);
     expect(track!.price).toBeNull();
   });

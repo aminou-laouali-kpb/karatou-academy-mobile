@@ -341,5 +341,9 @@ describe('offlineQueue', () => {
     // Jeton expiré au retour du réseau : la tentative attend son rafraîchissement.
     expect(classifyStatus(401, { message: 'x' })).not.toBeInstanceOf(PermanentError);
     expect(classifyStatus(403, { message: 'x' })).toBeInstanceOf(PermanentError);
+    // Leçon dépubliée : la base répond 500, mais la réponse ne changera jamais.
+    expect(classifyStatus(500, { message: 'lesson not found', code: 'P0002' })).toBeInstanceOf(
+      PermanentError,
+    );
   });
 });

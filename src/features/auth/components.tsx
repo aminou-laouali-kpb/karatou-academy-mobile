@@ -1,11 +1,12 @@
-import { AntDesign, Ionicons } from '@expo/vector-icons';
+import AntDesign from '@expo/vector-icons/AntDesign';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { BottomSheetFlatList, type BottomSheetModal } from '@gorhom/bottom-sheet';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, View } from 'react-native';
 
-import { Button, Chip, Sheet, Text } from '@/components/ui';
+import { Button, Card, Chip, Sheet, Text } from '@/components/ui';
 import { isLanguage } from '@/i18n';
 import { LEGAL } from '@/lib/legal';
 import { colors } from '@/theme/tokens';
@@ -16,6 +17,7 @@ import { enterApp } from './pendingLink';
 import { useEnabledProviders } from './providers';
 import {
   isAppleSignInAvailable,
+  keepGuardianConsent,
   resendConfirmation,
   resendWaitMs,
   signInWithApple,
@@ -127,8 +129,18 @@ export function LegalLinks({
  * N'affiche que les fournisseurs activés dans Supabase ; rien du tout sinon.
  * Apple est obligatoire sur iOS dès qu'un autre fournisseur social est proposé
  * (règle App Store) : les deux sont activés ensemble (tâche B6).
+ * `ready` : ce qui doit être accepté avant de continuer ; `false` n'ouvre rien.
+ * `guardianConsent` : un parent vient de donner son accord (mode Kids) ; sa date est gardée.
  */
-export function SocialButtons({ onError }: { onError: (error: AuthErrorKey | null) => void }) {
+export function SocialButtons({
+  onError,
+  ready = () => true,
+  guardianConsent = false,
+}: {
+  onError: (error: AuthErrorKey | null) => void;
+  ready?: () => boolean;
+  guardianConsent?: boolean;
+}) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<'google' | 'apple' | null>(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
@@ -141,9 +153,11 @@ export function SocialButtons({ onError }: { onError: (error: AuthErrorKey | nul
   }, []);
 
   const run = async (provider: 'google' | 'apple', action: () => Promise<AuthResult>) => {
+    if (!ready()) return;
     onError(null);
     setBusy(provider);
     const result = await action();
+    if (result.ok && guardianConsent) await keepGuardianConsent();
     setBusy(null);
     if (!result.ok && result.error !== 'cancelled') onError(result.error);
     if (result.ok) enterApp();
@@ -186,6 +200,49 @@ export function OrDivider() {
       <Text variant="meta">{t('common.or')}</Text>
       <View className="h-px flex-1 bg-gray-200" />
     </View>
+  );
+}
+
+/** Mode Kids : c'est un parent ou un tuteur qui crée le compte, et il l'accepte d'abord. */
+export function ParentConsent({
+  checked,
+  onChange,
+  error,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  error?: string | null;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Card testID="parent-consent" className="gap-3 border-blue-200 bg-blue-50">
+      <View className="gap-1">
+        <Text variant="label">{t('auth.signUp.parentTitle')}</Text>
+        <Text variant="meta">{t('auth.signUp.parentBody')}</Text>
+      </View>
+      <Pressable
+        testID="parent-consent-box"
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked }}
+        accessibilityLabel={t('auth.signUp.parentConsent')}
+        onPress={() => onChange(!checked)}
+        className="min-h-[44px] flex-row items-center gap-3"
+      >
+        <Ionicons
+          name={checked ? 'checkbox' : 'square-outline'}
+          size={26}
+          color={checked ? colors.blue[500] : colors.gray[500]}
+        />
+        <Text variant="body" className="flex-1">
+          {t('auth.signUp.parentConsent')}
+        </Text>
+      </Pressable>
+      {error ? (
+        <Text variant="meta" className="text-red-700" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : null}
+    </Card>
   );
 }
 

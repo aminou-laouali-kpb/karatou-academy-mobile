@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -19,7 +19,7 @@ export function DownloadButton({ module }: { module: Pick<Module, 'slug' | 'titl
   const { t, i18n } = useTranslation();
   const lang = formatLocale(i18n.language);
   const offline = useIsOffline();
-  const { state, start } = useModuleDownload(module, [lang]);
+  const { state, missing, start } = useModuleDownload(module, [lang]);
 
   if (state.status === 'done') {
     return (
@@ -50,7 +50,7 @@ export function DownloadButton({ module }: { module: Pick<Module, 'slug' | 'titl
     <View className="gap-2">
       <Button
         testID="download-module"
-        label={t('downloads.download')}
+        label={t(missing > 0 ? 'downloads.complete' : 'downloads.download')}
         variant="secondary"
         disabled={offline}
         icon={<Ionicons name="download-outline" size={20} color={colors.blue[700]} />}
@@ -61,10 +61,12 @@ export function DownloadButton({ module }: { module: Pick<Module, 'slug' | 'titl
           ? t('downloads.offline')
           : state.status === 'error'
             ? t('downloads.error')
-            : t('downloads.downloadHint', {
-                count: module.lessons.length,
-                language: t(`languageName.${lang}`),
-              })}
+            : missing > 0
+              ? t('downloads.missing')
+              : t('downloads.downloadHint', {
+                  count: module.lessons.length,
+                  language: t(`languageName.${lang}`),
+                })}
       </Text>
     </View>
   );

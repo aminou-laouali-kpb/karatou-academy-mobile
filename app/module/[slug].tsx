@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -21,12 +21,18 @@ import { CertificateNode, PathNode } from '@/features/catalog/components/PathNod
 import { introVideoFor } from '@/features/catalog/localize';
 import { buildPath, completedSet, type PathNode as PathNodeModel } from '@/features/catalog/path';
 import type { Module } from '@/features/catalog/types';
+import { issueCertificate } from '@/features/certificates/api';
+import { useCertificateClaim } from '@/features/certificates/claim';
+import { isCertifying } from '@/features/certificates/model';
 import { useIsKidsMode } from '@/features/kids/store';
 import { courseUrl, shareMessage } from '@/features/share/share';
 import { isLanguage } from '@/i18n';
 import { track } from '@/lib/analytics';
+import { useIsOffline } from '@/lib/network';
 import { moduleGradient } from '@/theme/moduleGradients';
 import { colors } from '@/theme/tokens';
+
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
 
 /** E06 Parcours du module : en-tête, vidéo d'intro, nœuds en zigzag, certificat. */
 export default function ModuleScreen() {
@@ -177,9 +183,7 @@ export default function ModuleScreen() {
           </View>
         )}
         ListFooterComponent={
-          <View className="items-center px-5 pt-5">
-            <CertificateNode ready={path.completed} />
-          </View>
+          isCertifying(module) ? <ModuleCertificate slug={module.slug} ready={path.completed} /> : undefined
         }
       />
 
@@ -195,6 +199,33 @@ export default function ModuleScreen() {
           });
         }}
       />
+    </View>
+  );
+}
+
+/** Certificat du module : délivré par la base en fin de module, ou demandé ici s'il manque. */
+function ModuleCertificate({ slug, ready }: { slug: string; ready: boolean }) {
+  const { t } = useTranslation();
+  const offline = useIsOffline();
+  const { existing, busy, error, claim } = useCertificateClaim(slug, (userId) =>
+    issueCertificate(slug, userId),
+  );
+  const unavailable = offline && !existing;
+  return (
+    <View className="px-5 pt-5">
+      <CertificateNode
+        ready={ready}
+        label={unavailable ? t('common.offline') : t('certificates.view')}
+        busy={busy}
+        disabled={unavailable}
+        onOpen={() => void claim()}
+      >
+        {error ? (
+          <Text variant="meta" className="text-center text-red-700" accessibilityLiveRegion="polite">
+            {t(error === 'syncFirst' ? 'tracks.certificate.syncFirst' : 'common.error')}
+          </Text>
+        ) : null}
+      </CertificateNode>
     </View>
   );
 }

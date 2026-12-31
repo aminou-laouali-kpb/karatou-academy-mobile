@@ -42,6 +42,8 @@ export async function signUpWithEmail(input: {
   password: string;
   country: string;
   gender?: Gender;
+  /** Mode Kids : un parent ou un tuteur a donné son accord ; sa date est gardée avec le compte. */
+  guardianConsent?: boolean;
 }): Promise<SignUpResult> {
   const country = normalizeCountryCode(input.country);
   const { data, error } = await supabase.auth.signUp({
@@ -53,6 +55,7 @@ export async function signUpWithEmail(input: {
         full_name: cleanFullName(input.fullName),
         ...(country ? { country } : {}),
         ...(input.gender ? { gender: input.gender } : {}),
+        ...(input.guardianConsent ? { guardian_consent_at: new Date().toISOString() } : {}),
       },
     },
   });
@@ -109,14 +112,25 @@ export async function completeAuthFromUrl(url: string): Promise<AuthResult> {
   return exchangeCode(parsed.code);
 }
 
-export async function exchangeCode(code: string): Promise<AuthResult> {
-  // Le même lien peut arriver deux fois (navigateur + routeur) : une session déjà
-  // ouverte suffit.
+/** Dernier lien échangé avec succès sur ce téléphone. */
+let usedCode: string | null = null;
+
+/**
+ * `sessionIsEnough` : le même lien peut arriver deux fois (navigateur + routeur), donc une
+ * session déjà ouverte suffit. Sauf pour un nouveau mot de passe : un lien périmé ouvert par
+ * un apprenant connecté ne prouve rien, il ne doit pas mener au formulaire.
+ */
+export async function exchangeCode(
+  code: string,
+  { sessionIsEnough = true }: { sessionIsEnough?: boolean } = {},
+): Promise<AuthResult> {
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     const { data: current } = await supabase.auth.getSession();
-    return current.session ? { ok: true } : fail(mapAuthError(error));
+    const already = Boolean(current.session) && (sessionIsEnough || code === usedCode);
+    return already ? { ok: true } : fail(mapAuthError(error));
   }
+  usedCode = code;
   keepLanguageOfNewAccount(data.user);
   return { ok: true };
 }
@@ -128,6 +142,13 @@ export async function exchangeCode(code: string): Promise<AuthResult> {
 function keepLanguageOfNewAccount(user: User) {
   const signedInAt = Date.parse(user.last_sign_in_at ?? '');
   if (Math.abs(signedInAt - Date.parse(user.created_at)) < 10_000) keepCurrentLanguage();
+}
+
+/** Compte ouvert avec Google ou Apple en mode Kids : garde la date du premier accord du parent. */
+export async function keepGuardianConsent(): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session || data.session.user.user_metadata.guardian_consent_at) return;
+  await supabase.auth.updateUser({ data: { guardian_consent_at: new Date().toISOString() } });
 }
 
 /** Google via le navigateur (OAuth Supabase + PKCE), retour sur karatou://auth/callback. */

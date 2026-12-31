@@ -28,6 +28,10 @@ jest.mock('react-native-safe-area-context', () => {
   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
 });
 jest.mock('@/features/reminders/hooks', () => ({ useAskReminderPermissionOnce: jest.fn() }));
+let mockLessons = 3;
+jest.mock('@/features/catalog/api', () => ({
+  useCatalog: () => ({ data: { modules: [{ slug: 'ia', lessons: Array(mockLessons).fill({}) }] } }),
+}));
 
 const summary = {
   moduleSlug: 'ia',
@@ -101,6 +105,44 @@ describe('écran de fin de leçon', () => {
     await render(wrap(<LessonCompleteScreen />));
     expect(screen.getByText('+30 XP')).toBeOnTheScreen();
     expect(screen.getByText(/Progression enregistrée/)).toBeOnTheScreen();
+  });
+
+  it('quiz réussi ici mais pas pour le serveur : son verdict l’emporte', async () => {
+    useLessonStore.getState().setLastResult('a1', {
+      status: 'failed',
+      xpGained: 0,
+      xpBreakdown: [],
+      totalXp: 100,
+      level: 2,
+      streak: { current: 0, status: 'none' },
+      dailyGoal: null,
+      quests: [],
+      newBadges: [],
+    } as unknown as AttemptResult);
+    await render(wrap(<LessonCompleteScreen />));
+    expect(screen.getByTestId('lesson-complete-failed')).toBeOnTheScreen();
+    expect(screen.queryByText(/XP/)).toBeNull();
+  });
+
+  it('module terminé : mène au certificat, sauf s’il est trop court pour certifier', async () => {
+    useLessonStore.getState().setLastResult('a1', {
+      status: 'completed',
+      xpGained: 30,
+      xpBreakdown: [],
+      totalXp: 130,
+      level: 2,
+      streak: { current: 0, status: 'none' },
+      dailyGoal: null,
+      quests: [],
+      newBadges: [],
+      moduleCompleted: true,
+    } as unknown as AttemptResult);
+    const { rerender } = await render(wrap(<LessonCompleteScreen />));
+    expect(screen.getByTestId('lesson-complete-certificate')).toBeOnTheScreen();
+    mockLessons = 1;
+    await rerender(wrap(<LessonCompleteScreen />));
+    expect(screen.queryByTestId('lesson-complete-certificate')).toBeNull();
+    mockLessons = 3;
   });
 
   it('refusée : le dit, sans XP ni « enregistrée », et propose de refaire la leçon', async () => {

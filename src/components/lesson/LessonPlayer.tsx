@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -9,9 +9,9 @@ import {
   Alert,
   BackHandler,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
+  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -295,6 +295,11 @@ export function StepView({
     if (answerBelow) scroll.current?.scrollToEnd({ animated: true });
   }, [answerBelow]);
 
+  // Clavier ouvert : la zone rétrécit. Le champ de réflexion est tout en bas, on l'y ramène.
+  const keepFieldVisible = () => {
+    if (TextInput.State.currentlyFocusedInput()) scroll.current?.scrollToEnd({ animated: true });
+  };
+
   const next = () => {
     const moved = advance(session, Date.now());
     if (isFinished(moved)) onFinish(moved);
@@ -367,6 +372,7 @@ export function StepView({
     <>
       <ScrollView
         ref={scroll}
+        onLayout={keepFieldVisible}
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="flex-grow gap-4 px-5 pb-8"
       >
@@ -417,7 +423,8 @@ export function Shell({
     // Pas de marge basse ici : le bas (bouton ou feuille de feedback) va jusqu'au bord de l'écran.
     <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
       <StatusBar style="dark" />
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/* Android aussi : l'app va d'un bord à l'autre de l'écran, le système ne la réduit plus au clavier. */}
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         <View className="min-h-[52px] flex-row items-center gap-2 px-3">
           <Pressable
             accessibilityRole="button"

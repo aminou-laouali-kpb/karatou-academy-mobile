@@ -21,6 +21,8 @@ import { isLanguage } from '@/i18n';
 import { env } from '@/lib/env';
 import { colors } from '@/theme/tokens';
 
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
+
 /** E12 Profil : identité, niveau et statistiques, badges, langue, rôle, compte. */
 export default function ProfileScreen() {
   const { t, i18n } = useTranslation();

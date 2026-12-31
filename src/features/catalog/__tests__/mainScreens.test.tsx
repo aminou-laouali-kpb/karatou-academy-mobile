@@ -1,9 +1,11 @@
 /** Accueil, module et profil sans données : attente, hors ligne, erreur, rien à montrer. */
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import HomeScreen from '../../../../app/(tabs)/home';
 import ProfileScreen from '../../../../app/(tabs)/profile';
 import ModuleScreen from '../../../../app/module/[slug]';
+import { useAuth } from '@/features/auth/store';
 import { useKidsMode } from '@/features/kids/store';
 import i18n from '@/i18n';
 
@@ -41,10 +43,17 @@ const mockQuery = (over: object) => ({
 let mockCatalog = mockQuery({});
 let mockProfile = mockQuery({});
 let mockHome: object | undefined;
+let mockProgress: object[] = [];
 jest.mock('@/features/catalog/api', () => ({
   useCatalog: () => mockCatalog,
-  useProgress: () => ({ data: [] }),
+  useProgress: () => ({ data: mockProgress }),
 }));
+const mockIssue = jest.fn();
+jest.mock('@/features/certificates/api', () => ({
+  useCertificates: () => ({ data: [] }),
+  issueCertificate: (...args: unknown[]) => mockIssue(...args),
+}));
+jest.mock('@/features/lesson/queue', () => ({ offlineQueue: { items: () => [] }, retrySyncNow: jest.fn() }));
 jest.mock('@/features/profile/api', () => ({ useProfile: () => mockProfile }));
 jest.mock('@/features/gamification/api', () => ({ useLearnerHome: () => ({ data: mockHome }) }));
 
@@ -58,6 +67,7 @@ beforeEach(() => {
   mockHome = undefined;
   mockCatalog = mockQuery({});
   mockProfile = mockQuery({});
+  mockProgress = [];
   mockRefetch.mockClear();
 });
 afterEach(() => useKidsMode.getState().setEnabled(false));
@@ -96,6 +106,56 @@ it('Module introuvable dans le catalogue', async () => {
   mockCatalog = mockQuery({ data: { modules: [], rubriques: [] } });
   await render(<ModuleScreen />);
   expect(screen.getByText('Ce module est introuvable.')).toBeOnTheScreen();
+});
+
+describe('certificat au bout du module', () => {
+  const lessons = (count: number) =>
+    Array.from({ length: count }, (_, n) => ({
+      id: `l${n + 1}`,
+      title: `Leçon ${n + 1}`,
+      description: '',
+      duration: '5 min',
+      languages: null,
+      videos: null,
+    }));
+  const show = (count: number, done: number) => {
+    const module = {
+      id: 'm1',
+      slug: 'inconnu',
+      title: 'IA',
+      subtitle: '',
+      description: '',
+      emoji: '🤖',
+      color: '',
+      introVideo: {},
+      lessons: lessons(count),
+    };
+    mockCatalog = mockQuery({ data: { modules: [module], rubriques: [] } });
+    mockProgress = lessons(done).map((l) => ({ moduleSlug: 'inconnu', courseId: l.id, completedAt: '' }));
+    return render(<ModuleScreen />);
+  };
+
+  it('s’ouvre d’un bouton une fois tout terminé', async () => {
+    useAuth.setState({ status: 'signedIn', session: { user: { id: 'u1' } } as never });
+    mockIssue.mockResolvedValue({ uid: 'KA-1' });
+    await show(3, 3);
+    await fireEvent.press(screen.getByRole('button', { name: 'Voir mon certificat' }));
+    expect(mockIssue).toHaveBeenCalledWith('inconnu', 'u1');
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledWith({ pathname: '/certificates/[uid]', params: { uid: 'KA-1' } }),
+    );
+  });
+
+  it('est annoncé sans bouton tant qu’il reste des leçons', async () => {
+    await show(3, 1);
+    expect(screen.getByText("Termine toutes les leçons pour l'obtenir.")).toBeOnTheScreen();
+    expect(screen.queryByTestId('module-certificate')).toBeNull();
+  });
+
+  it('n’est pas promis par un module trop court', async () => {
+    await show(1, 1);
+    expect(screen.queryByText('Certificat')).toBeNull();
+  });
 });
 
 it('mode Kids sans cours pour enfants : « bientôt », pas « tout terminé » ni « réessayer »', async () => {

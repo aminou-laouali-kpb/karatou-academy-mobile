@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Crypto from 'expo-crypto';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,6 +24,8 @@ import {
 } from '@/lesson-engine';
 import { track } from '@/lib/analytics';
 import { colors } from '@/theme/tokens';
+
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
 
 /** E16 Révision : 10 cartes dues (glossaire + questions ratées), posées avec le lecteur. */
 export default function ReviewScreen() {

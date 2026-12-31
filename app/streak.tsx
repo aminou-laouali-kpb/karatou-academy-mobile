@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -9,6 +9,8 @@ import { Card, Screen, Text } from '@/components/ui';
 import { useLearnerHome, useStreakCalendar } from '@/features/gamification/api';
 import { monthStart } from '@/features/gamification/model';
 import { colors } from '@/theme/tokens';
+
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
 
 const localToday = () => {
   const d = new Date();

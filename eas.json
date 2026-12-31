@@ -20,13 +20,17 @@
       "distribution": "internal",
       "environment": "preview",
       "channel": "preview",
-      "env": { "SENTRY_DISABLE_AUTO_UPLOAD": "true" },
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "armeabi-v7a,arm64-v8a"
+      },
       "android": { "buildType": "apk" }
     },
     "production": {
       "environment": "production",
       "channel": "production",
       "autoIncrement": true,
+      "env": { "SENTRY_DISABLE_AUTO_UPLOAD": "true" },
       "android": { "buildType": "app-bundle" }
     }
   },

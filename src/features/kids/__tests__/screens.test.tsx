@@ -1,19 +1,27 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { Linking } from 'react-native';
 
+import SignInScreen from '../../../../app/(auth)/sign-in';
 import SignUpScreen from '../../../../app/(auth)/sign-up';
 import QuestionScreen from '../../../../app/(onboarding)/question/[step]';
 import ProfileScreen from '../../../../app/(tabs)/profile';
 import DeleteAccountScreen from '../../../../app/settings/delete-account';
 import SettingsScreen from '../../../../app/settings/index';
 import KidsModeScreen from '../../../../app/settings/kids';
-import { deleteAccount, signOut } from '@/features/auth/service';
+import {
+  deleteAccount,
+  keepGuardianConsent,
+  signInWithGoogle,
+  signOut,
+  signUpWithEmail,
+} from '@/features/auth/service';
 import { purgeUserQueue } from '@/features/lesson/queue';
 import { useOnboarding } from '@/features/onboarding/store';
 import i18n from '@/i18n';
 import { track } from '@/lib/analytics';
-import { LEGAL } from '@/lib/legal';
+import { LEGAL, SUPPORT_EMAIL } from '@/lib/legal';
 
 import { useGateFailures } from '../gateStore';
 import { useKidsMode } from '../store';
@@ -24,7 +32,8 @@ jest.mock('expo-router', () => ({
   Redirect: () => null,
   Link: () => null,
 }));
-jest.mock('@/features/auth/providers', () => ({ useEnabledProviders: () => ({ data: undefined }) }));
+let mockProviders: { google: boolean; apple: boolean } | undefined;
+jest.mock('@/features/auth/providers', () => ({ useEnabledProviders: () => ({ data: mockProviders }) }));
 jest.mock('react-native-safe-area-context', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
@@ -46,6 +55,9 @@ jest.mock('@/features/auth/service', () => ({
   isAppleSignInAvailable: jest.fn(() => Promise.resolve(false)),
   signOut: jest.fn(() => Promise.resolve()),
   deleteAccount: jest.fn(() => Promise.resolve({ ok: true })),
+  signUpWithEmail: jest.fn(() => Promise.resolve({ ok: true, pendingEmailConfirmation: true })),
+  signInWithGoogle: jest.fn(() => Promise.resolve({ ok: true })),
+  keepGuardianConsent: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('@/features/lesson/queue', () => ({ purgeUserQueue: jest.fn() }));
 jest.mock('@/features/profile/api', () => ({ useProfile: () => ({ data: { full_name: 'Awa' } }) }));
@@ -126,6 +138,94 @@ describe('Pages légales', () => {
     expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
     await passGate();
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(url);
+  });
+});
+
+describe('Nous écrire', () => {
+  it('ouvre l’application d’e-mail ; en mode Kids, un parent répond d’abord', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('settings-contact'));
+    expect(open).not.toHaveBeenCalled();
+    await passGate();
+    expect(open).toHaveBeenCalledWith(expect.stringContaining(`mailto:${SUPPORT_EMAIL}?subject=`));
+    open.mockRestore();
+  });
+
+  it('sans application d’e-mail, donne l’adresse', async () => {
+    useKidsMode.getState().setEnabled(false);
+    const open = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no handler'));
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('settings-contact'));
+    expect(await screen.findByText(/Aucune application d'e-mail/)).toHaveTextContent(
+      new RegExp(SUPPORT_EMAIL),
+    );
+    open.mockRestore();
+  });
+});
+
+describe('inscription d’un enfant', () => {
+  const fill = async () => {
+    await fireEvent.changeText(screen.getByLabelText('Nom complet'), 'Awa');
+    await fireEvent.changeText(screen.getByLabelText('Adresse e-mail'), 'parent@exemple.test');
+    await fireEvent.changeText(screen.getByLabelText('Mot de passe'), '12345678');
+    await fireEvent.press(screen.getByRole('button', { name: /^Pays/ }));
+    // Un des dix premiers pays : la liste n'affiche pas les suivants sous Jest.
+    await fireEvent.press(screen.getByRole('radio', { name: 'Bénin' }));
+  };
+
+  it('pas de compte sans l’accord d’un parent, qui répond d’abord à sa question', async () => {
+    await render(<SignUpScreen />);
+    await fill();
+    await fireEvent.press(screen.getByTestId('sign-up-submit'));
+    expect(screen.getByText('Un parent ou un tuteur doit cocher cette case.')).toBeOnTheScreen();
+    expect(signUpWithEmail).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId('parent-consent-box'));
+    await passGate();
+    expect(screen.getByRole('checkbox')).toBeChecked();
+    expect(screen.queryByText('Un parent ou un tuteur doit cocher cette case.')).toBeNull();
+    await fireEvent.press(screen.getByTestId('sign-up-submit'));
+    expect(signUpWithEmail).toHaveBeenCalledWith(expect.objectContaining({ guardianConsent: true }));
+  });
+
+  describe('avec Google', () => {
+    const google = () => screen.queryByRole('button', { name: 'Continuer avec Google' });
+    beforeEach(() => (mockProviders = { google: true, apple: false }));
+    afterEach(() => (mockProviders = undefined));
+
+    it('demande aussi l’accord, et garde sa date', async () => {
+      await render(<SignUpScreen />);
+      await fireEvent.press(google()!);
+      expect(signInWithGoogle).not.toHaveBeenCalled();
+
+      await fireEvent.press(screen.getByTestId('parent-consent-box'));
+      await passGate();
+      await fireEvent.press(google()!);
+      expect(signInWithGoogle).toHaveBeenCalledTimes(1);
+      expect(keepGuardianConsent).toHaveBeenCalledTimes(1);
+    });
+
+    it('n’est pas proposé à la connexion, où il créerait un compte sans accord', async () => {
+      const view = await render(<SignInScreen />);
+      expect(google()).toBeNull();
+      await view.unmount();
+
+      useKidsMode.getState().setEnabled(false);
+      await render(<SignInScreen />);
+      await fireEvent.press(google()!);
+      expect(signInWithGoogle).toHaveBeenCalledTimes(1);
+      expect(keepGuardianConsent).not.toHaveBeenCalled();
+    });
+  });
+
+  it('un adulte ne voit pas cette case', async () => {
+    useKidsMode.getState().setEnabled(false);
+    await render(<SignUpScreen />);
+    expect(screen.queryByTestId('parent-consent')).toBeNull();
+    await fill();
+    await fireEvent.press(screen.getByTestId('sign-up-submit'));
+    expect(signUpWithEmail).toHaveBeenCalledWith(expect.objectContaining({ guardianConsent: false }));
   });
 });
 

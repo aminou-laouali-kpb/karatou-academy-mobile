@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import i18n from '@/i18n';
 import { initialDraft, type Draft, type Phase, type Step } from '@/lesson-engine';
@@ -235,6 +236,16 @@ describe('FeedbackPanel', () => {
     expect(classOf('feedback-panel')).toContain('bg-red-50');
     expect(screen.queryByTestId('xp-gain')).toBeNull();
     expect(screen.getByRole('button', { name: 'Réessayer' })).toBeOnTheScreen();
+  });
+
+  it('une longue explication défile : elle ne pousse pas le bouton hors de l’écran', async () => {
+    await render(
+      <FeedbackPanel {...base} explanation={'Très long. '.repeat(60)} phase="revealed" answerLabel="A" />,
+    );
+    const { height } = Dimensions.get('window');
+    const box = screen.getByTestId('feedback-explanation');
+    expect(StyleSheet.flatten(box.props.style).maxHeight).toBeLessThanOrEqual(height * 0.4);
+    expect(screen.getByTestId('feedback-cta')).toBeOnTheScreen();
   });
 
   it('titre court avec la réponse, ou renvoi vers l’étape', async () => {

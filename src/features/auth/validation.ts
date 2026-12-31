@@ -7,7 +7,12 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 /** Clés i18n des erreurs de formulaire, sous `auth.errors`. */
 export type FieldError =
-  'emailInvalid' | 'passwordTooShort' | 'passwordsDiffer' | 'nameRequired' | 'countryRequired';
+  | 'emailInvalid'
+  | 'passwordTooShort'
+  | 'passwordsDiffer'
+  | 'nameRequired'
+  | 'countryRequired'
+  | 'parentRequired';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
@@ -27,6 +27,8 @@ import type { Module, ProgressRow } from '@/features/catalog/types';
 import { isLanguage } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { colors } from '@/theme/tokens';
+
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
 
 /** Groupes repliés sous la liste : cours dans d'autres langues, cours sans vidéo. */
 type ExtraSection = Exclude<CatalogSection, 'main'>;

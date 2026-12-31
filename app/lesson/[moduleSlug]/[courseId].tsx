@@ -1,18 +1,25 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, type ErrorBoundaryProps } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 
+import { PageError } from '@/components/ErrorScreen';
 import { Player, Shell } from '@/components/lesson/LessonPlayer';
 import { Button, Text } from '@/components/ui';
 import { useCatalog } from '@/features/catalog/api';
 import { hasLesson } from '@/features/kids/catalog';
 import { useIsKidsMode } from '@/features/kids/store';
 import { lessonQueryKey, useLessonBody, type LessonBody } from '@/features/lesson/api';
+import { useLessonStore } from '@/features/lesson/store';
 import { isLanguage, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
 import { useIsOffline } from '@/lib/network';
 import { colors } from '@/theme/tokens';
+
+/** En quittant, la leçon en cours est oubliée : la reprendre redonnerait la même erreur. */
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  return <PageError {...props} onLeave={() => useLessonStore.getState().setActive(null)} />;
+}
 
 /** Lecteur immersif (E08) : une étape à la fois, « Vérifier » puis « Continuer ». */
 export default function LessonPlayerScreen() {

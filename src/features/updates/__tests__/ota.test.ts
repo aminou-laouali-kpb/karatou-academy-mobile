@@ -1,6 +1,6 @@
 import * as Updates from 'expo-updates';
 
-import { CHECK_EVERY_MS, fetchUpdateIfAny, shouldCheck } from '../ota';
+import { CHECK_EVERY_MS, fetchUpdateIfAny, MOBILE_CHECK_EVERY_MS, updateMode } from '../ota';
 
 jest.mock('expo-updates', () => ({
   checkForUpdateAsync: jest.fn(),
@@ -10,17 +10,27 @@ jest.mock('expo-updates', () => ({
 const NOW = 1_000_000_000;
 
 describe('mises à jour à distance', () => {
-  it('ne vérifie qu’en Wi-Fi, au plus toutes les six heures', () => {
-    const base = { enabled: true, connectionType: 'wifi', lastCheck: null, now: NOW };
-    expect(shouldCheck(base)).toBe(true);
-    expect(shouldCheck({ ...base, connectionType: 'cellular' })).toBe(false);
-    expect(shouldCheck({ ...base, connectionType: null })).toBe(false);
-    expect(shouldCheck({ ...base, enabled: false })).toBe(false);
+  const base = { enabled: true, connectionType: 'wifi', lastCheck: null, lastMobileCheck: null, now: NOW };
+
+  it('en Wi-Fi : télécharge, au plus toutes les six heures', () => {
+    expect(updateMode(base)).toBe('download');
+    expect(updateMode({ ...base, enabled: false })).toBeNull();
     // Portail captif : Wi-Fi sans Internet. Joignabilité inconnue : on essaie.
-    expect(shouldCheck({ ...base, internetReachable: false })).toBe(false);
-    expect(shouldCheck({ ...base, internetReachable: null })).toBe(true);
-    expect(shouldCheck({ ...base, lastCheck: NOW - CHECK_EVERY_MS + 1 })).toBe(false);
-    expect(shouldCheck({ ...base, lastCheck: NOW - CHECK_EVERY_MS })).toBe(true);
+    expect(updateMode({ ...base, internetReachable: false })).toBeNull();
+    expect(updateMode({ ...base, internetReachable: null })).toBe('download');
+    expect(updateMode({ ...base, lastCheck: NOW - CHECK_EVERY_MS + 1 })).toBeNull();
+    expect(updateMode({ ...base, lastCheck: NOW - CHECK_EVERY_MS })).toBe('download');
+  });
+
+  it('en données mobiles : propose seulement, une fois par jour', () => {
+    const mobile = { ...base, connectionType: 'cellular' };
+    expect(updateMode(mobile)).toBe('ask');
+    expect(updateMode({ ...mobile, lastMobileCheck: NOW - MOBILE_CHECK_EVERY_MS + 1 })).toBeNull();
+    expect(updateMode({ ...mobile, lastMobileCheck: NOW - MOBILE_CHECK_EVERY_MS })).toBe('ask');
+    expect(updateMode({ ...mobile, internetReachable: false })).toBeNull();
+    // Hors ligne, ou réseau pas encore connu : rien.
+    for (const connectionType of [null, 'none', 'unknown'])
+      expect(updateMode({ ...base, connectionType })).toBeNull();
   });
 
   it('télécharge la version disponible sans redémarrer l’app', async () => {

@@ -32,6 +32,7 @@ jest.mock('@/features/review/api', () => ({
   useReviewsDue: (home?: { reviewsDue: number }) => home?.reviewsDue ?? 0,
 }));
 jest.mock('@/features/profile/api', () => ({ useProfile: () => ({ data: undefined }) }));
+jest.mock('@/features/certificates/api', () => ({ useCertificates: () => ({ data: [] }) }));
 
 const course = (id: string, order: number, lang: 'fr' | 'ha'): CourseRow => ({
   id,

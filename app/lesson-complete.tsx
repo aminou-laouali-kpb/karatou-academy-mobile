@@ -7,17 +7,22 @@ import { View } from 'react-native';
 
 import { Button, ProgressBar, Screen, Text, EmojiText } from '@/components/ui';
 import { QuestList } from '@/components/gamification';
+import { useCatalog } from '@/features/catalog/api';
+import { isCertifying } from '@/features/certificates/model';
 import { type AttemptResult, badgeName, xpRows } from '@/features/lesson/attemptResult';
 import { usePendingItems } from '@/features/lesson/queue';
 import { useLessonStore, type LessonSummary } from '@/features/lesson/store';
 import { useAskReminderPermissionOnce } from '@/features/reminders/hooks';
+
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
 
 /**
  * Fin de leçon (E09). Tant que la tentative n'est pas synchronisée, on montre
  * l'estimation locale de l'XP ; dès que le serveur a répondu, ses chiffres
  * officiels la remplacent : XP crédité (quêtes comprises), niveau, série,
  * objectif du jour, quêtes et nouveaux badges. Un quiz sous 70 % n'est pas
- * validé : pas d'XP, on invite à réessayer. Une tentative refusée par le serveur
+ * validé : pas d'XP, on invite à réessayer ; le verdict du serveur l'emporte sur
+ * l'estimation du téléphone. Une tentative refusée par le serveur
  * n'est jamais présentée comme gagnée : on propose de refaire la leçon.
  */
 export default function LessonCompleteScreen() {
@@ -27,8 +32,11 @@ export default function LessonCompleteScreen() {
   const result = lastResult && lastResult.attemptId === summary?.attemptId ? lastResult.result : null;
   const pending = usePendingItems().some((item) => item.id === summary?.attemptId);
   const rejected = useLessonStore((s) => s.rejected.some((r) => r.id === summary?.attemptId));
+  const module = useCatalog().data?.modules.find((m) => m.slug === summary?.moduleSlug);
+  // Module trop court pour certifier : on ne renvoie pas vers un certificat qui n'existe pas.
+  const certified = !module || isCertifying(module);
 
-  const passed = summary?.quizPassed !== false;
+  const passed = summary?.quizPassed !== false && result?.status !== 'failed';
   useEffect(() => {
     void Haptics.notificationAsync(
       passed ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning,
@@ -118,12 +126,14 @@ export default function LessonCompleteScreen() {
           <EmojiText emoji="🏁" variant="label" className="text-emerald-700">
             {t('lessonComplete.moduleCompleted')}
           </EmojiText>
-          <Button
-            testID="lesson-complete-certificate"
-            variant="secondary"
-            label={t('certificates.view')}
-            onPress={() => router.replace('/certificates')}
-          />
+          {certified ? (
+            <Button
+              testID="lesson-complete-certificate"
+              variant="secondary"
+              label={t('certificates.view')}
+              onPress={() => router.replace('/certificates')}
+            />
+          ) : null}
         </View>
       ) : null}
 

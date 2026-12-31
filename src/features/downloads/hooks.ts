@@ -5,7 +5,7 @@ import type { Module } from '@/features/catalog/types';
 import { flushQueryCache } from '@/lib/queryClient';
 
 import { downloadedLangs, type DownloadLang } from './logic';
-import { downloadModule, removeModule, type DownloadProgress } from './service';
+import { downloadModule, missingLessons, removeModule, type DownloadProgress } from './service';
 import { useDownloads } from './store';
 
 export type DownloadState =
@@ -16,7 +16,8 @@ export type DownloadState =
 
 /**
  * Téléchargement d'un module à la demande (jamais automatique : économie de data), dans
- * les langues `langs`. Le module est « téléchargé » quand il l'est dans toutes ces langues.
+ * les langues `langs`. Le module est « téléchargé » quand il l'est dans toutes ces langues,
+ * avec toutes ses leçons ; `missing` compte celles ajoutées au cours depuis.
  */
 export function useModuleDownload(
   module: Pick<Module, 'slug' | 'title' | 'emoji' | 'lessons'> | undefined,
@@ -44,12 +45,14 @@ export function useModuleDownload(
     }
   }, [langs, module, queryClient, save, state.status]);
 
-  const inPlace = saved !== undefined && langs.every((lang) => downloadedLangs(saved).includes(lang));
+  const missing = missingLessons(module, saved);
+  const inPlace =
+    saved !== undefined && missing === 0 && langs.every((lang) => downloadedLangs(saved).includes(lang));
   const current: DownloadState =
     state.status === 'downloading' || state.status === 'error'
       ? state
       : { status: inPlace ? 'done' : 'idle' };
-  return { state: current, saved, start };
+  return { state: current, saved, missing, start };
 }
 
 /** Supprime un module téléchargé (cache + liste). */

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Linking from 'expo-linking';
 import * as Print from 'expo-print';
 import { useLocalSearchParams } from 'expo-router';
@@ -12,17 +12,23 @@ import { Button, Card, Screen, Text } from '@/components/ui';
 import { useCertificates } from '@/features/certificates/api';
 import { isTrackCertificate, verifyUrl } from '@/features/certificates/model';
 import { A4_LANDSCAPE, buildCertificateHtml, formatCertificateDate } from '@/features/certificates/pdf';
+import { useCertificateTitle } from '@/features/certificates/title';
 import { useParentGate } from '@/features/kids/components';
 import { formatLocale } from '@/i18n/format';
 import { track } from '@/lib/analytics';
 import { colors } from '@/theme/tokens';
+
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
 
 /** E14 détail : le certificat, son lien de vérification public et le partage. */
 export default function CertificateScreen() {
   const { t, i18n } = useTranslation();
   const { uid } = useLocalSearchParams<{ uid: string }>();
   const certificates = useCertificates();
-  const c = certificates.data?.find((x) => x.uid === uid);
+  const titleOf = useCertificateTitle();
+  const found = certificates.data?.find((x) => x.uid === uid);
+  // Le titre traduit, partout : écran, PDF et message de partage.
+  const c = found && { ...found, moduleName: titleOf(found) };
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfError, setPdfError] = useState(false);
   // Mode Kids : partager ou ouvrir le navigateur demande un parent.

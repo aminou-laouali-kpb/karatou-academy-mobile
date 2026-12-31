@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router } from 'expo-router';
 import type { TFunction } from 'i18next';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -16,6 +16,8 @@ import { LEAGUE_UNLOCK_LESSONS, type LeagueMember, tierKey, timeLeft } from '@/f
 import { formatLocale } from '@/i18n/format';
 import { track } from '@/lib/analytics';
 import { colors } from '@/theme/tokens';
+
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
 
 const TIER_COLORS = ['#B7793E', '#9CA3AF', colors.gold[500], '#2563EB', '#06B6D4'] as const;
 const NO_MEMBERS: LeagueMember[] = [];

@@ -2,7 +2,9 @@ import { persistQueryClientRestore, persistQueryClientSubscribe } from '@tanstac
 import { AppState } from 'react-native';
 
 import {
+  eraseQueryCache,
   flushQueryCache,
+  PERSIST_MAX_AGE,
   PERSIST_THROTTLE_MS,
   queryClient,
   queryPersister,
@@ -61,6 +63,28 @@ describe('cache persisté', () => {
     await persistQueryClientRestore({ ...options, maxAge: Infinity });
     expect(queryClient.getQueryData(['lesson', 'l1', 'fr'])).toEqual(body);
   });
+});
+
+it('une leçon téléchargée s’ouvre encore après deux mois sans lancer l’app', async () => {
+  stop = persistQueryClientSubscribe(options);
+  queryClient.setQueryData(['lesson', 'l1', 'fr'], { bodyLang: 'fr' });
+  flushQueryCache();
+  stop();
+  queryClient.getQueryCache().clear();
+  jest.setSystemTime(Date.now() + 60 * 24 * 60 * 60 * 1000);
+  await persistQueryClientRestore({ ...options, maxAge: PERSIST_MAX_AGE });
+  expect(queryClient.getQueryData(['lesson', 'l1', 'fr'])).toEqual({ bodyLang: 'fr' });
+});
+
+it('effacer le cache : un enregistrement en attente ne ramène pas l’ancien contenu', () => {
+  stop = persistQueryClientSubscribe(options);
+  queryClient.setQueryData(['lesson', 'l1', 'fr'], { titre: 'Illisible' });
+  // Écran d'erreur affiché : plus rien n'écoute le cache.
+  stop();
+  eraseQueryCache();
+  jest.advanceTimersByTime(PERSIST_THROTTLE_MS);
+  expect(saved()).not.toContain('Illisible');
+  expect(queryClient.getQueryCache().getAll()).toEqual([]);
 });
 
 describe('passage en arrière-plan', () => {

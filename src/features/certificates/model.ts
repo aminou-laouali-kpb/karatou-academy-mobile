@@ -56,6 +56,17 @@ export function parseCertificates(rows: unknown, now = new Date()): Certificate[
     .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
 }
 
-/** Erreur « certificat révoqué » : inutile de réessayer l'émission. */
-export const isRevokedError = (error: unknown) =>
-  /certificate revoked/i.test(String((error as { message?: unknown } | null)?.message ?? ''));
+/** En dessous, un module ne donne pas de certificat : trop court pour attester quoi que ce soit. */
+export const MIN_CERTIFYING_LESSONS = 3;
+
+export const isCertifying = (module: { lessons: readonly unknown[] }) =>
+  module.lessons.length >= MIN_CERTIFYING_LESSONS;
+
+const messageOf = (error: unknown) => String((error as { message?: unknown } | null)?.message ?? '');
+
+/**
+ * Refus attendus de la base, inutiles à réessayer comme à signaler : certificat révoqué, ou
+ * module trop court pour certifier.
+ */
+export const isRefusedForGood = (error: unknown) =>
+  /certificate revoked|module not certifying/i.test(messageOf(error));

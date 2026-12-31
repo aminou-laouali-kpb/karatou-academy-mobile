@@ -12,7 +12,8 @@ export type DownloadProgress = { done: number; total: number };
  * Télécharge le corps de toutes les leçons d'un module et les met dans le cache
  * TanStack Query persisté (mêmes clés et même requête que le lecteur) : la leçon
  * s'ouvre ensuite en mode avion. Seulement dans les langues demandées : les trois
- * d'office coûteraient trois fois la data. `previous` garde celles déjà là.
+ * d'office coûteraient trois fois la data. Avec `previous` (module déjà téléchargé), ne
+ * prend que ce qui manque : nouvelle langue, leçon ajoutée depuis, leçon disparue du cache.
  *
  * Une requête à la fois (doux en 2G) ; une erreur arrête tout et rien n'est
  * marqué téléchargé (les leçons déjà reçues restent en cache).
@@ -31,7 +32,15 @@ export async function downloadModule(
     now?: () => number;
   } = {},
 ): Promise<DownloadedModule> {
-  const jobs = module.lessons.flatMap((lesson) => langs.map((lang) => ({ id: lesson.id, lang })));
+  const kept = previous ? downloadedLangs(previous) : [];
+  const all = DOWNLOAD_LANGS.filter((lang) => langs.includes(lang) || kept.includes(lang));
+  const onPhone = (id: string, lang: DownloadLang) =>
+    previous?.lessonIds.includes(id) === true &&
+    kept.includes(lang) &&
+    queryClient.getQueryData(lessonQueryKey(id, lang)) !== undefined;
+  const jobs = module.lessons.flatMap(({ id }) =>
+    all.filter((lang) => !onPhone(id, lang)).map((lang) => ({ id, lang })),
+  );
   onProgress?.({ done: 0, total: jobs.length });
   for (const [index, job] of jobs.entries()) {
     await queryClient.fetchQuery({
@@ -43,8 +52,6 @@ export async function downloadModule(
     onProgress?.({ done: index + 1, total: jobs.length });
   }
   const lessonIds = module.lessons.map((lesson) => lesson.id);
-  const kept = previous ? downloadedLangs(previous) : [];
-  const all = DOWNLOAD_LANGS.filter((lang) => langs.includes(lang) || kept.includes(lang));
   return {
     slug: module.slug,
     title: module.title,
@@ -57,6 +64,12 @@ export async function downloadModule(
     downloadedAt: now(),
   };
 }
+
+/** Leçons du module absentes de son téléchargement : ajoutées au cours depuis. */
+export const missingLessons = (
+  module: Pick<Module, 'lessons'> | undefined,
+  entry: Pick<DownloadedModule, 'lessonIds'> | undefined,
+) => (module && entry ? module.lessons.filter((lesson) => !entry.lessonIds.includes(lesson.id)).length : 0);
 
 /** Retire du cache les leçons d'un module téléchargé. */
 export function removeModule(queryClient: QueryClient, entry: Pick<DownloadedModule, 'lessonIds'>) {

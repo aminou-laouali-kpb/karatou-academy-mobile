@@ -4,6 +4,8 @@ import type { Module, ProgressRow } from '@/features/catalog/types';
 import type { Language } from '@/i18n';
 import { parseMinutes } from '@/lesson-engine/lessonToSteps';
 
+import { SHOW_TRACK_OFFERS } from './offer';
+
 /** Ligne `karatou_tracks` avec ses étapes, telle que la renvoie Supabase. */
 export type TrackItemRow = {
   id: string;
@@ -35,15 +37,12 @@ export type TrackRow = {
   goals: string[];
   display_order: number;
   karatou_track_items: TrackItemRow[];
-  /**
-   * Colonnes d'offre, ajoutées par une migration du dépôt web : absentes tant qu'elle
-   * n'est pas appliquée. Absentes ou fausses = parcours ouvert, rien ne change.
-   */
+  /** Colonnes d'offre : absentes (ancien cache) ou fausses = parcours ouvert, rien ne change. */
   is_paid?: boolean | null;
   price_amount?: number | null;
   price_currency?: string | null;
   free_preview_course_id?: string | null;
-  /** Fiche du parcours, ajoutée par la même migration que `stage` : `null` = inconnue. */
+  /** Fiche du parcours : absente dans un ancien cache. */
   family?: string | null;
   level?: string | null;
   details?: unknown;
@@ -137,12 +136,14 @@ function trackDetails(raw: unknown, lang: Language) {
 /**
  * Parcours dans la langue de l'app, croisés avec le catalogue publié (déjà traduit) et
  * l'avancement. Une étape dont le module n'est pas dans le catalogue est « à venir ».
+ * `offers` : afficher l'offre Premium (éteinte dans l'app, voir `offer.ts`).
  */
 export function toTracks(
   rows: TrackRow[],
   modules: Module[],
   progress: ProgressRow[],
   lang: Language,
+  offers: boolean = SHOW_TRACK_OFFERS,
 ): Track[] {
   const byId = new Map(modules.map((m) => [m.id, m]));
   return [...rows]
@@ -176,7 +177,7 @@ export function toTracks(
             stage: known(TRACK_STAGES, item.stage),
           };
         });
-      const isPaid = row.is_paid === true;
+      const isPaid = offers && row.is_paid === true;
       if (isPaid) markAccess(steps, row.free_preview_course_id ?? null);
       const ready = steps.filter((s) => s.module);
       const done = ready.filter((s) => s.state === 'done').length;

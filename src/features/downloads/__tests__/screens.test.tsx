@@ -22,7 +22,8 @@ jest.mock('react-native-safe-area-context', () => {
   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
 });
 jest.mock('react-native-youtube-iframe', () => () => null);
-jest.mock('@/features/catalog/api', () => ({ useCatalog: () => ({ data: { modules: [] } }) }));
+let mockModules: object[] = [];
+jest.mock('@/features/catalog/api', () => ({ useCatalog: () => ({ data: { modules: mockModules } }) }));
 jest.mock('@/features/lesson/api', () => ({
   lessonQueryKey: (id: string, lang: string) => ['lesson', id, lang],
   lessonQueryOptions: (id: string, lang: string) => ({
@@ -43,7 +44,10 @@ function wrap(ui: ReactNode, qc = new QueryClient()) {
 }
 
 beforeAll(() => i18n.changeLanguage('fr'));
-beforeEach(() => useDownloads.setState({ modules: {}, videosWifiOnly: false }));
+beforeEach(() => {
+  mockModules = [];
+  useDownloads.setState({ modules: {}, videosWifiOnly: false });
+});
 
 describe('DownloadButton', () => {
   it('télécharge le module à la demande puis propose de gérer', async () => {
@@ -65,6 +69,30 @@ describe('DownloadButton', () => {
     expect(screen.getByTestId('download-module')).toBeOnTheScreen();
     expect(screen.queryByTestId('download-done')).toBeNull();
     await i18n.changeLanguage('fr');
+  });
+});
+
+describe('leçon ajoutée à un module déjà téléchargé', () => {
+  const longer = { ...module, lessons: [...module.lessons, { ...module.lessons[0]!, id: 'l2' }] };
+  const saved = { ...module, lessonIds: ['l1'], langs: ['fr' as const], bytes: 1, downloadedAt: 0 };
+
+  it('la feuille du cours propose de compléter, puis le module est de nouveau prêt', async () => {
+    useDownloads.getState().save(saved);
+    await render(wrap(<DownloadButton module={longer} />));
+    expect(screen.queryByTestId('download-done')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Télécharger les nouvelles leçons' }));
+    await waitFor(() => expect(screen.getByTestId('download-done')).toBeOnTheScreen());
+    expect(useDownloads.getState().modules.ia?.lessonIds).toEqual(['l1', 'l2']);
+  });
+
+  it('l’écran Téléchargements aussi', async () => {
+    mockModules = [longer];
+    const qc = new QueryClient();
+    qc.setQueryData(['lesson', 'l1', 'fr'], {});
+    useDownloads.getState().save(saved);
+    await render(wrap(<DownloadsScreen />, qc));
+    expect(screen.getByText('De nouvelles leçons ne sont pas encore sur le téléphone.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Télécharger les nouvelles leçons' })).toBeEnabled();
   });
 });
 

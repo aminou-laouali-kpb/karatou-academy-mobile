@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { router } from 'expo-router';
 
 import { issueTrackCertificate } from '@/features/certificates/api';
+import { retrySyncNow } from '@/features/lesson/queue';
 import i18n from '@/i18n';
 
 import { TrackCertificateCard } from '../components/TrackCertificateCard';
@@ -13,6 +14,11 @@ jest.mock('@/lib/network', () => ({ useIsOffline: () => false }));
 jest.mock('@/features/auth/store', () => ({
   useAuth: (pick: (s: unknown) => unknown) => pick({ session: { user: { id: 'u1' } } }),
 }));
+let mockQueue: { userId: string; kind: string }[] = [];
+jest.mock('@/features/lesson/queue', () => ({
+  offlineQueue: { items: () => mockQueue },
+  retrySyncNow: jest.fn(() => Promise.resolve()),
+}));
 let mockCertificates: { uid: string; moduleSlug: string; status: string }[] | undefined = [];
 let mockQueryState: object = {};
 const mockRefetch = jest.fn();
@@ -21,7 +27,16 @@ jest.mock('@/features/certificates/api', () => ({
   issueTrackCertificate: jest.fn(),
 }));
 
-const step = { id: 's', position: 1, title: 'x', module: null, state: 'done', progress: 1, access: 'open', stage: null } as const;
+const step = {
+  id: 's',
+  position: 1,
+  title: 'x',
+  module: null,
+  state: 'done',
+  progress: 1,
+  access: 'open',
+  stage: null,
+} as const;
 const track = (done: number): Track => ({
   id: 't1',
   slug: 'marketer',
@@ -50,6 +65,7 @@ beforeAll(() => i18n.changeLanguage('fr'));
 beforeEach(() => {
   mockCertificates = [];
   mockQueryState = {};
+  mockQueue = [];
   jest.clearAllMocks();
 });
 
@@ -65,6 +81,22 @@ describe('Certificat du parcours', () => {
         params: { uid: 'KA-2026-TRK-ABC123' },
       }),
     );
+  });
+
+  it('envoie d’abord les dernières leçons ; tant qu’elles attendent, il le dit', async () => {
+    mockQueue = [{ userId: 'u1', kind: 'lesson_completed' }];
+    await render(<TrackCertificateCard track={track(2)} />);
+    const claim = () => fireEvent.press(screen.getByRole('button', { name: 'Obtenir mon certificat' }));
+    await claim();
+    expect(retrySyncNow).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/Tes dernières leçons ne sont pas encore envoyées/)).toBeOnTheScreen();
+    expect(issueTrackCertificate).not.toHaveBeenCalled();
+
+    jest.mocked(retrySyncNow).mockImplementationOnce(async () => void (mockQueue = []));
+    jest.mocked(issueTrackCertificate).mockResolvedValue({ uid: 'KA-2' } as never);
+    await claim();
+    await waitFor(() => expect(router.push).toHaveBeenCalled());
+    expect(screen.queryByText(/Tes dernières leçons/)).toBeNull();
   });
 
   it('dit pourquoi la base refuse', async () => {
@@ -90,12 +122,28 @@ describe('Certificat du parcours', () => {
     expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
   });
 
+  it('un certificat expiré se redemande', async () => {
+    mockCertificates = [{ uid: 'KA-VIEUX', moduleSlug: 'track:marketer', status: 'expired' }];
+    jest.mocked(issueTrackCertificate).mockResolvedValue({ uid: 'KA-NEUF' } as never);
+    await render(<TrackCertificateCard track={track(2)} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Obtenir mon certificat' }));
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: '/certificates/[uid]',
+        params: { uid: 'KA-NEUF' },
+      }),
+    );
+  });
+
   it('pas de bouton tant que le parcours n’est pas fini ; « Voir » une fois obtenu', async () => {
     const { rerender } = await render(<TrackCertificateCard track={track(1)} />);
     expect(screen.queryByRole('button', { name: 'Obtenir mon certificat' })).toBeNull();
     mockCertificates = [{ uid: 'KA-2026-TRK-ABC123', moduleSlug: 'track:marketer', status: 'active' }];
     await rerender(<TrackCertificateCard track={track(1)} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Voir mon certificat' }));
-    expect(router.push).toHaveBeenCalledWith({ pathname: '/certificates/[uid]', params: { uid: 'KA-2026-TRK-ABC123' } });
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/certificates/[uid]',
+      params: { uid: 'KA-2026-TRK-ABC123' },
+    });
   });
 });

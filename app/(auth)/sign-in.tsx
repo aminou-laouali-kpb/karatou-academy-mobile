@@ -9,6 +9,7 @@ import { FormError, ResendConfirmation, SocialButtons } from '@/features/auth/co
 import { enterApp } from '@/features/auth/pendingLink';
 import { signInWithEmail } from '@/features/auth/service';
 import { validateEmail } from '@/features/auth/validation';
+import { useIsKidsMode } from '@/features/kids/store';
 
 /** E03 Connexion : e-mail + mot de passe, Google, Apple. */
 export default function SignInScreen() {
@@ -19,6 +20,7 @@ export default function SignInScreen() {
   const [error, setError] = useState<AuthErrorKey | null>(null);
   const [unconfirmedEmail, setUnconfirmedEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const kids = useIsKidsMode();
 
   const submit = async () => {
     const invalid = validateEmail(email);
@@ -42,7 +44,9 @@ export default function SignInScreen() {
         </Text>
       </View>
 
-      <SocialButtons onError={setError} />
+      {/* Google et Apple créent le compte s'il n'existe pas. En mode Kids, il faut l'accord
+          d'un parent : ces boutons ne sont alors que sur l'inscription. */}
+      {kids ? null : <SocialButtons onError={setError} />}
 
       <View className="gap-4">
         <TextField
@@ -77,7 +81,12 @@ export default function SignInScreen() {
       {error === 'emailNotConfirmed' ? (
         <ResendConfirmation key={unconfirmedEmail} email={unconfirmedEmail} />
       ) : null}
-      <Button testID="sign-in-submit" label={t('auth.signIn.submit')} loading={loading} onPress={() => void submit()} />
+      <Button
+        testID="sign-in-submit"
+        label={t('auth.signIn.submit')}
+        loading={loading}
+        onPress={() => void submit()}
+      />
       <Link href="/sign-up" replace asChild>
         <Button variant="ghost" label={t('auth.signIn.noAccount')} />
       </Link>

@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppError } from '@/components/ErrorScreen';
 import { InterfaceLanguage } from '@/components/ui/Text';
 import { startAuthListener, useAuth } from '@/features/auth/store';
 import { useSyncLearningPrefs } from '@/features/gamification/api';
@@ -25,9 +26,18 @@ import { useOtaUpdates } from '@/features/updates/hooks';
 import { useReminders, useReminderTaps } from '@/features/reminders/hooks';
 import { posthog } from '@/lib/analytics';
 import '@/lib/network';
-import { PERSIST_MAX_AGE, queryClient, queryPersister, shouldPersistQuery } from '@/lib/queryClient';
+import {
+  PERSIST_BUSTER,
+  PERSIST_MAX_AGE,
+  queryClient,
+  queryPersister,
+  shouldPersistQuery,
+} from '@/lib/queryClient';
 import { initSentry, Sentry } from '@/lib/sentry';
 import { appFonts } from '@/theme/fonts';
+
+/** Dernier recours : une erreur qu'aucune page n'a rattrapée. */
+export { AppError as ErrorBoundary };
 
 initSentry();
 void SplashScreen.preventAutoHideAsync();
@@ -124,7 +134,7 @@ function RootLayout() {
           persistOptions={{
             persister: queryPersister,
             maxAge: PERSIST_MAX_AGE,
-            buster: 'v1',
+            buster: PERSIST_BUSTER,
             dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
           }}
         >

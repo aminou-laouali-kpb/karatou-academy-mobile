@@ -7,6 +7,8 @@ import { PendingState } from '@/components/PendingState';
 import { Card, Screen, Text } from '@/components/ui';
 import { useBadges } from '@/features/gamification/api';
 
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
+
 /** E13 Badges : les badges gagnés d'abord, puis ceux qui restent à débloquer. */
 export default function BadgesScreen() {
   const { t, i18n } = useTranslation();

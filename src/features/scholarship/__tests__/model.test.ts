@@ -20,6 +20,12 @@ describe('code de bourse', () => {
     });
   });
 
+  it('code à usage unique déjà pris par quelqu’un d’autre : le dit, sans parler de panne', () => {
+    const { outcome } = parseRedeemResult([{ result: 'claimed' }], 'X');
+    expect(outcome).toBe('claimed');
+    expect(isSuccess(outcome)).toBe(false);
+  });
+
   it('ramène un résultat inconnu à « unknown »', () => {
     expect(parseRedeemResult([], 'X').outcome).toBe('unknown');
     expect(parseRedeemResult({ result: 'surprise' }, 'X').outcome).toBe('unknown');

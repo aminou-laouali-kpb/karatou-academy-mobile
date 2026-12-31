@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -30,6 +30,8 @@ import { nextStep, type TrackStep } from '@/features/tracks/model';
 import { track as trackEvent } from '@/lib/analytics';
 import { moduleGradient } from '@/theme/moduleGradients';
 import { colors } from '@/theme/tokens';
+
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
 
 /**
  * Parcours : les cours dans l'ordre, jusqu'à un métier. Les cours disponibles s'ouvrent ;

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, Switch, View } from 'react-native';
@@ -12,6 +12,8 @@ import { useDownloads, type DownloadedModule } from '@/features/downloads/store'
 import { formatDate, formatLocale } from '@/i18n/format';
 import { useIsOffline } from '@/lib/network';
 import { colors } from '@/theme/tokens';
+
+export { PageError as ErrorBoundary } from '@/components/ErrorScreen';
 
 /** E17 Téléchargements : modules disponibles hors ligne, taille, suppression ; réglage vidéo. */
 export default function DownloadsScreen() {
@@ -79,9 +81,10 @@ function DownloadRow({ entry }: { entry: DownloadedModule }) {
   const remove = useRemoveDownload();
   const catalog = useCatalog();
   const module = catalog.data?.modules.find((m) => m.slug === entry.slug);
-  const { state, start } = useModuleDownload(module, downloadedLangs(entry));
+  const { state, missing, start } = useModuleDownload(module, downloadedLangs(entry));
   const cached = cachedLessonCount(queryClient, entry);
-  const incomplete = cached < entry.lessonIds.length && state.status !== 'downloading';
+  const lost = cached < entry.lessonIds.length;
+  const incomplete = (lost || missing > 0) && state.status !== 'downloading';
   const units = { kb: t('downloads.kb'), mb: t('downloads.mb') };
   const date = formatDate(new Date(entry.downloadedAt).toISOString(), i18n.language);
 
@@ -122,11 +125,11 @@ function DownloadRow({ entry }: { entry: DownloadedModule }) {
       {incomplete ? (
         <View className="gap-2">
           <Text variant="meta" className="text-orange-700">
-            {t('downloads.incomplete')}
+            {t(lost ? 'downloads.incomplete' : 'downloads.missing')}
           </Text>
           {module ? (
             <Button
-              label={t('downloads.redownload')}
+              label={t(lost ? 'downloads.redownload' : 'downloads.complete')}
               variant="secondary"
               disabled={offline}
               onPress={() => void start()}

@@ -26,8 +26,8 @@
     "en": "English",
     "ha": "Hausa",
     "dje": "Zarma",
-    "beta": "Beta",
-    "betaNotice": "Zarma is in beta: the interface is being translated. One pilot lesson is in Zarma; other courses stay in French.",
+    "beta": "Partial",
+    "betaNotice": "The interface is only partly translated. One lesson is in Zarma; the other courses are in French.",
     "poweredBy": "Hausa and Zarma in partnership with Namu AI"
   },
   "languageName": {
@@ -173,7 +173,10 @@
       "subtitle": "The same account works on the web and in the app.",
       "submit": "Create my account",
       "haveAccount": "Already have an account? Sign in",
-      "terms": "By creating an account, you accept the terms of use and the privacy policy."
+      "terms": "By creating an account, you accept the terms of use and the privacy policy.",
+      "parentTitle": "An adult creates the account",
+      "parentBody": "Use a parent's email address. For the child, a first name is enough.",
+      "parentConsent": "I am the child's parent or guardian, and I agree to the child using this account."
     },
     "fields": {
       "fullName": "Full name",
@@ -210,7 +213,8 @@
       "title": "Forgot password",
       "subtitle": "Enter your email: we'll send you a link to choose a new one.",
       "submit": "Send the link",
-      "sent": "If an account exists for {{email}}, a link is on its way. Open it on this phone."
+      "sent": "If an account exists for {{email}}, a link is on its way. Open it on this phone.",
+      "otherDevice": "Do you read your email on another device? Ask for the link from that device instead, at {{url}}"
     },
     "reset": {
       "title": "Choose a new password",
@@ -243,7 +247,8 @@
       "unknown": "Something went wrong. Try again.",
       "adminAccount": "Administrator accounts are deleted from the website, by another administrator.",
       "accountInUse": "This account still manages an organization. Contact support to delete it.",
-      "otherDevice": "Your address may already be confirmed: sign in. For a forgotten password, request the link again from this phone."
+      "otherDevice": "Your address may already be confirmed: sign in. For a forgotten password, request the link again from this phone.",
+      "parentRequired": "A parent or guardian must tick this box."
     },
     "resend": {
       "action": "Resend the email",
@@ -553,7 +558,9 @@
     "videoBlocked": "Videos on Wi-Fi only: you're on mobile data.",
     "settings": "Settings",
     "modules": "Downloaded modules",
-    "playAnyway": "Play anyway"
+    "playAnyway": "Play anyway",
+    "missing": "New lessons are not on the phone yet.",
+    "complete": "Download the new lessons"
   },
   "streak": {
     "title_one": "day streak",
@@ -600,18 +607,23 @@
       "learning": "Learning",
       "privacy": "Privacy",
       "data": "Mobile data",
-      "legal": "Legal"
+      "legal": "Legal",
+      "help": "Help"
     },
     "hideFromLeaderboards": "Hide me from leaderboards",
     "hideFromLeaderboardsHint": "Your name and XP no longer appear in leagues or leaderboards.",
     "offlineHint": "Connect to the internet to change this setting.",
     "terms": "Terms of use",
     "privacy": "Privacy policy",
-    "opensBrowser": "Opens in the browser"
+    "opensBrowser": "Opens in the browser",
+    "contact": "Email us",
+    "contactHint": "Opens your email app",
+    "contactFailed": "There is no email app on this phone. Write to us at {{email}}."
   },
   "scholarship": {
     "title": "Scholarship code",
     "hint": "Enter the code from your organisation or scholarship programme.",
+    "privacy": "The organisation behind the scholarship will see your name, email address, progress, results and certificates.",
     "offline": "Connect to the internet to use a code.",
     "label": "Code",
     "submit": "Redeem code",
@@ -625,7 +637,8 @@
       "role_not_allowed": "This code can't be used with this account.",
       "rate_limited": "Too many attempts. Try again in an hour.",
       "auth_required": "Sign in to use a code.",
-      "unknown": "We couldn't check the code. Try again."
+      "unknown": "We couldn't check the code. Try again.",
+      "claimed": "This code has already been used by someone else."
     }
   },
   "certificates": {
@@ -782,16 +795,17 @@
       "waiting": "Well done! The certificate will come once the upcoming courses are published and finished.",
       "ready": "Every step is done: your certificate is waiting.",
       "earned": "You have earned this track’s certificate.",
-      "claim": "Get my certificate"
+      "claim": "Get my certificate",
+      "syncFirst": "Your latest lessons haven't been sent yet. Check your connection, then try again."
     },
     "offer": {
       "free": "Free",
       "premium": "Premium",
       "headerBadge": "Premium · first course free",
       "sheetTitle": "Premium course",
-      "sheetBody": "This track will be paid; its first course stays free. During the beta, every course is open.",
+      "sheetBody": "This track will be paid; its first course stays free. For now, every course is open.",
       "sheetPrice": "Planned price: {{price}}",
-      "continue": "Continue (open during the beta)",
+      "continue": "Continue (open for now)",
       "haveCode": "I have a partner code or a scholarship"
     },
     "saveError": "Your choice was not saved. Check your connection and try again.",
@@ -883,17 +897,30 @@
     "notForKids": "This content isn't available in Kids mode."
   },
   "zarmaPilot": {
-    "badge": "Pilot",
+    "badge": "New",
     "title": "First lesson in Zarma",
-    "body": "Spot a scam call, read by a Namu AI voice. First version: tell us what to fix.",
+    "body": "Spot a scam call, read by a Namu AI voice. Tell us what you think.",
     "cta": "Open the lesson",
     "doneTitle": "Lesson finished!",
-    "doneBody": "This is a pilot lesson: it does not count towards your progress or your XP yet.",
+    "doneBody": "This lesson stands apart: it doesn't count towards your progress or your XP.",
     "back": "Back to courses"
   },
   "notFound": {
     "title": "Page not found",
     "body": "This link doesn't match any page in the app. You can find your courses from Home.",
     "action": "Go to Home"
+  },
+  "errorScreen": {
+    "title": "This page ran into a problem",
+    "body": "Your progress is safe. Try again, or go back to the home page.",
+    "repair": "Repair the app",
+    "repairHint": "Repairing clears the courses saved on this phone; you can download them again. Your progress is kept."
+  },
+  "updates": {
+    "title": "An app update is ready",
+    "body": "It fixes problems. Installing it now uses a few MB of your mobile data; on Wi-Fi it installs by itself.",
+    "install": "Install now",
+    "later": "Later",
+    "error": "The update couldn't be downloaded. Try again."
   }
 }

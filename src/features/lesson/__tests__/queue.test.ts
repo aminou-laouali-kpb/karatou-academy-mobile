@@ -79,6 +79,33 @@ describe('leçon refusée par le serveur', () => {
     await waitFor(() => expect(mockFetchLesson).toHaveBeenCalled());
   });
 
+  it('dépubliée avant l’envoi : signalée, au lieu d’être renvoyée sans fin', async () => {
+    mockRpc.mockResolvedValue({
+      data: null,
+      error: { message: 'lesson not found', code: 'P0002' },
+      status: 500,
+    });
+    enqueue('a');
+    await syncQueue();
+    expect(offlineQueue.items()).toEqual([]);
+    expect(rejected()).toEqual(['a']);
+  });
+
+  it('quiz réussi sur le téléphone mais pas pour le serveur : le contenu est rechargé', async () => {
+    mockRpc.mockResolvedValue({
+      data: { lesson_status: 'failed', total_xp: 40, xp_gained: 0 },
+      error: null,
+      status: 200,
+    });
+    queryClient.setQueryData(['lesson', 'c1', 'fr'], { body: { title: 'Ancien corrigé' }, bodyLang: 'fr' });
+    enqueue('a');
+    await syncQueue();
+    // La tentative est bien enregistrée : elle n'est pas « refusée ».
+    expect(rejected()).toEqual([]);
+    expect(useLessonStore.getState().lastResult?.result.status).toBe('failed');
+    await waitFor(() => expect(mockFetchLesson).toHaveBeenCalled());
+  });
+
   it('n’est plus à refaire une fois la leçon enregistrée', async () => {
     mockRpc.mockResolvedValueOnce(mismatch);
     enqueue('a');

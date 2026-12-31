@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -29,7 +29,8 @@ export function Screen({ children, footer, back = false, header, scroll = true, 
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['top', 'bottom']}>
       <StatusBar style="dark" />
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/* Android aussi : l'app va d'un bord à l'autre de l'écran, le système ne la réduit plus au clavier. */}
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         {(back || header) && (
           <View className="min-h-[52px] flex-row items-center gap-2 px-3">
             {back && (

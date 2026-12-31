@@ -7,6 +7,10 @@ import type { AuthErrorKey } from '@/features/auth/authErrors';
 import { FormError } from '@/features/auth/components';
 import { requestPasswordReset } from '@/features/auth/service';
 import { validateEmail } from '@/features/auth/validation';
+import { env } from '@/lib/env';
+
+/** Même demande sur le site : le lien s'ouvre alors sur l'appareil où l'on lit ses e-mails. */
+const WEB_FORM = `${env.webAppUrl.replace(/^https?:\/\//, '')}/forgot-password`;
 
 /** Envoi du lien de réinitialisation (retour sur karatou://reset-password). */
 export default function ForgotPasswordScreen() {
@@ -38,8 +42,11 @@ export default function ForgotPasswordScreen() {
         </Text>
       </View>
       {sent ? (
-        <Card className="border-emerald-500 bg-emerald-50" accessibilityLiveRegion="polite">
+        <Card className="gap-2 border-emerald-500 bg-emerald-50" accessibilityLiveRegion="polite">
           <Text variant="body">{t('auth.forgot.sent', { email })}</Text>
+          <Text variant="meta" selectable>
+            {t('auth.forgot.otherDevice', { url: WEB_FORM })}
+          </Text>
         </Card>
       ) : (
         <>
